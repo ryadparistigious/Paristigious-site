@@ -34,7 +34,7 @@ steps:
     body: "Prise en charge à votre adresse, itinéraire suivi, et liberté de le faire évoluer en cours de route."
 faq:
   - q: "Le chauffeur fait-il office de guide ?"
-    a: "Le chauffeur assure la conduite et l’accompagnement. Un guide conférencier peut être associé à la journée sur demande."
+    a: "Non. Le chauffeur du transporteur partenaire assure la conduite. Nous pouvons vous mettre en relation avec un guide sur demande."
   - q: "Peut-on modifier l’itinéraire pendant la journée ?"
     a: "Oui, dans la limite de l’amplitude horaire réservée et des temps de trajet réels entre les étapes."
   - q: "Réservez-vous les visites et les tables ?"

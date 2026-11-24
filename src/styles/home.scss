@@ -38,7 +38,7 @@
   .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 3rem; }
   .section-heading h2, .partners h2, .faq-section h2 { margin-top: 1.2rem; }
   .section-heading > p { font-size: .85rem; line-height: 1.8; max-width: 23rem; color: var(--on-surface-muted); padding-bottom: .25rem; }
-  .services__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 1.7rem; }
+  .services__carousel .carousel__track { gap: 2.5rem 1.7rem; }
   .signature { display: grid; grid-template-columns: 1fr 1fr; }
   .signature__image { min-height: 38rem; }
   .signature__image picture { display: block; height: 100%; }
@@ -66,15 +66,6 @@
   .commitments .numeral { font-size: 2.5rem; }
   .commitments h3 { font-size: 1.8rem; line-height: 1.2; margin-bottom: .8rem; }
   .commitments p { font-size: .87rem; color: var(--ink-muted); }
-  .fleet { background: var(--navy-800); }
-  .vehicle { display: flex; flex-direction: column; padding: 2rem; border: 1px solid var(--border); background: rgb(255 255 255 / 2%); }
-  .vehicle__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; }
-  .vehicle__capacity { border: 1px solid var(--border); border-radius: 2rem; padding: .35rem .65rem; color: var(--ivory-300); font-size: 0.8125rem; }
-  .vehicle h3 { font-size: 2rem; margin-bottom: .6rem; }
-  .vehicle__model { font-size: 0.8125rem; color: var(--on-surface-muted); }
-  .vehicle__use { font-size: 0.8125rem; letter-spacing: .09em; color: var(--accent); margin-top: 1.3rem; margin-bottom: 1.5rem; }
-  .vehicle .text-link { justify-content: space-between; margin-top: auto; border-top: 1px solid var(--border); border-bottom: 0; padding-top: 1rem; }
-  .fineprint { font-size: 0.8125rem; margin-top: 1.8rem; color: var(--on-surface-muted); }
   .partners__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
   .partners__copy > p { color: var(--ink-muted); max-width: 32rem; }
   .partners__copy ul { display: grid; gap: .75rem; margin-block: 1.5rem 2rem; font-size: .83rem; }
@@ -100,7 +91,6 @@
     .hero__visual { left: 30%; }
     .hero__visual::after { background: linear-gradient(90deg, var(--navy-900), rgb(11 25 29 / 60%) 50%, rgb(11 25 29 / 25%)), linear-gradient(0deg, var(--navy-900), transparent 60%); }
     .hero__caption { display: none; }
-    .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .maison__grid { grid-template-columns: 1fr; gap: 1.5rem; }
     .section-heading { align-items: start; flex-direction: column; }
     .signature { grid-template-columns: 1fr; }
@@ -130,7 +120,6 @@
     .booking-strip__intro p { font-size: 1.5rem; }
     .assurance { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2.5rem; }
     .assurance li { font-size: 0.8125rem; gap: .5rem; letter-spacing: .07em; }
-    .services__grid { grid-template-columns: 1fr; gap: 2rem; }
     .section-heading { gap: 1.5rem; margin-bottom: 2rem; }
     .signature__image { height: 20rem; }
     .signature__tags { gap: 1rem; font-size: 0.8125rem; }
@@ -139,7 +128,6 @@
     .destination { min-height: 29rem; }
     .commitments { gap: 2.5rem; }
     .commitments__top { margin-bottom: 1.2rem; }
-    .vehicle { padding: 1.5rem; }
     .partners__copy .btn { width: 100%; font-size: 0.8125rem; padding-inline: .8rem; }
     .desktop-break { display: none; }
   }

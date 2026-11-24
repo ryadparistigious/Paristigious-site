@@ -31,14 +31,14 @@ steps:
   - title: "Nous confirmons la prise en charge"
     body: "Catégorie de véhicule, point de rendez-vous exact et conditions d’attente sont précisés par écrit."
   - title: "Le jour J"
-    body: "Les informations utiles vous sont communiquées avant la prestation. Le chauffeur est en place avant votre sortie."
+    body: "Les informations utiles vous sont communiquées avant la prestation, et les consignes sont transmises au chauffeur du partenaire."
 faq:
   - q: "Que se passe-t-il si mon vol est retardé ?"
     a: "Le vol est suivi dès lors que son numéro nous est communiqué. La prise en charge est décalée en conséquence. Les conditions d’attente figurent dans la proposition."
   - q: "Le chauffeur peut-il m’attendre avec une pancarte ?"
     a: "Oui. L’accueil nominatif en salle d’arrivée est proposé sur simple demande, avec assistance bagages jusqu’au véhicule."
   - q: "Puis-je réserver un transfert le jour même ?"
-    a: "C’est possible selon l’horaire, le lieu et les disponibilités. Aucun créneau n’est acquis avant confirmation écrite."
+    a: "C’est possible selon l’horaire, le lieu et la disponibilité de nos partenaires. Aucun créneau n’est acquis avant confirmation écrite."
   - q: "Prenez-vous en charge la longue distance ?"
     a: "Oui, les trajets interurbains et les itinéraires personnalisés sont étudiés sur demande, en France comme vers les pays limitrophes."
 ---

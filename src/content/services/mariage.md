@@ -31,14 +31,14 @@ steps:
   - title: "Le dispositif"
     body: "Nombre de véhicules, rotations, points de rendez-vous et marges horaires sont arrêtés avec vous ou votre planner."
   - title: "Le jour J"
-    body: "Les chauffeurs suivent un plan de transport écrit. Un interlocuteur reste joignable pendant toute la journée."
+    body: "Les chauffeurs de nos partenaires suivent un plan de transport écrit. Un interlocuteur Paristigious coordonne la journée."
 faq:
   - q: "Travaillez-vous directement avec notre wedding planner ?"
     a: "Oui, et c’est même le fonctionnement le plus efficace. Nous nous calons sur son planning et lui rendons compte directement."
   - q: "Pouvez-vous assurer les navettes des invités ?"
     a: "Oui, avec des rotations entre hébergements, lieu de cérémonie et lieu de réception, dimensionnées selon le nombre d’invités."
   - q: "Que se passe-t-il si la journée prend du retard ?"
-    a: "Des marges sont intégrées dès la construction du plan de transport. Les ajustements sont gérés entre chauffeurs sans vous solliciter."
+    a: "Des marges sont intégrées dès la construction du plan de transport. Les ajustements sont coordonnés avec nos partenaires sans vous solliciter."
   - q: "Intervenez-vous en dehors de l’Île-de-France ?"
     a: "Oui, notamment sur la Côte d’Azur et en Provence. Les autres régions sont étudiées au cas par cas."
 ---
