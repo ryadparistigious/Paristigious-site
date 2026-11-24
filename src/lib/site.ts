@@ -29,6 +29,24 @@ export const site = {
   hours: null as string | null,
   areaServed: ['Paris', 'Île-de-France'],
   /**
+   * Informations société, affichées dans les mentions légales et la page
+   * Contact. [À CONFIRMER] — rien n'est inventé : tant qu'une valeur vaut
+   * null, le site affiche « [À CONFIRMER] » (pages légales) ou n'affiche
+   * rien (page Contact).
+   */
+  company: {
+    legalName: null as string | null,
+    legalForm: null as string | null,
+    capital: null as string | null,
+    address: null as string | null,
+    siren: null as string | null,
+    rcs: null as string | null,
+    vatNumber: null as string | null,
+    publicationDirector: null as string | null,
+    /** Hébergeur du site : raison sociale, adresse, téléphone. */
+    host: null as string | null,
+  },
+  /**
    * Références clients affichées sur l'accueil. Vide tant qu'aucun client n'a
    * donné son accord ÉCRIT : la section n'est alors pas rendue du tout.
    * [À CONFIRMER] — ne jamais ajouter un nom ou un logo sans cet accord.
@@ -126,4 +144,9 @@ export type NeedSlug = (typeof needs)[number]['slug'];
  */
 export function publicPath(pathname: string): string {
   return pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+}
+
+/** Valeur à afficher sur une page légale : la donnée, ou le marqueur à compléter. */
+export function orTbc(value: string | null | undefined): string {
+  return value ?? '[À CONFIRMER]';
 }

@@ -1,42 +1,39 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { site } from '../lib/site';
+import { site, orTbc, phoneDisplay } from '../lib/site';
+
+/*
+ * Structure et titres uniquement. Le contenu juridique est à rédiger et à
+ * valider par l'avocat ; les informations société viennent de site.ts.
+ */
+const c = site.company;
 ---
 
 <Legal
   title="Mentions légales"
   kicker="Informations légales"
-  description="Mentions légales du site Paristigious."
+  description="Mentions légales du site Paristigious : éditeur, directeur de la publication, hébergement."
 >
+  <h2>Éditeur du site</h2>
   <p>
-    Ces informations doivent être complétées avant la mise en ligne publique du site.
-  </p>
-
-  <h2>Éditeur</h2>
-  <p>
-    <strong>[RAISON SOCIALE À CONFIRMER]</strong><br />
-    [FORME JURIDIQUE, CAPITAL, SIÈGE SOCIAL À CONFIRMER]<br />
-    [SIREN / RCS ET NUMÉRO DE TVA À CONFIRMER]<br />
-    Contact : <a href={`mailto:${site.email}`}>{site.email}</a><br />
-    [TÉLÉPHONE À CONFIRMER]
+    Raison sociale : {orTbc(c.legalName)}<br />
+    Forme juridique et capital : {orTbc(c.legalForm)}, {orTbc(c.capital)}<br />
+    Siège social : {orTbc(c.address)}<br />
+    SIREN / RCS : {orTbc(c.siren)} — {orTbc(c.rcs)}<br />
+    Numéro de TVA intracommunautaire : {orTbc(c.vatNumber)}<br />
+    E-mail : <a href={`mailto:${site.email}`}>{site.email}</a><br />
+    Téléphone : {site.phone ? phoneDisplay() : '[À CONFIRMER]'}
   </p>
 
   <h2>Directeur de la publication</h2>
-  <p><strong>[NOM DU DIRECTEUR DE LA PUBLICATION À CONFIRMER]</strong></p>
+  <p>{orTbc(c.publicationDirector)}</p>
 
   <h2>Hébergement</h2>
-  <p><strong>[HÉBERGEUR, RAISON SOCIALE ET ADRESSE À CONFIRMER]</strong></p>
+  <p>{orTbc(c.host)}</p>
+
+  <h2>Rôle d’intermédiaire</h2>
+  <p><strong>[À VALIDER PAR L’AVOCAT]</strong></p>
 
   <h2>Propriété intellectuelle</h2>
-  <p>
-    Les contenus, textes et photographies présents sur ce site sont protégés. Toute
-    reproduction, même partielle, nécessite une autorisation préalable.
-  </p>
-
-  <h2>Véhicules présentés</h2>
-  <p>
-    Les modèles de véhicules cités le sont à titre indicatif. Les marques mentionnées
-    appartiennent à leurs propriétaires respectifs, et les véhicules ne sont pas présentés
-    comme appartenant à Paristigious.
-  </p>
+  <p><strong>[À VALIDER PAR L’AVOCAT]</strong></p>
 </Legal>

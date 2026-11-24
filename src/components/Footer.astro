@@ -1,8 +1,10 @@
 ---
-import { site, offerNav, maisonNav, legalNav, phoneDisplay, whatsappHref } from '../lib/site';
+import { site, offerNav, maisonNav, legalNav, phoneDisplay, whatsappHref, publicPath } from '../lib/site';
 
 const year = new Date().getFullYear();
 const wa = whatsappHref();
+// Sur /contact, les coordonnées sont le contenu même de la page : pas de doublon.
+const showContact = publicPath(Astro.url.pathname) !== '/contact';
 ---
 
 <footer class="footer on-dark">
@@ -11,6 +13,7 @@ const wa = whatsappHref();
         sur-mesure a son bouton permanent dans le header : on ne la répète
         pas ici. Téléphone et WhatsApp apparaissent dès qu'ils sont
         renseignés dans site.ts. (règle 40) */}
+    {showContact && (
     <div class="footer__act">
       <div>
         <p class="kicker">Nous joindre</p>
@@ -51,6 +54,7 @@ const wa = whatsappHref();
         }
       </ul>
     </div>
+    )}
 
     <div class="footer__grid">
       <div class="footer__brand">

@@ -1,7 +1,32 @@
 ---
 import Legal from '../layouts/Legal.astro';
+
+/* Structure et titres uniquement : contenu à rédiger et valider par l'avocat. */
+const sections = [
+  'Objet et rôle de Paristigious',
+  'Demande et proposition',
+  'Prestataires partenaires',
+  'Prix, commissions et facturation',
+  'Paiement',
+  'Modification et annulation',
+  'Réclamations',
+  'Responsabilités',
+  'Médiation de la consommation',
+  'Données personnelles',
+];
 ---
 
-<Legal title="Conditions générales" kicker="Informations légales" description="Conditions générales de Paristigious.">
-  <p><strong>[À VALIDER PAR L’AVOCAT]</strong></p>
+<Legal
+  title="Conditions générales"
+  kicker="Informations légales"
+  description="Conditions générales de Paristigious : rôle d’intermédiaire, proposition, annulation et réclamations."
+>
+  {
+    sections.map((title) => (
+      <>
+        <h2>{title}</h2>
+        <p><strong>[À VALIDER PAR L’AVOCAT]</strong></p>
+      </>
+    ))
+  }
 </Legal>

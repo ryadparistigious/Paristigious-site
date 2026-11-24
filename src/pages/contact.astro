@@ -1,9 +1,144 @@
 ---
-import Interim from '../layouts/Interim.astro';
-import { site } from '../lib/site';
+import ContentPage from '../layouts/ContentPage.astro';
+import Button from '../components/Button.astro';
+import { site, phoneDisplay, whatsappHref, requestPath } from '../lib/site';
+
+/*
+ * Coordonnées : uniquement ce que site.ts contient. Téléphone, WhatsApp,
+ * adresse, horaires et délai de réponse n'apparaissent qu'une fois
+ * renseignés — jamais de lien cassé ni de ligne vide.
+ */
+const wa = whatsappHref();
+const channels = [
+  { label: 'E-mail', value: site.email, href: `mailto:${site.email}` },
+  { label: 'E-mail professionnels', value: site.emailPartners, href: `mailto:${site.emailPartners}` },
+  ...(site.phone ? [{ label: 'Téléphone', value: phoneDisplay(), href: `tel:${site.phone}` }] : []),
+  ...(wa ? [{ label: 'WhatsApp', value: 'Démarrer la conversation', href: wa, external: true }] : []),
+];
+const details = [
+  ...(site.hours ? [{ label: 'Horaires', value: site.hours }] : []),
+  ...(site.responseTime ? [{ label: 'Délai de réponse', value: site.responseTime }] : []),
+  ...(site.company.address ? [{ label: 'Adresse', value: site.company.address }] : []),
+];
 ---
 
-<Interim title="Contact" kicker="Contact" description="Contacter Paristigious, votre relais de confiance à Paris.">
-  <h1>Nous <em>écrire.</em></h1>
-  <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-</Interim>
+<ContentPage
+  title="Contact"
+  kicker="Contact"
+  description="Contacter Paristigious, votre relais de confiance à Paris : e-mail, coordonnées et demande sur-mesure."
+>
+  <h1 slot="intro">Votre relais<br /><em>à Paris.</em></h1>
+  <p class="lead" slot="intro">
+    Une question sur un programme, un transport à coordonner, une collaboration
+    professionnelle : écrivez-nous, chaque demande est étudiée individuellement.
+  </p>
+
+  <section class="section">
+    <div class="container contact-grid">
+      <div data-reveal>
+        <p class="kicker">Nous joindre</p>
+        <ul class="contact-list">
+          {
+            channels.map((c) => (
+              <li>
+                <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined}>
+                  <span>{c.label}</span>
+                  {c.value}
+                </a>
+              </li>
+            ))
+          }
+          {
+            details.map((d) => (
+              <li>
+                <p>
+                  <span>{d.label}</span>
+                  {d.value}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="contact-request" data-reveal data-reveal-delay="60">
+        <p class="kicker">Demande sur-mesure</p>
+        <h2>Un transport, un groupe,<br /><em>une visite ?</em></h2>
+        <p>
+          Le formulaire pose seulement les questions utiles à votre type de demande. Nous
+          revenons vers vous avec une proposition détaillée.
+        </p>
+        <Button href={requestPath} variant="brass" size="lg" arrow>Faire une demande</Button>
+      </div>
+    </div>
+  </section>
+</ContentPage>
+
+<style lang="scss">
+  .contact-grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  @include from($bp-lg) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-6);
+      align-items: start;
+    }
+  }
+
+  .contact-list {
+    display: grid;
+    gap: 1px;
+    margin-block-start: var(--s-3);
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .contact-list a,
+  .contact-list p {
+    display: grid;
+    gap: 0.2rem;
+    min-block-size: 4.5rem;
+    align-content: center;
+    padding: 1rem 1.35rem;
+    background: var(--surface-raised);
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+    transition: background-color var(--t-base) var(--ease);
+  }
+
+  .contact-list span {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  @include hover-ok {
+    .contact-list a:hover {
+      background: var(--ivory-200);
+    }
+  }
+
+  .contact-request {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    background: var(--ivory-200);
+    border-radius: var(--radius-lg);
+  }
+
+  .contact-request h2 {
+    font-size: var(--step-3);
+  }
+
+  .contact-request p:not(.kicker) {
+    color: var(--on-surface-muted);
+  }
+</style>
