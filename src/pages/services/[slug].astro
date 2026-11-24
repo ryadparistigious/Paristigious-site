@@ -25,7 +25,7 @@ const { data } = service;
 const { Content } = await render(service);
 
 const wa = whatsappHref(data.whatsappContext);
-const quoteHref = `/demande-de-devis?besoin=${data.need}`;
+const quoteHref = `/demande-sur-mesure?besoin=${data.need}`;
 
 // FAQ de la page exposée aux moteurs, avec le même contenu que celui affiché.
 const faqJsonLd = {

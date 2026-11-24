@@ -9,13 +9,10 @@
   .hero__visual img { width: 100%; height: 100%; object-fit: cover; object-position: 48% 67%; }
   .hero__visual picture { display: block; height: 100%; }
   .hero__text { max-width: 40rem; }
-  .hero h1 { font-size: clamp(4rem, 6.8vw, 6.8rem); line-height: 1.03; margin: 1.9rem 0 1.7rem; letter-spacing: -.045em; }
-  .hero__copy { font-family: var(--serif); font-size: clamp(1.3rem, 1.6vw, 1.6rem); line-height: 1.4; }
-  .hero__description { margin-top: 1rem; color: var(--on-surface-muted); font-size: .85rem; line-height: 1.8; max-width: 25rem; }
-  .hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-top: 2rem; }
-  .hero__places { display: flex; align-items: center; gap: 1rem; margin-top: 3rem; color: var(--ivory-300); text-transform: uppercase; letter-spacing: .19em; font-size: 0.8125rem; }
-  .hero__places i { color: var(--brass-400); font-size: 0.8125rem; font-style: normal; }
-  .hero__caption { position: absolute; bottom: 2rem; left: 25%; right: 2.5rem; z-index: 1; display: flex; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 30%); font-size: 0.8125rem; letter-spacing: .13em; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(3.4rem, 5.6vw, 5.8rem); line-height: 1.03; margin: 1.9rem 0 1.7rem; letter-spacing: -.04em; }
+  .hero__copy { max-width: 31rem; font-family: var(--serif); font-size: clamp(1.2rem, 1.45vw, 1.45rem); line-height: 1.45; }
+  .hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem; margin-top: 2.2rem; }
+  .hero__places { margin-top: 1.4rem; color: var(--ivory-300); text-transform: uppercase; letter-spacing: .12em; font-size: 0.8125rem; line-height: 1.7; }
   .booking-strip { background: var(--ivory-50); border-bottom: 1px solid var(--border); }
   .booking-strip__inner { display: grid; grid-template-columns: 1.1fr 1fr 1fr auto; gap: 2rem; align-items: center; padding-block: 1.8rem; }
   .booking-strip__intro .eyebrow { color: var(--accent); }
@@ -90,7 +87,6 @@
     .hero { min-height: 780px; }
     .hero__visual { left: 30%; }
     .hero__visual::after { background: linear-gradient(90deg, var(--navy-900), rgb(11 25 29 / 60%) 50%, rgb(11 25 29 / 25%)), linear-gradient(0deg, var(--navy-900), transparent 60%); }
-    .hero__caption { display: none; }
     .maison__grid { grid-template-columns: 1fr; gap: 1.5rem; }
     .section-heading { align-items: start; flex-direction: column; }
     .signature { grid-template-columns: 1fr; }
@@ -109,12 +105,11 @@
     .hero__visual { position: relative; inset: auto; order: 1; width: 100%; height: 18rem; margin-top: 1.5rem; z-index: 0; }
     .hero__visual img { object-position: center 70%; }
     .hero__visual::after { background: linear-gradient(180deg, var(--navy-900), transparent 32%); }
-    .hero h1 { font-size: clamp(3.65rem, 14.3vw, 5.2rem); margin-top: 1.4rem; margin-bottom: 1.3rem; }
-    .hero__copy { font-size: 1.3rem; }
-    .hero__description { font-size: 0.8125rem; max-width: 21rem; }
-    .hero__actions { align-items: start; flex-direction: column; gap: .65rem; margin-top: 1.5rem; }
+    .hero h1 { font-size: clamp(2.7rem, 12.2vw, 4.2rem); margin-top: 1.4rem; margin-bottom: 1.3rem; }
+    .hero__copy { font-size: 1.15rem; }
+    .hero__actions { align-items: stretch; flex-direction: column; gap: .65rem; margin-top: 1.5rem; }
     .hero__actions .text-link { text-shadow: 0 1px 6px var(--navy-900); }
-    .hero__places { margin-top: 1rem; font-size: 0.8125rem; gap: .85rem; }
+    .hero__places { margin-top: 1rem; }
     .booking-strip__inner { grid-template-columns: 1fr; gap: 1rem; padding-block: 1.5rem; }
     .booking-strip__field { border-left: 0; border-top: 1px solid var(--border); padding: .85rem 0 0; }
     .booking-strip__intro p { font-size: 1.5rem; }

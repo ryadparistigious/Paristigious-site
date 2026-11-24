@@ -7,9 +7,12 @@
 export const site = {
   name: 'Paristigious',
   url: 'https://paristigious.com',
-  tagline: 'Maison de mobilité privée',
+  /** Label affiché en petites capitales au-dessus du titre de l'accueil. */
+  label: 'Conciergerie de mobilité privée · Paris',
+  /** Signature de marque : pied de page, brochure, signature d'e-mail. */
+  signature: 'L’élégance en mouvement.',
   description:
-    'Paristigious organise transferts, mises à disposition, événements et voyages privés avec chauffeur à Paris, en Île-de-France et sur la Côte d’Azur.',
+    'Paristigious, votre relais de confiance à Paris : pour chaque demande, nous sélectionnons le transporteur partenaire adapté et coordonnons la prestation.',
   email: 'concierge@paristigious.com',
   emailPartners: 'partenaires@paristigious.com',
   /**
@@ -20,7 +23,7 @@ export const site = {
    */
   phone: null as string | null,
   whatsapp: null as string | null,
-  areaServed: ['Paris', 'Île-de-France', 'Côte d’Azur', 'Monaco'],
+  areaServed: ['Paris', 'Île-de-France'],
 } as const;
 
 /** Numéro affichable, ou mention explicite tant qu'il n'est pas confirmé. */
@@ -62,7 +65,7 @@ export const mainNav: NavItem[] = [
   { label: 'Services', href: '/services' },
   { label: 'Destinations', href: '/#destinations' },
   { label: 'Notre exigence', href: '/#exigence' },
-  { label: 'Professionnels', href: '/partenaires' },
+  { label: 'Professionnels', href: '/professionnels' },
   { label: 'FAQ', href: '/#faq' },
 ];
 

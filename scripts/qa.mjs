@@ -9,6 +9,7 @@
  * Usage : node scripts/qa.mjs [baseUrl]
  */
 import puppeteer from 'puppeteer-core';
+import { redirects, needsStub } from './redirects.mjs';
 
 const BASE = process.argv[2] ?? 'http://localhost:4321';
 const CHROME =
@@ -33,8 +34,8 @@ const PAGES = [
   '/services/mariage',
   '/services/excursions',
   '/services/business',
-  '/partenaires',
-  '/demande-de-devis',
+  '/professionnels',
+  '/demande-sur-mesure',
   '/mentions-legales',
   '/confidentialite',
   '/404',
@@ -319,7 +320,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   const page = await newPage(VIEWPORTS.desktop);
   const errors = [];
   watchErrors(page, 'devis', errors);
-  await page.goto(BASE + '/demande-de-devis', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/demande-sur-mesure', { waitUntil: 'networkidle2' });
 
   // 6a. Une seule étape visible au départ.
   const initial = await page.evaluate(() =>
@@ -454,7 +455,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 
   // 6h. Préremplissage via ?besoin= — y compris quand une saisie antérieure
   //      dort en session : l'intention du lien suivi doit primer.
-  await page.goto(BASE + '/demande-de-devis?besoin=mariage', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/demande-sur-mesure?besoin=mariage', { waitUntil: 'networkidle2' });
   await new Promise((r) => setTimeout(r, 300));
   const prefill = await page.evaluate(() => ({
     need: document.querySelector('input[name="need"]:checked')?.value,
@@ -536,7 +537,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   const page = await newPage(VIEWPORTS.mobile, { javaScriptEnabled: false });
   const checks = [];
 
-  for (const path of ['/', '/services', '/services/transferts', '/demande-de-devis', '/partenaires']) {
+  for (const path of ['/', '/services', '/services/transferts', '/demande-sur-mesure', '/professionnels']) {
     await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
     const state = await page.evaluate(() => {
       const reveals = [...document.querySelectorAll('[data-reveal]')];
@@ -560,7 +561,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   }
 
   // Le formulaire doit rester complet et envoyable sans JS.
-  await page.goto(BASE + '/demande-de-devis', { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE + '/demande-sur-mesure', { waitUntil: 'domcontentloaded' });
   const nojsForm = await page.evaluate(() => {
     const steps = [...document.querySelectorAll('[data-step]')];
     const panels = [...document.querySelectorAll('[data-need-panel]')];
@@ -692,20 +693,23 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   if (broken.length) fail('Liens internes', broken.join(', '));
   else pass('Liens internes', `${collected.size} URL distinctes, toutes en 200`);
 
-  // Les anciennes URL redirigent bien.
-  const legacy = [
-    '/service-transferts-aeroport.html',
-    '/service-mariage.html',
-    '/paristigious-site.html',
-  ];
+  // Les anciennes URL aboutissent à leur destination exacte, chaîne de
+  // requête comprise (un ancien lien ?besoin=… garde son préremplissage).
+  // `astro preview` ignore `_redirects` : ce sont les pages de secours qui
+  // sont testées ici, générées depuis la même table.
   const legacyResults = [];
-  for (const href of legacy) {
-    const res = await page.goto(BASE + href, { waitUntil: 'domcontentloaded' });
-    await new Promise((r) => setTimeout(r, 400));
-    legacyResults.push(`${href} → ${new URL(page.url()).pathname}`);
-    if (res.status() >= 400) broken.push(href);
+  const wrong = [];
+  const cases = redirects.filter(needsStub).map(([from, to]) => [from, to]);
+  cases.push(['/demande-de-devis?besoin=transfert', '/demande-sur-mesure?besoin=transfert']);
+  for (const [from, to] of cases) {
+    const res = await page.goto(BASE + from, { waitUntil: 'networkidle2' });
+    const landed = new URL(page.url());
+    const got = landed.pathname + landed.search;
+    if (!res || res.status() >= 400 || got !== to) wrong.push(`${from} → ${got} (attendu ${to})`);
+    else legacyResults.push(`${from} → ${got}`);
   }
-  pass('Anciennes URL redirigées', legacyResults.join(' | '));
+  if (wrong.length) fail('Anciennes URL redirigées', wrong.join(' | '));
+  else pass('Anciennes URL redirigées', `${legacyResults.length} URL, destination exacte : ${legacyResults.slice(-3).join(' | ')}`);
 
   await page.close();
 }
@@ -714,7 +718,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 {
   const page = await newPage(VIEWPORTS.mobile);
   const small = [];
-  for (const path of ['/', '/services', '/demande-de-devis', '/partenaires']) {
+  for (const path of ['/', '/services', '/demande-sur-mesure', '/professionnels']) {
     await page.goto(BASE + path, { waitUntil: 'networkidle2' });
     const tooSmall = await page.evaluate(() =>
       [...document.querySelectorAll('a, button, input:not([type=hidden]), select, textarea, summary')]

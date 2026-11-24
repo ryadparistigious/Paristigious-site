@@ -10,7 +10,8 @@
  * couverts par `public/_redirects`.
  */
 import sharp from 'sharp';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { redirects, needsStub } from './redirects.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,25 +22,33 @@ await sharp(path.join(root, 'src/assets/photo-maybach.jpg'))
   .jpeg({ quality: 82, mozjpeg: true })
   .toFile(path.join(root, 'public/og-default.jpg'));
 
-const redirects = {
-  'paristigious-site.html': '/',
-  'service-transferts-aeroport.html': '/services/transferts',
-  'service-accueil-vip.html': '/services/transferts',
-  'service-longue-duree.html': '/services/mise-a-disposition',
-  'service-evenementiel-vip.html': '/services/evenements',
-  'service-mariage.html': '/services/mariage',
-  'service-excursions-privees.html': '/services/excursions',
-  'service-ambassades.html': '/services/business',
-};
+/* ─── Redirections ────────────────────────────────────────
+   Source unique : scripts/redirects.mjs. On régénère `_redirects` et les
+   pages de secours, après avoir supprimé celles d'une génération précédente
+   (reconnues à leur balise `paristigious-redirect`). */
+async function removeStaleStubs(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) await removeStaleStubs(full);
+    else if (entry.name.endsWith('.html') && (await readFile(full, 'utf8')).includes('paristigious-redirect')) {
+      await rm(full);
+    }
+  }
+}
+await removeStaleStubs(path.join(root, 'public'));
 
-for (const [file, target] of Object.entries(redirects)) {
+const stubs = redirects.filter(needsStub);
+for (const [from, target] of stubs) {
+  const file = path.join(root, 'public', from.endsWith('.html') ? from : `${from}.html`);
   const html = `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Page déplacée — Paristigious</title>
+<meta name="paristigious-redirect" content="${target}">
+<title>Page déplacée | Paristigious</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://paristigious.com${target === '/' ? '' : target}">
+<script>location.replace(${JSON.stringify(target)} + location.search + location.hash);</script>
 <meta http-equiv="refresh" content="0; url=${target}">
 </head>
 <body>
@@ -47,13 +56,23 @@ for (const [file, target] of Object.entries(redirects)) {
 </body>
 </html>
 `;
-  await writeFile(path.join(root, 'public', file), html, 'utf8');
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, html, 'utf8');
 }
 
-console.log(
-  'Assets générés : og-default.jpg + %d pages de redirection.',
-  Object.keys(redirects).length,
+const width = Math.max(...redirects.map(([from]) => from.length)) + 2;
+await writeFile(
+  path.join(root, 'public/_redirects'),
+  [
+    '# Fichier généré par scripts/generate-assets.mjs depuis scripts/redirects.mjs : ne pas modifier à la main.',
+    '# Anciennes URL -> nouvelles pages (301, chaîne de requête conservée, jamais de redirection en chaîne).',
+    ...redirects.map(([from, to]) => `${from.padEnd(width)}${to.padEnd(width)}301`),
+    '',
+  ].join('\n'),
+  'utf8',
 );
+
+console.log('Assets générés : og-default.jpg, _redirects (%d règles), %d pages de secours.', redirects.length, stubs.length);
 
 /* ─── Favicons ─────────────────────────────────────────────
    Monogramme laiton sur navy. Le SVG couvre les navigateurs modernes ;
