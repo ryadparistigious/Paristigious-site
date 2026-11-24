@@ -29,13 +29,6 @@ const FAQ_PAGE = '/comment-ca-marche';
 
 const PAGES = [
   '/',
-  '/services',
-  '/services/transferts',
-  '/services/mise-a-disposition',
-  '/services/evenements',
-  '/services/mariage',
-  '/services/excursions',
-  '/services/business',
   '/transport',
   '/groupes-evenements',
   '/guides-visites',
@@ -612,7 +605,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   const page = await newPage(VIEWPORTS.mobile, { javaScriptEnabled: false });
   const checks = [];
 
-  for (const path of ['/', '/services', '/services/transferts', '/demande-sur-mesure', '/professionnels']) {
+  for (const path of ['/', '/transport', '/groupes-evenements', '/demande-sur-mesure', '/professionnels']) {
     await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
     const state = await page.evaluate(() => {
       const reveals = [...document.querySelectorAll('[data-reveal]')];
@@ -710,7 +703,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 /* ═══════════ 11. Transitions de page + prefetch ═══════════ */
 {
   const page = await newPage(VIEWPORTS.desktop);
-  await page.goto(BASE + '/services', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
 
   const support = await page.evaluate(() => ({
     viewTransition: [...document.styleSheets].some((sheet) => {
@@ -732,12 +725,14 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
       `API navigateur : ${support.api ? 'disponible' : 'repli sans transition'}`);
   }
 
-  // Prefetch au survol d'une carte de service.
+  // Prefetch au survol d'une carte de l'offre.
   const requested = [];
   page.on('request', (r) => requested.push(r.url()));
-  await page.hover('a[data-astro-prefetch]');
+  await page.hover('a.offer-card[data-astro-prefetch]');
   await new Promise((r) => setTimeout(r, 600));
-  const prefetched = requested.filter((u) => u.includes('/services/') && !u.includes('_astro'));
+  const prefetched = requested.filter(
+    (u) => u.startsWith(BASE) && !u.includes('_astro') && !/\.(js|css|png|jpe?g|avif|webp|svg|woff2?)$/.test(u),
+  );
   if (!prefetched.length) fail('Prefetch au survol', 'aucune requête déclenchée');
   else pass('Prefetch déclenché au survol (pas au chargement)', prefetched[0].replace(BASE, ''));
 
@@ -776,6 +771,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   const wrong = [];
   const cases = redirects.filter(needsStub).map(([from, to]) => [from, to]);
   cases.push(['/demande-de-devis?besoin=transfert', '/demande-sur-mesure?besoin=transfert']);
+  cases.push(['/demande-de-devis?besoin=mariage', '/demande-sur-mesure?besoin=mariage']);
   for (const [from, to] of cases) {
     const res = await page.goto(BASE + from, { waitUntil: 'networkidle2' });
     const landed = new URL(page.url());
@@ -793,7 +789,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 {
   const page = await newPage(VIEWPORTS.mobile);
   const small = [];
-  for (const path of ['/', '/services', '/demande-sur-mesure', '/professionnels']) {
+  for (const path of ['/', '/transport', '/demande-sur-mesure', '/professionnels', '/comment-ca-marche']) {
     await page.goto(BASE + path, { waitUntil: 'networkidle2' });
     const tooSmall = await page.evaluate(() =>
       [...document.querySelectorAll('a, button, input:not([type=hidden]), select, textarea, summary')]

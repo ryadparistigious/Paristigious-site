@@ -2,15 +2,16 @@
 import { Picture } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
-import Base from '../../layouts/Base.astro';
-import Button from '../../components/Button.astro';
-import Faq from '../../components/Faq.astro';
-import { site, whatsappHref } from '../../lib/site';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Faq from '../components/Faq.astro';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import { site, whatsappHref, requestPath } from '../lib/site';
 
 export const getStaticPaths = (async () => {
   const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
   return services.map((service, index) => ({
-    params: { slug: service.id },
+    params: { service: service.id },
     props: {
       service,
       // Enchaînement éditorial : on peut parcourir toutes les prestations
@@ -25,7 +26,7 @@ const { data } = service;
 const { Content } = await render(service);
 
 const wa = whatsappHref(data.whatsappContext);
-const quoteHref = `/demande-sur-mesure?besoin=${data.need}`;
+const quoteHref = `${requestPath}?besoin=${data.need}`;
 
 // FAQ de la page exposée aux moteurs, avec le même contenu que celui affiché.
 const faqJsonLd = {
@@ -41,9 +42,10 @@ const faqJsonLd = {
 const sections = [
   { id: 'approche', label: 'Approche' },
   { id: 'prestations', label: 'Prestations' },
+  ...data.sections.map((s) => ({ id: s.id, label: s.label })),
   { id: 'organisation', label: 'Organisation' },
   { id: 'questions', label: 'Questions' },
-  { id: 'devis', label: 'Devis' },
+  { id: 'demande', label: 'Demande' },
 ];
 ---
 
@@ -57,31 +59,39 @@ const sections = [
 
   <!-- ═══════════ HERO ═══════════ -->
   <section class="hero on-dark">
-    <Picture
-      class="hero__media"
-      src={data.cover}
-      alt={data.coverAlt}
-      widths={[640, 960, 1280, 1600]}
-      sizes="100vw"
-      formats={['avif', 'webp']}
-      loading="eager"
-      fetchpriority="high"
-      decoding="sync"
-      layout="full-width"
-    />
+    {
+      data.cover ? (
+        <Picture
+          class="hero__media"
+          src={data.cover}
+          alt={data.coverAlt}
+          widths={[640, 960, 1280, 1600]}
+          sizes="100vw"
+          formats={['avif', 'webp']}
+          loading="eager"
+          fetchpriority="high"
+          decoding="sync"
+          layout="full-width"
+        />
+      ) : (
+        <div class="hero__media hero__media--placeholder">
+          <PhotoPlaceholder description={data.photoBrief ?? data.title} />
+        </div>
+      )
+    }
     <div class="hero__scrim"></div>
 
     <div class="container hero__content">
       <nav class="crumbs" aria-label="Fil d’Ariane">
         <a href="/">Accueil</a>
         <span aria-hidden="true">/</span>
-        <a href="/services">Services</a>
+        <span aria-current="page">{data.title}</span>
       </nav>
       <p class="kicker">N° {String(data.order).padStart(2, '0')} — {data.title}</p>
-      <h1>{data.headline}</h1>
+      <h1>{data.headline}{data.headlineEm && <><br /><em>{data.headlineEm}</em></>}</h1>
       <p class="hero__tag">{data.tagline}</p>
       <div class="hero__actions">
-        <Button href={quoteHref} variant="brass" size="lg" arrow>Demander un devis</Button>
+        <Button href={quoteHref} variant="brass" size="lg" arrow>Faire une demande</Button>
         {wa && <Button href={wa} variant="outline" size="lg" target="_blank" rel="noopener">WhatsApp</Button>}
       </div>
     </div>
@@ -127,8 +137,37 @@ const sections = [
       <ul class="tags" data-reveal data-reveal-delay="60">
         {data.includes.map((item) => <li>{item}</li>)}
       </ul>
+      {data.includesNote && <p class="includes__note">{data.includesNote}</p>}
     </div>
   </section>
+
+  <!-- ═══════════ SECTIONS ANCRÉES (mise à disposition, mariages, gammes…) ═══════════ -->
+  {
+    data.sections.map((s, i) => (
+      <section class:list={['section', 'extra', i % 2 === 0 ? 'extra--tint' : 'on-dark extra--dark']} id={s.id}>
+        <div class="container extra__grid">
+          <div class="section-head" data-reveal>
+            <p class="kicker">{s.kicker}</p>
+            <h2>
+              {s.title}
+              {s.titleEm && (
+                <>
+                  <br />
+                  <em>{s.titleEm}</em>
+                </>
+              )}
+            </h2>
+            <p>{s.body}</p>
+          </div>
+          {s.points.length > 0 && (
+            <ul class:list={[s.style === 'chips' ? 'tags' : 'extra__points']} data-reveal data-reveal-delay="60">
+              {s.points.map((point) => <li>{point}</li>)}
+            </ul>
+          )}
+        </div>
+      </section>
+    ))
+  }
 
   <!-- ═══════════ ORGANISATION ═══════════ -->
   <section class="section steps" id="organisation">
@@ -168,36 +207,43 @@ const sections = [
   </section>
 
   <!-- ═══════════ DEVIS ═══════════ -->
-  <section class="section cta on-dark" id="devis">
+  <section class="section cta on-dark" id="demande">
     <div class="container cta__inner" data-reveal>
       <p class="kicker kicker--plain">Passer à la suite</p>
-      <h2>Parlons de votre<br /><em>{data.title.toLowerCase()}.</em></h2>
+      <h2>Parlons de<br /><em>votre demande.</em></h2>
       <p class="muted">
-        Le formulaire s’ouvrira déjà positionné sur cette prestation : vous ne
+        Le formulaire s’ouvrira déjà positionné sur ce type de demande : vous ne
         recommencez rien.
       </p>
       <div class="cta__actions">
-        <Button href={quoteHref} variant="brass" size="lg" arrow>Demander un devis</Button>
-        <Button href={`mailto:${site.email}`} variant="outline" size="lg">{site.email}</Button>
+        <Button href={quoteHref} variant="brass" size="lg" arrow>Faire une demande</Button>
       </div>
     </div>
   </section>
 
   <!-- ═══════════ SERVICE SUIVANT ═══════════ -->
-  <a class="next" href={`/services/${next.id}`} data-astro-prefetch>
-    <Picture
-      class="next__media"
-      src={next.data.cover}
-      alt=""
-      widths={[600, 1000, 1400]}
-      sizes="100vw"
-      formats={['avif', 'webp']}
-      loading="lazy"
-      layout="full-width"
-    />
+  <a class="next" href={`/${next.id}`} data-astro-prefetch>
+    {
+      next.data.cover && next.data.cover !== data.cover ? (
+        <Picture
+          class="next__media"
+          src={next.data.cover}
+          alt=""
+          widths={[600, 1000, 1400]}
+          sizes="100vw"
+          formats={['avif', 'webp']}
+          loading="lazy"
+          layout="full-width"
+        />
+      ) : (
+        <div class="next__media">
+          <PhotoPlaceholder description={next.data.photoBrief ?? next.data.title} />
+        </div>
+      )
+    }
     <span class="next__scrim"></span>
     <span class="container next__body">
-      <span class="next__label">Service suivant</span>
+      <span class="next__label">À découvrir aussi</span>
       <span class="next__num">{String(next.data.order).padStart(2, '0')}</span>
       <span class="next__title">{next.data.title}</span>
       <span class="next__arrow" aria-hidden="true">→</span>
@@ -257,7 +303,9 @@ const sections = [
   }
 
   .crumbs a {
-    padding-block: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
     transition: color var(--t-fast) var(--ease);
   }
 
@@ -333,7 +381,7 @@ const sections = [
     inset-block-start: var(--header-compact-h);
   }
 
-  #approche, #prestations, #organisation, #questions, #devis {
+  .section[id] {
     scroll-margin-top: 3.5rem;
   }
 
@@ -446,6 +494,64 @@ const sections = [
     color: var(--on-surface-muted);
   }
 
+  .includes__note {
+    margin-block-start: var(--s-3);
+    font-size: 0.95rem;
+    color: var(--on-surface-muted);
+  }
+
+  /* ═══════════ SECTIONS ANCRÉES ═══════════ */
+  .extra--tint {
+    background: var(--ivory-200);
+  }
+
+  .extra--dark {
+    background: var(--navy-900);
+  }
+
+  .extra__grid {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @include from($bp-lg) {
+    .extra__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-6);
+      align-items: start;
+    }
+  }
+
+  .extra .section-head p:not(.kicker) {
+    margin-block-start: 1.1rem;
+    max-width: 34rem;
+    color: var(--on-surface-muted);
+  }
+
+  .extra__points {
+    display: grid;
+  }
+
+  .extra__points li {
+    display: flex;
+    gap: 0.9rem;
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--border);
+    font-size: 1rem;
+  }
+
+  .extra__points li:first-child {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .extra__points li::before {
+    content: '✦';
+    flex: none;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    line-height: 1.9;
+  }
+
   /* ═══════════ ORGANISATION ═══════════ */
   .steps__list {
     display: grid;
@@ -526,12 +632,19 @@ const sections = [
   /* ═══════════ SERVICE SUIVANT ═══════════ */
   .next {
     position: relative;
+    color: var(--ivory-100);
     display: grid;
     align-items: center;
     min-block-size: 16rem;
     background: var(--navy-950);
     isolation: isolate;
     overflow: clip;
+  }
+
+  .hero__media--placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
   }
 
   .next :global(.next__media) {

@@ -14,13 +14,13 @@ export const redirects = [
   // ─── Site v1 (fichiers .html à plat) ───
   ['/index.html', '/'],
   ['/paristigious-site.html', '/'],
-  ['/service-transferts-aeroport.html', '/services/transferts'],
-  ['/service-accueil-vip.html', '/services/transferts'],
-  ['/service-longue-duree.html', '/services/mise-a-disposition'],
-  ['/service-evenementiel-vip.html', '/services/evenements'],
-  ['/service-mariage.html', '/services/mariage'],
-  ['/service-excursions-privees.html', '/services/excursions'],
-  ['/service-ambassades.html', '/services/business'],
+  ['/service-transferts-aeroport.html', '/transport'],
+  ['/service-accueil-vip.html', '/transport'],
+  ['/service-longue-duree.html', '/transport'],
+  ['/service-evenementiel-vip.html', '/groupes-evenements'],
+  ['/service-mariage.html', '/groupes-evenements'],
+  ['/service-excursions-privees.html', '/guides-visites'],
+  ['/service-ambassades.html', '/professionnels'],
   ['/partenaires.html', '/professionnels'],
   ['/mentions-legales.html', '/mentions-legales'],
   ['/confidentialite.html', '/confidentialite'],
@@ -28,6 +28,13 @@ export const redirects = [
   // ─── Site v2 → nouveau positionnement ───
   ['/partenaires', '/professionnels'],
   ['/demande-de-devis', '/demande-sur-mesure'],
+  ['/services', '/'],
+  ['/services/transferts', '/transport'],
+  ['/services/mise-a-disposition', '/transport'],
+  ['/services/evenements', '/groupes-evenements'],
+  ['/services/mariage', '/groupes-evenements'],
+  ['/services/excursions', '/guides-visites'],
+  ['/services/business', '/professionnels'],
 ];
 
 /**
