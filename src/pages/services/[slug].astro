@@ -48,7 +48,7 @@ const sections = [
 ---
 
 <Base
-  title={`${data.title} — Paristigious`}
+  title={data.title}
   description={data.description}
   overHero
   ctaNeed={data.need}
@@ -250,9 +250,10 @@ const sections = [
 
   .crumbs {
     display: flex;
+    align-items: center;
     gap: 0.6rem;
     margin-block-end: 1.5rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: color-mix(in srgb, var(--ivory-100) 76%, transparent);
   }
 
@@ -265,6 +266,11 @@ const sections = [
     .crumbs a:hover {
       color: var(--brass-400);
     }
+  }
+
+  .hero .kicker {
+    color: var(--brass-400);
+    text-shadow: 0 1px 10px rgb(5 13 25 / 85%);
   }
 
   .hero h1 {
@@ -348,7 +354,7 @@ const sections = [
     position: relative;
     display: inline-block;
     padding-block: 1rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -556,7 +562,7 @@ const sections = [
 
   .next__label {
     grid-column: 1 / -1;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;

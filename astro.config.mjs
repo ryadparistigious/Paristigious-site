@@ -4,13 +4,23 @@ import sitemap from '@astrojs/sitemap';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+const LEGAL_PATHS = ['/mentions-legales', '/confidentialite', '/conditions-generales', '/cookies'];
 
 export default defineConfig({
   site: 'https://paristigious.com',
-  trailingSlash: 'ignore',
-  build: { format: 'directory' },
+  // Une seule forme d'URL partout (sitemap, canonicals, redirections) : sans
+  // slash final. `format: 'file'` produit `transport.html`, que les hébergeurs
+  // statiques servent sous `/transport` sans redirection vers `/transport/`.
+  trailingSlash: 'never',
+  build: { format: 'file' },
 
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // Les pages légales sont en noindex : elles n'ont rien à faire dans le
+      // sitemap, qui ne doit lister que des pages à indexer.
+      filter: (page) => !LEGAL_PATHS.some((path) => page.replace(/\/$/, '').endsWith(path)),
+    }),
+  ],
 
   // Le prefetch se déclenche sur intention réelle (hover/focus), pas au chargement.
   prefetch: {

@@ -1,5 +1,5 @@
 ---
-import { mainNav, servicesNav, site } from '../lib/site';
+import { mainNav, servicesNav, site, publicPath } from '../lib/site';
 import Button from './Button.astro';
 import MobileMenu from './MobileMenu.astro';
 
@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { overHero = false } = Astro.props;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = publicPath(Astro.url.pathname);
 
 const isCurrent = (href: string) => {
   if (href.startsWith('/#')) return false;
@@ -25,7 +25,6 @@ const isCurrent = (href: string) => {
   <div class="header__inner container">
     <a class="wordmark" href="/" aria-label="Paristigious — accueil">
       <span class="wordmark__name">PARISTIGIOUS<span class="wordmark__dot">.</span></span>
-      <small>Maison de mobilité privée</small>
     </a>
 
     <nav class="nav" aria-label="Navigation principale">
@@ -186,15 +185,6 @@ const isCurrent = (href: string) => {
     color: var(--brass-500);
   }
 
-  .wordmark small {
-    margin-top: 0.2rem;
-    font-family: var(--sans);
-    font-size: 0.46rem;
-    line-height: 1.5;
-    letter-spacing: 0.23em;
-    text-transform: uppercase;
-    opacity: 0.7;
-  }
 
   /* ─── Navigation desktop ──────────────────────────────── */
   .nav {
@@ -223,7 +213,7 @@ const isCurrent = (href: string) => {
   .nav__link {
     position: relative;
     padding-block: 0.55rem;
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.055em;
   }
@@ -360,7 +350,7 @@ const isCurrent = (href: string) => {
   }
 
   .mega__desc {
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     line-height: 1.45;
     color: var(--ink-muted);
   }
@@ -371,7 +361,7 @@ const isCurrent = (href: string) => {
     padding-block-start: 1.1rem;
     border-block-start: 1px solid var(--rule);
     inline-size: 100%;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -413,7 +403,7 @@ const isCurrent = (href: string) => {
     overflow-x: auto;
     background: var(--navy-900);
     color: var(--ivory-100);
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     white-space: nowrap;
     scrollbar-width: none;
   }

@@ -1,10 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Button from '../components/Button.astro';
 ---
 
 <Base
-  title="Page introuvable | Paristigious"
+  title="Page introuvable"
   description="Cette page n’existe pas ou plus."
   noindex
   showStickyCta={false}
@@ -21,10 +20,6 @@ import Button from '../components/Button.astro';
         <li><a href="/partenaires">Espace professionnels</a></li>
         <li><a href="/demande-de-devis">Demander un devis</a></li>
       </ul>
-
-      <div class="nf__cta">
-        <Button href="/" variant="brass" arrow>Retour à l’accueil</Button>
-      </div>
     </div>
   </section>
 </Base>
@@ -63,9 +58,5 @@ import Button from '../components/Button.astro';
     .nf__links a:hover {
       color: var(--accent);
     }
-  }
-
-  .nf__cta {
-    margin-block-start: var(--s-4);
   }
 </style>

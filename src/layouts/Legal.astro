@@ -11,7 +11,7 @@ interface Props {
 const { title, kicker, description } = Astro.props;
 ---
 
-<Base title={`${title} | Paristigious`} description={description} noindex showStickyCta={false}>
+<Base title={title} description={description} noindex showStickyCta={false}>
   <article class="legal">
     <div class="container container--narrow">
       <p class="kicker">{kicker}</p>

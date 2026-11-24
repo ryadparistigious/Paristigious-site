@@ -43,7 +43,7 @@
   --display: var(--font-display), Georgia, serif;
 
   /* Échelle fluide : une interpolation par palier, zéro media query typo */
-  --step--1: clamp(0.8rem, 0.77rem + 0.15vw, 0.875rem);
+  --step--1: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
   --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
   --step-2: clamp(1.45rem, 1.28rem + 0.85vw, 2rem);
@@ -289,9 +289,9 @@ button {
   align-items: center;
   gap: 0.7rem;
   color: var(--accent);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
 }
 

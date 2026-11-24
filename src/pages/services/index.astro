@@ -8,7 +8,7 @@ const services = (await getCollection('services')).sort((a, b) => a.data.order -
 ---
 
 <Base
-  title="Nos services de mobilité privée | Paristigious"
+  title="Nos services de mobilité privée"
   description="Transferts, chauffeur à disposition, événements, mariages, excursions privées et mobilité professionnelle à Paris et sur la Côte d’Azur."
 >
   <section class="intro">
@@ -62,7 +62,8 @@ const services = (await getCollection('services')).sort((a, b) => a.data.order -
 
   .intro .lead {
     max-width: 40rem;
-    color: var(--on-surface-muted);
+    color: color-mix(in srgb, var(--ink) 85%, transparent);
+    font-weight: 400;
   }
 
   .cards {

@@ -80,3 +80,13 @@ export const needs = [
 ] as const;
 
 export type NeedSlug = (typeof needs)[number]['slug'];
+
+/**
+ * Chemin public d'une page, sans slash final ni extension. Avec
+ * `build.format: 'file'`, `Astro.url.pathname` vaut `/transport.html` au
+ * moment du build : c'est cette forme qu'il faut normaliser pour le
+ * canonical et la navigation active.
+ */
+export function publicPath(pathname: string): string {
+  return pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+}
