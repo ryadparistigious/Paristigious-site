@@ -24,6 +24,12 @@ export const site = {
   phone: null as string | null,
   whatsapp: null as string | null,
   areaServed: ['Paris', 'Île-de-France'],
+  /**
+   * Références clients affichées sur l'accueil. Vide tant qu'aucun client n'a
+   * donné son accord ÉCRIT : la section n'est alors pas rendue du tout.
+   * [À CONFIRMER] — ne jamais ajouter un nom ou un logo sans cet accord.
+   */
+  references: [] as Array<{ name: string; quote?: string }>,
 } as const;
 
 /** Numéro affichable, ou mention explicite tant qu'il n'est pas confirmé. */

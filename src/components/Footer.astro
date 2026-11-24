@@ -193,10 +193,22 @@ const wa = whatsappHref();
   }
 
   /* ─── Navigation ──────────────────────────────────────── */
+  /* Mobile : les deux colonnes de liens côte à côte, la marque au-dessus. */
   .footer__grid {
     display: grid;
-    gap: var(--s-4);
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4) 1.25rem;
     padding-block: var(--s-5);
+  }
+
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+
+  @include from($bp-lg) {
+    .footer__brand {
+      grid-column: auto;
+    }
   }
 
   @include from($bp-sm) {

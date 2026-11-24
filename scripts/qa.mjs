@@ -25,6 +25,8 @@ const VIEWPORTS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
 };
 
+const FAQ_PAGE = '/services/transferts';
+
 const PAGES = [
   '/',
   '/services',
@@ -197,6 +199,17 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   await page.close();
 }
 
+/* ═══════════ 2b. Hauteur de l'accueil mobile ═══════════ */
+// Objectif du chantier : la moitié de la v2 (13 500 px), soit 6 750 px au plus.
+{
+  const page = await newPage(VIEWPORTS.mobile);
+  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  if (height > 6750) fail('Accueil mobile ≤ 6 750 px', `${height} px`);
+  else pass('Accueil mobile ≤ 6 750 px (moitié de la v2)', `${height} px`);
+  await page.close();
+}
+
 /* ═══════════ 3. INP approximé : latence de réponse aux interactions ═══════════ */
 {
   const page = await newPage(VIEWPORTS.mobile);
@@ -216,6 +229,8 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   await measure('#menu-toggle', 'ouverture du menu mobile');
   await page.keyboard.press('Escape');
   await new Promise((r) => setTimeout(r, 400));
+  // La FAQ vit désormais sur les pages de l'offre, plus sur l'accueil.
+  await page.goto(BASE + FAQ_PAGE, { waitUntil: 'networkidle2' });
   await measure('.faq summary', 'ouverture d’une question FAQ');
   await page.close();
 }

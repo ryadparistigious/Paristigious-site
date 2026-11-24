@@ -1,0 +1,61 @@
+---
+/**
+ * Emplacement d'une photo que le client doit fournir.
+ *
+ * Plutôt que de répéter une photo déjà utilisée sur la page, on pose un
+ * aplat dégradé de la palette. La description est inscrite dans le HTML
+ * généré (commentaire « PHOTO À FOURNIR » + attribut data) pour être
+ * retrouvée par une simple recherche dans le code ou dans le site construit.
+ */
+interface Props {
+  /** Ce que la photo doit montrer : sert de cahier des charges au client. */
+  description: string;
+  /** Rapport largeur / hauteur, ex. 1.5 pour une carte, 0.8 pour un portrait. */
+  ratio?: number;
+  /** Variante sombre (sur fond navy) ou claire. */
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+
+const { description, ratio, tone = 'dark', class: className } = Astro.props;
+---
+
+<Fragment set:html={`<!-- PHOTO À FOURNIR : ${description.replace(/--/g, '—')} -->`} />
+<div
+  class:list={['photo-placeholder', `photo-placeholder--${tone}`, className]}
+  data-photo-a-fournir={description}
+  style={ratio ? `aspect-ratio: ${ratio}` : undefined}
+  aria-hidden="true"
+>
+  <span class="photo-placeholder__mark">✦</span>
+</div>
+
+<style lang="scss">
+  .photo-placeholder {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  .photo-placeholder--dark {
+    background:
+      radial-gradient(120% 90% at 80% 10%, rgb(207 177 127 / 22%), transparent 55%),
+      linear-gradient(160deg, var(--navy-700) 0%, var(--navy-900) 70%);
+    color: var(--brass-500);
+  }
+
+  .photo-placeholder--light {
+    background:
+      radial-gradient(120% 90% at 20% 0%, rgb(207 177 127 / 28%), transparent 60%),
+      linear-gradient(160deg, var(--ivory-200) 0%, var(--ivory-300) 100%);
+    color: var(--brass-600);
+  }
+
+  .photo-placeholder__mark {
+    font-size: 1.5rem;
+    opacity: 0.55;
+  }
+</style>

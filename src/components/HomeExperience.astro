@@ -1,29 +1,57 @@
 ---
 import { Picture } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Button from './Button.astro';
-import ServiceCard from './ServiceCard.astro';
 import Carousel from './Carousel.astro';
-import Faq from './Faq.astro';
-import { generalFaq } from '../lib/faq';
-import { site, needs } from '../lib/site';
+import OfferCard from './OfferCard.astro';
+import { site, offerNav, requestPath } from '../lib/site';
 import heroImage from '../assets/photo-maybach.jpg';
 import interiorImage from '../assets/interior-premium.jpg';
+import eventImage from '../assets/event-arrival.jpg';
 import parisImage from '../assets/photo-terrasse.jpg';
-import azurImage from '../assets/cote-azur.jpg';
 import '../styles/home.scss';
 
-const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
-const commitments = [
-  { title: 'Tout commence avant vous.', body: 'Itinéraire anticipé, horaires vérifiés, vol suivi si nécessaire. Chaque détail est préparé avant votre arrivée.', label: 'L’anticipation' },
-  { title: 'Le bon partenaire.', body: 'Pour chaque demande, nous retenons le transporteur partenaire adapté au nombre de passagers, au budget et au niveau d’exigence attendu.', label: 'La sélection' },
-  { title: 'À votre rythme.', body: 'Une réunion se prolonge, le programme évolue. Votre interlocuteur coordonne la suite et vous accompagne.', label: 'La continuité' },
+/*
+ * Accueil — les neuf sections du brief, dans l'ordre.
+ * Règle photo : une même photo n'apparaît jamais deux fois sur la page.
+ * hero → photo-maybach · Transport → interior-premium · Groupes → event-arrival
+ * · Guides → photo-terrasse · Conciergerie → emplacement PHOTO À FOURNIR.
+ */
+
+const role = [
+  { verb: 'Vous demandez.', body: 'Un transfert, une journée, un groupe, une visite : vous exprimez un besoin, une seule fois, à un seul interlocuteur.' },
+  { verb: 'Nous sélectionnons.', body: 'Nous trouvons la bonne réponse auprès de notre réseau de transporteurs partenaires sélectionnés.' },
+  { verb: 'Nous coordonnons.', body: 'Consignes, horaires, changements : nous suivons chaque détail de la prestation, jusqu’à sa fin.' },
 ];
+
+const offer = [
+  { ...offerNav[0]!, text: 'Transferts, mises à disposition et longues distances, de la berline à l’autocar de luxe.', image: interiorImage },
+  { ...offerNav[1]!, text: 'Séminaires, délégations, mariages et événements : une seule coordination pour tous les mouvements.', image: eventImage },
+  { ...offerNav[2]!, text: 'Mise en relation avec des guides et des visites, avec la même exigence que pour le transport.', image: parisImage },
+  { ...offerNav[3]!, text: 'Mise en relation avec des services de conciergerie privée à Paris.', photoBrief: 'ambiance conciergerie privée à Paris (accueil de palace, remise de clés, service discret), sans véhicule' },
+];
+
+const process = [
+  { title: 'Vous nous confiez la demande', body: 'Dates, lieux, passagers, bagages, niveau de service et budget.' },
+  { title: 'Nous sélectionnons le partenaire', body: 'Le transporteur adapté à la demande, au sein de notre réseau.' },
+  { title: 'Vous validez la proposition', body: 'Véhicule, inclus, suppléments et conditions, détaillés par écrit.' },
+  { title: 'Nous coordonnons et suivons', body: 'Consignes transmises, prestation suivie, retour d’expérience.' },
+];
+
+const benefits = [
+  'Un seul interlocuteur pour toutes vos demandes à Paris',
+  'Des partenaires sélectionnés pour chaque gamme de véhicule',
+  'Une solution adaptée à chaque budget et chaque profil',
+  'Une coordination suivie, du devis à la fin de la prestation',
+  'Des contrôles qualité sur le terrain',
+];
+
+const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
 ---
 
 <Base title="Conciergerie de mobilité privée à Paris" description={site.description} overHero>
 <div class="home">
+  <!-- 1. HERO -->
   <section class="hero on-dark" aria-labelledby="hero-title">
     <div class="hero__visual">
       <Picture class="hero__media" src={heroImage} alt="Berlines haut de gamme stationnées devant une fontaine" widths={[640, 960, 1280, 1600]} sizes="(min-width: 64rem) 56vw, 100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" decoding="sync" />
@@ -33,53 +61,111 @@ const commitments = [
       <h1 id="hero-title">Votre relais<br />de confiance<br /><em>à Paris.</em></h1>
       <p class="hero__copy">Pour chaque demande, nous sélectionnons le transporteur partenaire adapté et coordonnons votre prestation à&nbsp;Paris.</p>
       <p class="hero__places">Transferts, mises à disposition, groupes et événements</p>
-      <div class="hero__actions"><Button href="/demande-sur-mesure" variant="brass" arrow>Faire une demande</Button><Button href="/professionnels" variant="outline" arrow>Espace professionnels</Button></div>
+      <div class="hero__actions"><Button href={requestPath} variant="brass" arrow>Faire une demande</Button><Button href="/professionnels" variant="outline" arrow>Espace professionnels</Button></div>
     </div></div>
   </section>
 
-  <section class="booking-strip" aria-label="Préparer votre déplacement">
-    <form class="container booking-strip__inner" action="/demande-sur-mesure" method="get">
-      <div class="booking-strip__intro"><span class="eyebrow">Votre prochain départ</span><p>Où vous emmène-t-on ?</p></div>
-      <div class="booking-strip__field"><label for="quick-need">Je souhaite organiser</label><select id="quick-need" name="besoin">{needs.map(need => <option value={need.slug}>{need.label}</option>)}</select></div>
-      <div class="booking-strip__note"><span class="availability-dot" aria-hidden="true"></span><p>Un service sur mesure.<br /><span>Une proposition personnalisée.</span></p></div>
-      <Button type="submit" variant="navy" arrow>Préparer mon départ</Button>
-    </form>
-  </section>
-
-  <section class="section maison" id="maison">
-    <div class="container maison__grid" data-reveal><p class="kicker">L’esprit Paristigious</p><div><h2>Vous avez une destination.<br />Nous avons <em>le sens du détail.</em></h2><p>Un déplacement réussi se reconnaît à ce que vous n’avez pas eu à prévoir. À Paris comme sur la Côte d’Azur, nous trouvons auprès de transporteurs partenaires sélectionnés la solution adaptée à chaque trajet, puis nous en coordonnons chaque détail.</p></div></div>
-    <ul class="container assurance"><li>Partenaires sélectionnés</li><li>Un seul interlocuteur</li><li>Contrôles sur le terrain</li><li>Confidentialité</li></ul>
-  </section>
-
-  <section class="section services" id="services"><div class="container">
-    <div class="section-heading" data-reveal><div><p class="kicker">Nos services</p><h2>À chaque occasion,<br /><em>la juste attention.</em></h2></div><p>Un transfert, une journée, un moment d’exception.<br />La même exigence, quelle que soit votre destination.</p></div>
-    <Carousel label="Nos services" gridFrom="md" gridColumns={3} itemWidth="min(80vw, 20rem)" class="services__carousel">{services.map((service, i) => <li data-reveal data-reveal-delay={(i % 3) * 60}><ServiceCard service={service} /></li>)}</Carousel>
-  </div></section>
-
-  <section class="signature on-dark" id="disposition">
-    <div class="signature__image"><Picture src={interiorImage} alt="Intérieur raffiné d’une berline avec sièges en cuir et espace généreux" widths={[540, 900, 1200]} sizes="(min-width: 64rem) 50vw, 100vw" formats={['avif', 'webp']} loading="lazy" /></div>
-    <div class="signature__copy" data-reveal><p class="kicker">Le luxe de prendre son temps</p><h2>Un chauffeur dédié.<br />Votre journée.<br /><em>Votre liberté.</em></h2><p>Des rendez-vous qui s’enchaînent, un dîner qui se prolonge. Un chauffeur dédié, mis à disposition par un transporteur partenaire, et la souplesse dont vous avez besoin.</p><ul class="signature__tags"><li>À l’heure</li><li>À la journée</li><li>En séjour</li></ul><Button href="/demande-sur-mesure?besoin=disposition" variant="outline" arrow>Découvrir la mise à disposition</Button></div>
-  </section>
-
-  <section class="section destinations" id="destinations"><div class="container">
-    <div class="section-heading" data-reveal><div><p class="kicker">Nos horizons</p><h2>Les plus belles adresses.<br /><em>Et le chemin pour y arriver.</em></h2></div><a class="text-link" href="/services/excursions">Imaginer une escapade <span aria-hidden="true">↗</span></a></div>
-    <div class="destinations__grid">
-      <a class="destination on-dark" href="/demande-sur-mesure?besoin=excursion" data-reveal><Picture src={parisImage} alt="Vue sur la tour Eiffel depuis une terrasse parisienne au coucher du soleil" widths={[540, 800, 1100]} sizes="(min-width: 64rem) 48vw, 90vw" formats={['avif', 'webp']} loading="lazy" /><div class="destination__body"><span class="eyebrow">L’élégance intemporelle</span><h3>Paris & Île-de-France</h3><p>Palaces, rendez-vous privés et échappées royales.</p><span class="destination__link">Organiser un séjour <span aria-hidden="true">↗</span></span></div></a>
-      <a class="destination on-dark" href="/demande-sur-mesure?besoin=excursion" data-reveal data-reveal-delay="80"><Picture src={azurImage} alt="Villa de la Côte d’Azur avec vue sur la Méditerranée" widths={[540, 800, 1100]} sizes="(min-width: 64rem) 48vw, 90vw" formats={['avif', 'webp']} loading="lazy" /><div class="destination__body"><span class="eyebrow">L’esprit Riviera</span><h3>Côte d’Azur & Monaco</h3><p>De Cannes à Saint-Tropez, au rythme de vos envies.</p><span class="destination__link">Organiser un séjour <span aria-hidden="true">↗</span></span></div></a>
+  <!-- 2. NOTRE RÔLE -->
+  <section class="section role" id="role">
+    <div class="container role__grid">
+      <div data-reveal>
+        <p class="kicker">Notre rôle</p>
+        <h2>Une demande.<br /><em>Le bon partenaire.</em></h2>
+        <p class="role__intro">Paristigious est votre point de confiance à Paris. Vous exprimez un besoin, nous trouvons la bonne réponse auprès de notre réseau de transporteurs partenaires sélectionnés, puis nous coordonnons chaque détail de la prestation.</p>
+      </div>
+      <ol class="role__list">
+        {role.map((r, i) => <li data-reveal data-reveal-delay={i * 60}><span class="numeral">0{i + 1}</span><h3>{r.verb}</h3><p>{r.body}</p></li>)}
+      </ol>
     </div>
-    <div class="destinations__beyond"><p><span>Votre horizon est ailleurs ?</span> France, longue distance et international sur demande.</p><a class="text-link" href="/demande-sur-mesure">Parlons de votre itinéraire <span aria-hidden="true">→</span></a></div>
-  </div></section>
+  </section>
 
-  <section class="section exigence" id="exigence"><div class="container">
-    <div class="section-heading" data-reveal><div><p class="kicker">La signature Paristigious</p><h2>Le meilleur du service.<br /><em>Sans jamais s’imposer.</em></h2></div><p>Ce que nous préparons en coulisses,<br />pour que vous n’ayez plus à y penser.</p></div>
-    <div class="commitments">{commitments.map((c, i) => <article data-reveal><div class="commitments__top"><span class="numeral">0{i + 1}</span><span class="eyebrow">{c.label}</span></div><h3>{c.title}</h3><p>{c.body}</p></article>)}</div>
-  </div></section>
+  <!-- 3. CE QUE NOUS ORGANISONS -->
+  <section class="section offer" id="services">
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <div><p class="kicker">Ce que nous organisons</p><h2>Sur-mesure,<br /><em>de la berline à l’autocar.</em></h2></div>
+        <p>Berline, véhicule premium, Sprinter VIP ou autocar de luxe : pour chaque demande, la solution adaptée au budget, au nombre de passagers et au niveau d’exigence attendu.</p>
+      </div>
+      <Carousel label="Ce que nous organisons" gridFrom="md" gridColumns={2} itemWidth="min(78vw, 19rem)" class="offer__carousel">
+        {offer.map((item, i) => <li data-reveal data-reveal-delay={(i % 4) * 60}><OfferCard href={item.href} number={i + 1} title={item.label} text={item.text} image={item.image} photoBrief={item.photoBrief} /></li>)}
+      </Carousel>
+    </div>
+  </section>
 
+  <!-- 4. COMMENT ÇA MARCHE -->
+  <section class="section process" id="comment">
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <div><p class="kicker">Comment ça marche</p><h2>Vous demandez.<br /><em>Nous orchestrons.</em></h2></div>
+        <a class="text-link" href="/comment-ca-marche">Le détail du fonctionnement <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="process__list">
+        {process.map((step, i) => <li data-reveal data-reveal-delay={i * 60}><span class="process__num">0{i + 1}</span><h3>{step.title}</h3><p>{step.body}</p></li>)}
+      </ol>
+    </div>
+  </section>
 
-  <section class="section partners" id="partners"><div class="container partners__grid" data-reveal><div><p class="kicker">Paristigious Partners</p><h2>Votre réputation.<br /><em>Notre engagement.</em></h2></div><div class="partners__copy"><p>Hôtels, conciergeries, agences et entreprises : prolongez votre niveau de service jusque dans les déplacements de vos clients.</p><ul><li>Un interlocuteur dédié</li><li>Une organisation adaptée à vos volumes</li><li>Une facturation simplifiée</li></ul><Button href="/professionnels" variant="navy" arrow>Découvrir l’offre professionnels</Button></div></div></section>
+  <!-- 5. POURQUOI PARISTIGIOUS -->
+  <section class="section why on-dark" id="pourquoi">
+    <div class="container why__grid">
+      <div data-reveal>
+        <p class="kicker">Pourquoi Paristigious</p>
+        <h2>Un seul interlocuteur.<br /><em>Toutes les solutions.</em></h2>
+      </div>
+      <ul class="why__list">
+        {benefits.map((b, i) => <li data-reveal data-reveal-delay={i * 50}><span class="numeral">0{i + 1}</span>{b}</li>)}
+      </ul>
+    </div>
+  </section>
 
-  <section class="section faq-section" id="faq"><div class="container faq-section__grid"><div data-reveal><p class="kicker">À votre écoute</p><h2>Quelques réponses.<br /><em>Avant de partir.</em></h2><p class="faq-section__copy">Une question particulière ?<br />Notre équipe est là pour vous accompagner.</p><a class="text-link" href={`mailto:${site.email}`}>Écrivez-nous <span aria-hidden="true">↗</span></a></div><div data-reveal><Faq items={generalFaq} name="faq-accueil" /></div></div></section>
+  <!-- 6. CONTRÔLE QUALITÉ SUR LE TERRAIN -->
+  <section class="section quality" id="controle-qualite">
+    <div class="container"><div class="quality__inner" data-reveal>
+      <p class="kicker">Contrôle qualité sur le terrain</p>
+      <p class="quality__text">Des collaborateurs mobilisables à Paris réalisent des contrôles sur le terrain auprès de nos partenaires, pour préserver <em>un niveau de service constant.</em></p>
+      <a class="text-link" href="/controle-qualite">Nos contrôles qualité <span aria-hidden="true">→</span></a>
+    </div></div>
+  </section>
 
-  <section class="section closing on-dark"><div class="container closing__inner" data-reveal><span class="closing__star" aria-hidden="true">✦</span><p class="kicker kicker--plain">Votre prochain déplacement</p><h2>Le voyage commence<br /><em>par une conversation.</em></h2><p>Partagez vos envies. Nous nous occupons du reste.</p><Button href="/demande-sur-mesure" variant="brass" size="lg" arrow>Demander un devis</Button><span class="closing__note">Une demande sans engagement. Une attention personnalisée.</span></div></section>
+  <!-- 7. POUR LES PROFESSIONNELS -->
+  <section class="section pros" id="professionnels">
+    <div class="container pros__grid" data-reveal>
+      <div>
+        <p class="kicker">Pour les professionnels</p>
+        <h2>Vous gardez le client.<br /><em>Nous coordonnons le transport.</em></h2>
+      </div>
+      <div class="pros__copy">
+        <p>Vous gardez la relation client. Nous trouvons les transporteurs adaptés et coordonnons vos déplacements à Paris.</p>
+        <ul class="pros__audiences">{audiences.map((a) => <li>{a}</li>)}</ul>
+        <Button href="/professionnels" variant="navy" arrow>Espace professionnels</Button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. RÉFÉRENCES : rendue uniquement si `site.references` contient des
+       clients ayant donné leur accord écrit. Vide à ce jour. -->
+  {
+    site.references.length > 0 && (
+      <section class="section references" id="references">
+        <div class="container">
+          <p class="kicker">Ils nous font confiance</p>
+          <ul class="references__list">{site.references.map((r) => <li>{r.name}</li>)}</ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 9. APPEL FINAL : la demande sur-mesure ici, les coordonnées directes
+       (e-mail, téléphone et WhatsApp dès qu'ils sont renseignés) juste
+       en dessous, dans le bloc « Nous joindre » du pied de page. -->
+  <section class="section closing on-dark">
+    <div class="container closing__inner" data-reveal>
+      <span class="closing__star" aria-hidden="true">✦</span>
+      <p class="kicker kicker--plain">Votre prochaine demande</p>
+      <h2>Paris,<br /><em>entre de bonnes mains.</em></h2>
+      <p>Décrivez votre besoin : nous revenons vers vous avec une proposition détaillée.</p>
+      <Button href={requestPath} variant="brass" size="lg" arrow>Faire une demande</Button>
+    </div>
+  </section>
 </div>
 </Base>

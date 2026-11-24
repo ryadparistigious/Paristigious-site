@@ -1,0 +1,129 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
+
+/**
+ * Carte d'une page de l'offre (accueil). Sans photo disponible, un
+ * emplacement « PHOTO À FOURNIR » remplace l'image plutôt que de répéter
+ * une photo déjà présente sur la page.
+ */
+interface Props {
+  href: string;
+  number: number;
+  title: string;
+  text: string;
+  image?: ImageMetadata;
+  /** Description de la photo à demander quand `image` est absente. */
+  photoBrief?: string;
+}
+
+const { href, number, title, text, image, photoBrief = '' } = Astro.props;
+---
+
+<a class="offer-card" href={href} data-astro-prefetch>
+  <div class="offer-card__image">
+    {
+      image ? (
+        <Picture
+          src={image}
+          alt=""
+          widths={[400, 700, 1000]}
+          sizes="(min-width: 80rem) 22vw, (min-width: 52rem) 45vw, 80vw"
+          formats={['avif', 'webp']}
+          loading="lazy"
+        />
+      ) : (
+        <PhotoPlaceholder description={photoBrief} />
+      )
+    }
+    <span class="offer-card__number">{String(number).padStart(2, '0')}</span>
+  </div>
+  <div class="offer-card__body">
+    <h3>{title}</h3>
+    <p>{text}</p>
+    <span class="offer-card__link">Découvrir <span aria-hidden="true">→</span></span>
+  </div>
+</a>
+
+<style lang="scss">
+  .offer-card {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  .offer-card__image {
+    position: relative;
+    aspect-ratio: 1.45;
+    overflow: hidden;
+    background: var(--navy-800);
+  }
+
+  .offer-card__image :global(picture),
+  .offer-card__image :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .offer-card__image :global(img) {
+    filter: saturate(0.85);
+    transition:
+      transform 650ms var(--ease-out),
+      filter 650ms var(--ease-out);
+  }
+
+  .offer-card__number {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    padding: 0.3rem 0.6rem;
+    background: rgb(12 24 28 / 70%);
+    color: var(--ivory-50);
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+  }
+
+  .offer-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: start;
+    padding-block: 1.4rem 1.25rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: clamp(1.45rem, 1.9vw, 1.8rem);
+    line-height: 1.2;
+  }
+
+  p {
+    margin-block: 0.6rem 1.2rem;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--on-surface-muted);
+  }
+
+  .offer-card__link {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-block-start: auto;
+    min-block-size: 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  @include hover-ok {
+    .offer-card:hover .offer-card__image :global(img) {
+      transform: scale(1.04);
+      filter: saturate(1);
+    }
+  }
+</style>
