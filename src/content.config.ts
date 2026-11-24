@@ -12,6 +12,12 @@ const services = defineCollection({
   schema: ({ image }) =>
     z.object({
       order: z.number(),
+      /**
+       * Page par usage clé (aéroports, séminaires…) : identifiant de la page
+       * de l'offre dont elle dépend. Elle n'entre pas dans l'enchaînement des
+       * quatre pages de l'offre ; elle est liée depuis sa page parente.
+       */
+      parent: z.string().optional(),
       title: z.string(),
       /** Titre court utilisé en navigation. */
       navLabel: z.string(),

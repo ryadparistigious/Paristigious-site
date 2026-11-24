@@ -33,6 +33,8 @@ const PAGES = [
   '/groupes-evenements',
   '/guides-visites',
   '/conciergerie-privee',
+  '/transferts-aeroports',
+  '/seminaires-congres',
   '/professionnels',
   '/comment-ca-marche',
   '/controle-qualite',

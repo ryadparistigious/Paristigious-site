@@ -9,19 +9,33 @@ import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
 import { site, whatsappHref, requestPath } from '../lib/site';
 
 export const getStaticPaths = (async () => {
-  const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
-  return services.map((service, index) => ({
+  const all = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  const services = all.filter((s) => !s.data.parent);
+  const usages = all.filter((s) => s.data.parent);
+
+  const offerPaths = services.map((service, index) => ({
     params: { service: service.id },
     props: {
       service,
+      parent: undefined,
+      children: usages.filter((u) => u.data.parent === service.id),
       // Enchaînement éditorial : on peut parcourir toutes les prestations
       // sans jamais repasser par le menu. (règle 39)
       next: services[(index + 1) % services.length]!,
     },
   }));
+
+  // Pages par usage clé : elles renvoient vers leur page parente.
+  const usagePaths = usages.map((service) => {
+    const parent = services.find((s) => s.id === service.data.parent);
+    if (!parent) throw new Error(`Page « ${service.id} » : parent « ${service.data.parent} » introuvable.`);
+    return { params: { service: service.id }, props: { service, parent, children: [], next: parent } };
+  });
+
+  return [...offerPaths, ...usagePaths];
 }) satisfies GetStaticPaths;
 
-const { service, next } = Astro.props;
+const { service, parent, children, next } = Astro.props;
 const { data } = service;
 const { Content } = await render(service);
 
@@ -85,9 +99,12 @@ const sections = [
       <nav class="crumbs" aria-label="Fil d’Ariane">
         <a href="/">Accueil</a>
         <span aria-hidden="true">/</span>
+        {parent && <><a href={`/${parent.id}`}>{parent.data.title}</a><span aria-hidden="true">/</span></>}
         <span aria-current="page">{data.title}</span>
       </nav>
-      <p class="kicker">N° {String(data.order).padStart(2, '0')} — {data.title}</p>
+      <p class="kicker">
+        {parent ? `${parent.data.title} — ${data.title}` : `N° ${String(data.order).padStart(2, '0')} — ${data.title}`}
+      </p>
       <h1>{data.headline}{data.headlineEm && <><br /><em>{data.headlineEm}</em></>}</h1>
       <p class="hero__tag">{data.tagline}</p>
       <div class="hero__actions">
@@ -138,6 +155,21 @@ const sections = [
         {data.includes.map((item) => <li>{item}</li>)}
       </ul>
       {data.includesNote && <p class="includes__note">{data.includesNote}</p>}
+      {
+        children.length > 0 && (
+          <ul class="usages" data-reveal data-reveal-delay="90">
+            {children.map((child) => (
+              <li>
+                <a href={`/${child.id}`} data-astro-prefetch>
+                  <span class="usages__title">{child.data.title}</span>
+                  <span class="usages__text">{child.data.tagline}</span>
+                  <span class="usages__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
   </section>
 
@@ -243,7 +275,7 @@ const sections = [
     }
     <span class="next__scrim"></span>
     <span class="container next__body">
-      <span class="next__label">À découvrir aussi</span>
+      <span class="next__label">{parent ? 'Toute l’offre' : 'À découvrir aussi'}</span>
       <span class="next__num">{String(next.data.order).padStart(2, '0')}</span>
       <span class="next__title">{next.data.title}</span>
       <span class="next__arrow" aria-hidden="true">→</span>
@@ -498,6 +530,57 @@ const sections = [
     margin-block-start: var(--s-3);
     font-size: 0.95rem;
     color: var(--on-surface-muted);
+  }
+
+  /* Liens vers les pages par usage clé (aéroports, séminaires…). */
+  .usages {
+    display: grid;
+    gap: 0.75rem;
+    margin-block-start: var(--s-4);
+  }
+
+  @include from($bp-md) {
+    .usages {
+      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    }
+  }
+
+  .usages a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    transition: border-color var(--t-fast) var(--ease);
+  }
+
+  .usages__title {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+  }
+
+  .usages__text {
+    grid-column: 1;
+    font-size: 0.9rem;
+    color: var(--on-surface-muted);
+  }
+
+  .usages__arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--brass-400);
+    transition: transform var(--t-base) var(--ease-out);
+  }
+
+  @include hover-ok {
+    .usages a:hover {
+      border-color: var(--brass-400);
+    }
+
+    .usages a:hover .usages__arrow {
+      transform: translate3d(4px, 0, 0);
+    }
   }
 
   /* ═══════════ SECTIONS ANCRÉES ═══════════ */
