@@ -1,0 +1,9 @@
+---
+import Interim from '../layouts/Interim.astro';
+import { site } from '../lib/site';
+---
+
+<Interim title="Contact" kicker="Contact" description="Contacter Paristigious, votre relais de confiance à Paris.">
+  <h1>Nous <em>écrire.</em></h1>
+  <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+</Interim>

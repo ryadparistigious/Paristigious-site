@@ -1,5 +1,5 @@
 ---
-import { site, servicesNav, phoneDisplay, whatsappHref } from '../lib/site';
+import { site, offerNav, maisonNav, legalNav, phoneDisplay, whatsappHref } from '../lib/site';
 
 const year = new Date().getFullYear();
 const wa = whatsappHref();
@@ -7,27 +7,22 @@ const wa = whatsappHref();
 
 <footer class="footer on-dark">
   <div class="container">
-    {/* Le footer est d'abord une zone d'action : joindre, écrire, demander.
-        La navigation vient ensuite. (règle 40) */}
+    {/* Le footer est d'abord une zone de contact direct. La demande
+        sur-mesure a son bouton permanent dans le header : on ne la répète
+        pas ici. Téléphone et WhatsApp apparaissent dès qu'ils sont
+        renseignés dans site.ts. (règle 40) */}
     <div class="footer__act">
       <div>
         <p class="kicker">Nous joindre</p>
         <p class="footer__pitch">
-          Un déplacement à organiser ? Une question sur un programme ?<br />
-          Nous répondons à chaque demande individuellement.
+          Une question sur un programme, un transport à coordonner ?<br />
+          Chaque demande est étudiée individuellement.
         </p>
       </div>
       <ul class="footer__channels">
         <li>
-          <a class="channel channel--primary" href="/demande-sur-mesure">
-            <span class="channel__label">Demander un devis</span>
-            <span class="channel__value">Réponse personnalisée</span>
-            <span class="channel__arrow" aria-hidden="true">→</span>
-          </a>
-        </li>
-        <li>
           <a class="channel" href={`mailto:${site.email}`}>
-            <span class="channel__label">Email</span>
+            <span class="channel__label">E-mail</span>
             <span class="channel__value">{site.email}</span>
             <span class="channel__arrow" aria-hidden="true">→</span>
           </a>
@@ -64,30 +59,17 @@ const wa = whatsappHref();
         <p class="footer__signature">{site.signature}</p>
       </div>
 
-      <nav class="footer__col" aria-labelledby="f-services">
-        <h2 id="f-services">Services</h2>
+      <nav class="footer__col" aria-labelledby="f-offre">
+        <h2 id="f-offre">Ce que nous organisons</h2>
         <ul>
-          {servicesNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-        </ul>
-      </nav>
-
-      <nav class="footer__col" aria-labelledby="f-dest">
-        <h2 id="f-dest">Destinations</h2>
-        <ul>
-          <li><a href="/#destinations">Paris & Île-de-France</a></li>
-          <li><a href="/#destinations">Côte d’Azur & Monaco</a></li>
-          <li><a href="/#destinations">France & longue distance</a></li>
-          <li><a href="/#destinations">International</a></li>
+          {offerNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
 
       <nav class="footer__col" aria-labelledby="f-maison">
-        <h2 id="f-maison">La maison</h2>
+        <h2 id="f-maison">Paristigious</h2>
         <ul>
-          <li><a href="/professionnels">Paristigious Partners</a></li>
-          <li><a href="/#exigence">Notre exigence</a></li>
-          <li><a href="/#faq">Questions fréquentes</a></li>
-          <li><a href="/demande-sur-mesure">Demander un devis</a></li>
+          {maisonNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
     </div>
@@ -95,8 +77,7 @@ const wa = whatsappHref();
     <div class="footer__bottom">
       <span>© {year} {site.name}</span>
       <nav aria-label="Liens légaux">
-        <a href="/mentions-legales">Mentions légales</a>
-        <a href="/confidentialite">Confidentialité</a>
+        {legalNav.map((item) => <a href={item.href}>{item.label}</a>)}
       </nav>
     </div>
   </div>
@@ -105,16 +86,9 @@ const wa = whatsappHref();
 <style lang="scss">
   .footer {
     padding-block: var(--s-6) var(--s-4);
-    /* Marge basse supplémentaire sur mobile pour ne pas passer sous la
-       barre CTA collante. */
     padding-block-end: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
   }
 
-  @media (max-width: 52rem) {
-    .footer {
-      padding-block-end: calc(6rem + env(safe-area-inset-bottom, 0px));
-    }
-  }
 
   .footer__act {
     display: grid;
@@ -233,7 +207,7 @@ const wa = whatsappHref();
 
   @include from($bp-lg) {
     .footer__grid {
-      grid-template-columns: 1.4fr repeat(3, 1fr);
+      grid-template-columns: 1.4fr repeat(2, 1fr);
       gap: var(--s-5);
     }
   }

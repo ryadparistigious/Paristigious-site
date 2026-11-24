@@ -51,23 +51,47 @@ export type NavItem = {
   description?: string;
 };
 
-/** Sous-menu Services — alimente le méga-menu desktop et le menu mobile. */
-export const servicesNav: NavItem[] = [
-  { label: 'Transferts & voyages', href: '/services/transferts', description: 'Aéroports, gares, longue distance' },
-  { label: 'Chauffeur à disposition', href: '/services/mise-a-disposition', description: 'À l’heure, à la journée, en séjour' },
-  { label: 'Événements & VIP', href: '/services/evenements', description: 'Galas, congrès, délégations' },
-  { label: 'Mariages', href: '/services/mariage', description: 'Cortège, mariés, navettes invités' },
-  { label: 'Excursions privées', href: '/services/excursions', description: 'Versailles, Champagne, Côte d’Azur' },
-  { label: 'Business & hospitality', href: '/services/business', description: 'Roadshows, dirigeants, hôtels' },
+/** Pages de l'offre, dans l'ordre du plan du site. */
+export const offerNav: NavItem[] = [
+  { label: 'Transport', href: '/transport', description: 'Transferts, mises à disposition, de la berline à l’autocar' },
+  { label: 'Groupes & événements', href: '/groupes-evenements', description: 'Séminaires, délégations, mariages, événements' },
+  { label: 'Guides & visites', href: '/guides-visites', description: 'Mise en relation avec des guides et des visites' },
+  { label: 'Conciergerie privée', href: '/conciergerie-privee', description: 'Mise en relation avec des services de conciergerie' },
 ];
 
-export const mainNav: NavItem[] = [
-  { label: 'Services', href: '/services' },
-  { label: 'Destinations', href: '/#destinations' },
-  { label: 'Notre exigence', href: '/#exigence' },
+/** Sous-menu « Services » : les services complémentaires au transport. */
+export const servicesNav: NavItem[] = offerNav.slice(2);
+
+/**
+ * Menu principal. L'entrée `submenu` ouvre `servicesNav` ; son lien de repli
+ * (sans JavaScript) mène à la section de l'accueil qui présente toute l'offre.
+ */
+export const mainNav: Array<NavItem & { submenu?: boolean }> = [
+  { label: 'Transport', href: '/transport' },
+  { label: 'Groupes & événements', href: '/groupes-evenements' },
+  { label: 'Services', href: '/#services', submenu: true },
   { label: 'Professionnels', href: '/professionnels' },
-  { label: 'FAQ', href: '/#faq' },
+  { label: 'Comment ça marche', href: '/comment-ca-marche' },
+  { label: 'Contact', href: '/contact' },
 ];
+
+/** Liens du pied de page qui ne sont pas dans le menu principal. */
+export const maisonNav: NavItem[] = [
+  { label: 'Espace professionnels', href: '/professionnels' },
+  { label: 'Comment ça marche', href: '/comment-ca-marche' },
+  { label: 'Contrôle qualité', href: '/controle-qualite' },
+  { label: 'Contact', href: '/contact' },
+];
+
+export const legalNav: NavItem[] = [
+  { label: 'Mentions légales', href: '/mentions-legales' },
+  { label: 'Conditions générales', href: '/conditions-generales' },
+  { label: 'Confidentialité', href: '/confidentialite' },
+  { label: 'Cookies', href: '/cookies' },
+];
+
+/** Page du formulaire unique : ses liens sont retirés quand on s'y trouve déjà. */
+export const requestPath = '/demande-sur-mesure';
 
 /**
  * Types de prestation du formulaire de devis.

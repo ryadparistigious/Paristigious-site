@@ -402,10 +402,9 @@ button {
   }
 }
 
-/* Le header et le bandeau CTA ne participent pas à la transition :
-   ils restent stables, ce qui crée la sensation de continuité. */
-::view-transition-group(site-header),
-::view-transition-group(sticky-cta) {
+/* Le header ne participe pas à la transition : il reste stable, ce qui
+   crée la sensation de continuité. */
+::view-transition-group(site-header) {
   animation: none;
 }
 

@@ -37,7 +37,7 @@ const commitments = [
     </div></div>
   </section>
 
-  <section class="booking-strip" aria-label="Préparer votre déplacement" data-cta-suppressor>
+  <section class="booking-strip" aria-label="Préparer votre déplacement">
     <form class="container booking-strip__inner" action="/demande-sur-mesure" method="get">
       <div class="booking-strip__intro"><span class="eyebrow">Votre prochain départ</span><p>Où vous emmène-t-on ?</p></div>
       <div class="booking-strip__field"><label for="quick-need">Je souhaite organiser</label><select id="quick-need" name="besoin">{needs.map(need => <option value={need.slug}>{need.label}</option>)}</select></div>
@@ -80,6 +80,6 @@ const commitments = [
 
   <section class="section faq-section" id="faq"><div class="container faq-section__grid"><div data-reveal><p class="kicker">À votre écoute</p><h2>Quelques réponses.<br /><em>Avant de partir.</em></h2><p class="faq-section__copy">Une question particulière ?<br />Notre équipe est là pour vous accompagner.</p><a class="text-link" href={`mailto:${site.email}`}>Écrivez-nous <span aria-hidden="true">↗</span></a></div><div data-reveal><Faq items={generalFaq} name="faq-accueil" /></div></div></section>
 
-  <section class="section closing on-dark" data-cta-suppressor><div class="container closing__inner" data-reveal><span class="closing__star" aria-hidden="true">✦</span><p class="kicker kicker--plain">Votre prochain déplacement</p><h2>Le voyage commence<br /><em>par une conversation.</em></h2><p>Partagez vos envies. Nous nous occupons du reste.</p><Button href="/demande-sur-mesure" variant="brass" size="lg" arrow>Demander un devis</Button><span class="closing__note">Une demande sans engagement. Une attention personnalisée.</span></div></section>
+  <section class="section closing on-dark"><div class="container closing__inner" data-reveal><span class="closing__star" aria-hidden="true">✦</span><p class="kicker kicker--plain">Votre prochain déplacement</p><h2>Le voyage commence<br /><em>par une conversation.</em></h2><p>Partagez vos envies. Nous nous occupons du reste.</p><Button href="/demande-sur-mesure" variant="brass" size="lg" arrow>Demander un devis</Button><span class="closing__note">Une demande sans engagement. Une attention personnalisée.</span></div></section>
 </div>
 </Base>

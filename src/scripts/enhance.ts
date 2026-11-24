@@ -54,47 +54,6 @@ function reveals(): void {
 }
 
 /**
- * Barre CTA mobile : n'apparaît qu'une fois le hero quitté et s'efface dès
- * que le formulaire de devis (ou son CTA) est à l'écran, pour ne jamais
- * recouvrir ce que le visiteur est en train de lire. (règle 23)
- */
-function stickyCta(): void {
-  const bar = document.querySelector<HTMLElement>('[data-sticky-cta]');
-  if (!bar || !('IntersectionObserver' in window)) return;
-
-  // La hauteur du hero varie selon le contenu et le format d'écran.
-  // Observer sa sortie réelle évite d'afficher la barre par-dessus ses actions.
-  const showAfter = document.querySelector('.hero') ?? document.querySelector('[data-sticky-cta-anchor]');
-  const hideNear = document.querySelectorAll('[data-cta-suppressor]');
-
-  let pastHero = false;
-  let overlapping = false;
-  const sync = () => bar.classList.toggle('is-visible', pastHero && !overlapping);
-
-  if (showAfter) {
-    new IntersectionObserver(([entry]) => {
-      pastHero = !!entry && !entry.isIntersecting && entry.boundingClientRect.top < 0;
-      sync();
-    }).observe(showAfter);
-  }
-
-  if (hideNear.length) {
-    const seen = new Set<Element>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target);
-        });
-        overlapping = seen.size > 0;
-        sync();
-      },
-      { rootMargin: '0px 0px -20%' },
-    );
-    hideNear.forEach((el) => observer.observe(el));
-  }
-}
-
-/**
  * Retour en haut : discret, apparaît seulement après un défilement réel,
  * et déplace vraiment le focus pour que le clavier suive. (règle 30)
  */
@@ -157,6 +116,5 @@ function scrollspy(): void {
 
 headerState();
 reveals();
-stickyCta();
 backToTop();
 scrollspy();

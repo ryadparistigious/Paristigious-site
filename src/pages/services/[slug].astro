@@ -52,7 +52,6 @@ const sections = [
   description={data.description}
   overHero
   ctaNeed={data.need}
-  ctaContext={data.whatsappContext}
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} />
 
@@ -169,7 +168,7 @@ const sections = [
   </section>
 
   <!-- ═══════════ DEVIS ═══════════ -->
-  <section class="section cta on-dark" id="devis" data-cta-suppressor>
+  <section class="section cta on-dark" id="devis">
     <div class="container cta__inner" data-reveal>
       <p class="kicker kicker--plain">Passer à la suite</p>
       <h2>Parlons de votre<br /><em>{data.title.toLowerCase()}.</em></h2>

@@ -1,0 +1,54 @@
+---
+/**
+ * Gabarit PROVISOIRE des pages créées avec le nouveau menu (étape 3).
+ * Chaque page qui l'utilise est remplacée par sa version complète aux
+ * étapes 7 à 10 ; ce fichier est supprimé quand plus aucune ne l'importe.
+ */
+import Base from './Base.astro';
+import Button from '../components/Button.astro';
+import { requestPath } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  kicker: string;
+  need?: string;
+}
+
+const { title, description, kicker, need } = Astro.props;
+---
+
+<Base title={title} description={description} ctaNeed={need}>
+  <section class="interim">
+    <div class="container container--narrow">
+      <p class="kicker">{kicker}</p>
+      <slot />
+      <div class="interim__cta">
+        <Button href={need ? `${requestPath}?besoin=${need}` : requestPath} variant="brass" arrow>
+          Faire une demande
+        </Button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style lang="scss">
+  .interim {
+    padding-block: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)) var(--s-7);
+  }
+
+  .interim :global(h1) {
+    margin-block: 1.25rem 1.5rem;
+    font-size: var(--step-4);
+  }
+
+  .interim :global(p:not(.kicker)) {
+    max-width: 40rem;
+    font-size: var(--step-1);
+    color: color-mix(in srgb, var(--ink) 85%, transparent);
+  }
+
+  .interim__cta {
+    margin-block-start: var(--s-4);
+  }
+</style>

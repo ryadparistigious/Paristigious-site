@@ -34,10 +34,19 @@ const PAGES = [
   '/services/mariage',
   '/services/excursions',
   '/services/business',
+  '/transport',
+  '/groupes-evenements',
+  '/guides-visites',
+  '/conciergerie-privee',
   '/professionnels',
+  '/comment-ca-marche',
+  '/controle-qualite',
   '/demande-sur-mesure',
+  '/contact',
   '/mentions-legales',
+  '/conditions-generales',
   '/confidentialite',
+  '/cookies',
   '/404',
 ];
 
@@ -472,37 +481,44 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   await page.close();
 }
 
-/* ═══════════ 7. CTA collant mobile ═══════════ */
+/* ═══════════ 7. Bouton « Faire une demande » ═══════════ */
+// Toujours visible dans le header, à toutes les largeurs et après défilement ;
+// absent de la page de demande elle-même (aucun lien vers la page en cours).
 {
-  const page = await newPage(VIEWPORTS.mobile);
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
-
-  const atHero = await page.evaluate(
-    () => document.querySelector('[data-sticky-cta]').classList.contains('is-visible'),
-  );
-  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2));
-  await new Promise((r) => setTimeout(r, 500));
-  const afterHero = await page.evaluate(
-    () => document.querySelector('[data-sticky-cta]').classList.contains('is-visible'),
-  );
-  await page.evaluate(() => {
-    const el = document.querySelector('[data-cta-suppressor]');
-    const box = el.getBoundingClientRect();
-    window.scrollTo({
-      top: window.scrollY + box.top - (window.innerHeight - box.height) / 2,
-      behavior: 'instant',
+  const results = [];
+  for (const [name, viewport] of [['mobile 360', { ...VIEWPORTS.mobile, width: 360 }], ['mobile', VIEWPORTS.mobile], ['desktop', VIEWPORTS.desktop]]) {
+    const page = await newPage(viewport);
+    await page.goto(BASE + '/transport', { waitUntil: 'networkidle2' });
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2));
+    await new Promise((r) => setTimeout(r, 400));
+    const state = await page.evaluate(() => {
+      const cta = document.querySelector('.header__cta');
+      if (!cta) return { visible: false };
+      const r = cta.getBoundingClientRect();
+      const header = document.querySelector('.header__inner').getBoundingClientRect();
+      return {
+        visible: r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight && getComputedStyle(cta).visibility !== 'hidden',
+        inside: r.right <= header.right + 1,
+        height: Math.round(r.height),
+        href: cta.getAttribute('href'),
+      };
     });
-  });
-  await new Promise((r) => setTimeout(r, 700));
-  const atForm = await page.evaluate(
-    () => document.querySelector('[data-sticky-cta]').classList.contains('is-visible'),
-  );
-
-  if (atHero || !afterHero || atForm) {
-    fail('CTA collant — comportement', `hero=${atHero} après=${afterHero} surCTA=${atForm}`);
-  } else {
-    pass('CTA collant — masqué sur le hero, visible ensuite, effacé sur la section devis');
+    results.push([name, state]);
+    await page.close();
   }
+  const bad = results.filter(([, st]) => !st.visible || !st.inside || st.height < 44);
+  if (bad.length) fail('Bouton « Faire une demande » — toujours visible', JSON.stringify(bad));
+  else pass('Bouton « Faire une demande » — visible dans le header en 360, 390 et 1440 px', results.map(([n, st]) => `${n} : ${st.height}px → ${st.href}`).join(' | '));
+
+  const page = await newPage(VIEWPORTS.mobile);
+  await page.goto(BASE + '/demande-sur-mesure', { waitUntil: 'networkidle2' });
+  const selfLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('a[href]')]
+      .map((a) => a.getAttribute('href'))
+      .filter((h) => h.split(/[?#]/)[0] === '/demande-sur-mesure'),
+  );
+  if (selfLinks.length) fail('Page de demande — aucun lien vers elle-même', selfLinks.join(', '));
+  else pass('Page de demande — aucun lien vers elle-même');
   await page.close();
 }
 

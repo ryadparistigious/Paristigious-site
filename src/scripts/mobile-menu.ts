@@ -62,7 +62,7 @@ export function initMobileMenu(): void {
 
   // Retour au desktop pendant que le menu est ouvert : on referme, sinon
   // le panneau resterait affiché par-dessus une navigation déjà visible.
-  const desktop = window.matchMedia('(min-width: 64rem)');
+  const desktop = window.matchMedia('(min-width: 80rem)');
   desktop.addEventListener('change', (e) => {
     if (e.matches) close();
   });

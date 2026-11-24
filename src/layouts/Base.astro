@@ -2,7 +2,6 @@
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import StickyCta from '../components/StickyCta.astro';
 import BackToTop from '../components/BackToTop.astro';
 import { site, publicPath } from '../lib/site';
 import '../styles/global.scss';
@@ -15,10 +14,8 @@ interface Props {
   ogImage?: string;
   overHero?: boolean;
   noindex?: boolean;
-  /** Contexte injecté dans le message WhatsApp et le préremplissage du devis. */
+  /** Type de demande prérempli par le bouton « Faire une demande » du header. */
   ctaNeed?: string;
-  ctaContext?: string;
-  showStickyCta?: boolean;
 }
 
 const {
@@ -28,8 +25,6 @@ const {
   overHero = false,
   noindex = false,
   ctaNeed,
-  ctaContext,
-  showStickyCta = true,
 } = Astro.props;
 
 // Un seul format de titre sur tout le site : « Titre | Paristigious ».
@@ -94,14 +89,13 @@ const jsonLd = {
 
   <body>
     <a class="skip-link" href="#main">Aller au contenu</a>
-    <Header overHero={overHero} />
+    <Header overHero={overHero} need={ctaNeed} />
 
     <main id="main" tabindex="-1">
       <slot />
     </main>
 
     <Footer />
-    {showStickyCta && <StickyCta need={ctaNeed} context={ctaContext} />}
     <BackToTop />
 
     <script>
