@@ -3,108 +3,112 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import Faq from '../components/Faq.astro';
-import { site, phoneDisplay, whatsappHref } from '../lib/site';
+import { site, phoneDisplay, whatsappHref, requestPath } from '../lib/site';
 import coverImage from '../assets/event-arrival.jpg';
 
-const wa = whatsappHref('mettre en place un partenariat');
+/*
+ * Espace professionnels — textes issus des « Arguments B2B », du
+ * « Processus de réponse » et de la phrase de vente du brief.
+ * Ce qui y est marqué [à confirmer] reste affiché comme tel.
+ */
+
+const wa = whatsappHref('mettre en place une collaboration');
 
 const profiles = [
   {
     sector: 'Agences réceptives',
     title: 'Agences & DMC',
-    body: 'Des transporteurs partenaires pour vos groupes et vos clients individuels, et un référent unique pour coordonner plusieurs réservations simultanées.',
+    body: 'Transferts, mises à disposition et groupes pour vos clients : nous trouvons les transporteurs adaptés, vous gardez la relation.',
   },
   {
     sector: 'Hôtellerie',
-    title: 'Hôtels & Palaces',
-    body: 'Ligne directe conciergerie, réactivité étendue, standards de présentation et de discrétion alignés sur l’expérience de votre établissement.',
+    title: 'Hôtels & palaces',
+    body: 'Un relais pour les demandes de vos clients, avec le niveau de présentation et de discrétion attendu par votre établissement.',
+  },
+  {
+    sector: 'Conciergeries',
+    title: 'Conciergeries',
+    body: 'Un seul interlocuteur pour toutes les gammes de véhicules, et pour les guides, visites et services complémentaires.',
+  },
+  {
+    sector: 'Entreprises',
+    title: 'Entreprises',
+    body: 'Dirigeants, roadshows, séminaires, invités : des déplacements coordonnés auprès de transporteurs sélectionnés.',
+  },
+  {
+    sector: 'Événementiel',
+    title: 'Organisateurs d’événements',
+    body: 'Rotations, accueils et navettes planifiés avec vous, du Sprinter VIP à l’autocar de luxe, selon disponibilité.',
   },
   {
     sector: 'Mariage',
     title: 'Wedding planners',
-    body: 'Coordination du jour J, repérages en amont et solution de repli systématiquement prévue en cas d’imprévu de dernière minute.',
-  },
-  {
-    sector: 'Événementiel',
-    title: 'Coordinateurs d’événements',
-    body: 'Galas, lancements, séminaires : gestion des flux d’invités et navettes VIP synchronisées avec votre programme, minute par minute.',
-  },
-  {
-    sector: 'Entreprises',
-    title: 'Directions & assistanats',
-    body: 'Dirigeants, roadshows, clients et prospects, avec un cadre tarifaire stable et un canal de réservation direct.',
-  },
-  {
-    sector: 'Diplomatie',
-    title: 'Délégations & ambassades',
-    body: 'Transport discret et fiable pour missions officielles, en coordination avec les protocoles de sécurité déjà en place.',
+    body: 'Véhicule des mariés et navettes des invités coordonnés avec votre planning, auprès de partenaires sélectionnés.',
   },
 ];
 
+/** Arguments B2B du brief, dans l'ordre. */
 const benefits = [
-  {
-    title: 'Un interlocuteur dédié',
-    body: 'Un seul contact direct pour toutes vos demandes, sans standard et sans changement d’interlocuteur.',
-  },
-  {
-    title: 'Conditions préférentielles',
-    body: 'Tarifs cadrés selon le volume, sans renégociation à chaque réservation.',
-  },
-  {
-    title: 'Facturation simplifiée',
-    body: 'Regroupement des prestations plutôt qu’une note par trajet, pour une comptabilité allégée.',
-  },
-  {
-    title: 'Toutes les gammes',
-    body: 'De la berline à l’autocar de luxe, auprès de transporteurs partenaires sélectionnés, selon disponibilité.',
-  },
+  { title: 'Un seul interlocuteur', body: 'Une seule personne à contacter pour toutes les gammes, de la berline à l’autocar, et pour les services complémentaires.' },
+  { title: 'Du temps gagné', body: 'Plus besoin de chercher, comparer et relancer plusieurs transporteurs pour chaque demande.' },
+  { title: 'Un réseau de partenaires sélectionnés', body: 'Des transporteurs choisis selon la gamme, le niveau de service et les exigences de votre clientèle.' },
+  { title: 'Toutes les gammes', body: 'Économique, berline, premium, prestige, van, Sprinter ultra-VIP et autocars de luxe, selon disponibilité.' },
+  { title: 'Contrôle qualité sur le terrain', body: 'Des collaborateurs mobilisables à Paris vérifient présentation, ponctualité, véhicules et respect des consignes.', link: '/controle-qualite' },
+  { title: 'Discrétion', body: 'Vos clients et leurs informations sont traités avec confidentialité. Engagement de confidentialité possible [À CONFIRMER].' },
+  { title: 'Coordination', body: 'Transmission des consignes, gestion des changements, planning des rotations pour les groupes.' },
+  { title: 'Marque blanche', body: 'Intervention au nom de votre agence, uniquement si elle est prévue au contrat.' },
+  { title: 'Un coût clair', body: 'Une proposition détaillée et un modèle de rémunération défini par contrat [À CONFIRMER].' },
 ];
 
+// Canaux de réception : WhatsApp n'est cité que lorsqu'il est confirmé (site.ts).
+const channels = ['formulaire', 'e-mail', ...(site.whatsapp || site.phone ? ['WhatsApp'] : [])];
+const channelsText = channels.length > 1 ? `${channels.slice(0, -1).join(', ')} ou ${channels.at(-1)}` : channels[0];
+
+/** Processus de réponse du brief, en cinq étapes. */
 const steps = [
-  {
-    title: 'Prise de contact',
-    body: 'Vous décrivez votre structure et vos besoins, par le formulaire ou directement par e-mail.',
-  },
-  {
-    title: 'Définition des conditions',
-    body: 'Volumes, tarifs, modalités de facturation et interlocuteur dédié sont cadrés avant la première réservation.',
-  },
-  {
-    title: 'Mise en service',
-    body: 'Vous réservez directement auprès de votre interlocuteur, sans repasser par le formulaire grand public.',
-  },
+  { title: 'Réception de la demande', body: `Par ${channelsText}.` },
+  { title: 'Qualification', body: 'Dates, lieux, passagers, bagages, gamme, niveau de service, budget.' },
+  { title: 'Sélection et proposition', body: 'Choix du partenaire adapté, proposition détaillée : véhicule, inclus, suppléments, annulation.' },
+  { title: 'Validation et coordination', body: 'Transmission des consignes au partenaire, confirmation au client.' },
+  { title: 'Suivi et retour', body: 'Suivi de la prestation, contrôle terrain éventuel, retour d’expérience.' },
 ];
 
 const proFaq = [
   {
-    q: 'Y a-t-il un volume minimum pour devenir partenaire ?',
-    a: 'Non. Le cadre est adapté au volume réel, y compris pour des besoins ponctuels mais exigeants.',
+    q: 'Qui réalise les prestations de transport ?',
+    a: 'Des transporteurs partenaires, sélectionnés pour chaque demande. Paristigious n’exploite pas de véhicules : nous trouvons le partenaire adapté et coordonnons la prestation.',
+  },
+  {
+    q: 'Pouvez-vous intervenir au nom de notre agence ?',
+    a: 'Oui, en marque blanche, uniquement si c’est prévu au contrat.',
+  },
+  {
+    q: 'Comment êtes-vous rémunérés ?',
+    a: 'Chaque proposition est détaillée, et le modèle de rémunération est défini par contrat. <strong>[À CONFIRMER]</strong>',
+  },
+  {
+    q: 'Comment la qualité des partenaires est-elle vérifiée ?',
+    a: 'Des collaborateurs mobilisables à Paris réalisent des contrôles sur le terrain : présentation, ponctualité, véhicules et respect des consignes. Voir <a href="/controle-qualite">notre page Contrôle qualité</a>.',
   },
   {
     q: 'Sous quel délai obtient-on une réponse ?',
-    a: 'Chaque demande professionnelle est traitée individuellement. Le délai de réponse vous est indiqué dès la prise de contact.',
-  },
-  {
-    q: 'Peut-on tester avant de s’engager ?',
-    a: 'Oui. Rien n’oblige à formaliser un accord avant d’avoir vu comment une première mission se déroule.',
-  },
-  {
-    q: 'Les conditions sont-elles revues dans le temps ?',
-    a: 'Elles sont réexaminées avec vous lorsque votre volume ou vos besoins évoluent, jamais unilatéralement en cours d’exercice.',
+    a: site.responseTime
+      ? `Délai de réponse : ${site.responseTime}.`
+      : 'Chaque demande est étudiée individuellement ; le délai vous est indiqué dès la prise de contact.',
   },
 ];
 ---
 
 <Base
   title="Espace professionnels"
-  description="Paristigious accompagne agences réceptives, hôtels, wedding planners, entreprises et délégations avec un service de mobilité fiable à Paris et sur la Côte d’Azur."
+  description="Agences, DMC, hôtels, conciergeries et entreprises : vous gardez la relation client, Paristigious trouve les transporteurs adaptés et coordonne vos déplacements à Paris."
   overHero
 >
   <section class="hero on-dark">
     <Picture
       class="hero__media"
       src={coverImage}
-      alt="Arrivée coordonnée d’invités devant un établissement en soirée"
+      alt="Accueil d’un client devant un établissement parisien en soirée"
       widths={[640, 960, 1280, 1600]}
       sizes="100vw"
       formats={['avif', 'webp']}
@@ -115,16 +119,14 @@ const proFaq = [
     />
     <div class="hero__scrim"></div>
     <div class="container hero__content">
-      <p class="kicker">Paristigious Partners</p>
-      <h1>Un partenaire.<br />Pas un prestataire<br /><em>de plus.</em></h1>
+      <p class="kicker">Espace professionnels</p>
+      <h1>Votre relais<br />transport <em>à Paris.</em></h1>
       <p class="hero__tag">
-        Agences, hôtels, wedding planners, entreprises et délégations : notre organisation
-        s’intègre à votre chaîne de service avec l’exigence que vous imposez à la vôtre.
+        Agences, DMC et hôtels : nous trouvons et coordonnons les transporteurs adaptés à vos
+        clients, vous gardez la relation.
       </p>
       <div class="hero__actions">
-        <Button href="/demande-sur-mesure" variant="brass" size="lg" arrow>
-          Ouvrir un compte
-        </Button>
+        <Button href={requestPath} variant="brass" size="lg" arrow>Faire une demande</Button>
         <Button href={`mailto:${site.emailPartners}`} variant="outline" size="lg">
           {site.emailPartners}
         </Button>
@@ -135,9 +137,9 @@ const proFaq = [
   <section class="section profiles">
     <div class="container">
       <div class="section-head" data-reveal>
-        <p class="kicker">Qui nous accompagnons</p>
-        <h2>Six métiers,<br />une même <em>confiance.</em></h2>
-        <p>Chaque secteur a ses contraintes. Voici comment nous nous y adaptons concrètement.</p>
+        <p class="kicker">Pour qui</p>
+        <h2>Moins de logistique,<br /><em>plus de clients.</em></h2>
+        <p>Votre clientèle reste la vôtre. Nous prenons en charge la recherche et la coordination des transporteurs.</p>
       </div>
 
       <ul class="profiles__grid">
@@ -157,18 +159,18 @@ const proFaq = [
   <section class="section benefits on-dark">
     <div class="container">
       <div class="section-head" data-reveal>
-        <p class="kicker">Ce que vous obtenez</p>
-        <h2>Un partenariat pensé<br />pour <em>durer.</em></h2>
-        <p>Pas de promesse vague : voici ce qui change concrètement une fois le cadre posé.</p>
+        <p class="kicker">Ce que vous y gagnez</p>
+        <h2>Un seul interlocuteur.<br /><em>Toutes les solutions.</em></h2>
       </div>
 
       <ol class="benefits__list">
         {
           benefits.map((b, i) => (
-            <li data-reveal data-reveal-delay={i * 50}>
+            <li data-reveal data-reveal-delay={(i % 3) * 50}>
               <span class="numeral">{String(i + 1).padStart(2, '0')}</span>
               <h3>{b.title}</h3>
               <p class="muted">{b.body}</p>
+              {b.link && <a class="benefits__link" href={b.link}>Nos contrôles qualité <span aria-hidden="true">→</span></a>}
             </li>
           ))
         }
@@ -176,12 +178,11 @@ const proFaq = [
     </div>
   </section>
 
-  <section class="section process">
+  <section class="section process" id="processus">
     <div class="container">
       <div class="section-head" data-reveal>
-        <p class="kicker">La suite</p>
-        <h2>Devenir partenaire,<br />en <em>trois étapes.</em></h2>
-        <p>Aucune procédure lourde : l’objectif est d’être opérationnel rapidement.</p>
+        <p class="kicker">Processus de réponse</p>
+        <h2>De la demande<br />au <em>retour d’expérience.</em></h2>
       </div>
 
       <ol class="process__list">
@@ -202,7 +203,7 @@ const proFaq = [
     <div class="container faq-block__grid">
       <div class="section-head" data-reveal>
         <p class="kicker">Questions fréquentes</p>
-        <h2>Avant de nous<br /><em>référencer.</em></h2>
+        <h2>Avant de travailler<br /><em>ensemble.</em></h2>
       </div>
       <div data-reveal data-reveal-delay="60">
         <Faq items={proFaq} name="faq-pro" />
@@ -213,23 +214,21 @@ const proFaq = [
   <section class="section contact on-dark" id="contact">
     <div class="container contact__grid">
       <div data-reveal>
-        <p class="kicker">Formulaire professionnels</p>
-        <h2>Parlons de votre<br /><em>structure.</em></h2>
+        <p class="kicker">Espace professionnels</p>
+        <h2>Travaillons<br /><em>ensemble.</em></h2>
         <p class="muted contact__copy">
-          Le formulaire de devis comporte un parcours dédié aux professionnels : société,
-          type de structure et volume estimé. Il s’ouvre déjà positionné dessus.
+          Vous gardez la relation client. Nous trouvons les transporteurs adaptés et
+          coordonnons vos déplacements à Paris.
         </p>
         <div class="contact__actions">
-          <Button href="/demande-sur-mesure" variant="brass" size="lg" arrow>
-            Ouvrir un compte professionnel
-          </Button>
+          <Button href={requestPath} variant="brass" size="lg" arrow>Faire une demande</Button>
         </div>
       </div>
 
       <ul class="contact__channels" data-reveal data-reveal-delay="60">
         <li>
           <a href={`mailto:${site.emailPartners}`}>
-            <span>Email partenaires</span>{site.emailPartners}
+            <span>E-mail professionnels</span>{site.emailPartners}
           </a>
         </li>
         {
@@ -246,7 +245,7 @@ const proFaq = [
           wa && (
             <li>
               <a href={wa} target="_blank" rel="noopener">
-                <span>WhatsApp pro</span>Démarrer la conversation
+                <span>WhatsApp</span>Démarrer la conversation
               </a>
             </li>
           )
@@ -374,8 +373,18 @@ const proFaq = [
 
   @include from($bp-lg) {
     .benefits__list {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
+  }
+
+  .benefits__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
   }
 
   .benefits__list h3 {
@@ -396,7 +405,13 @@ const proFaq = [
   @include from($bp-md) {
     .process__list {
       grid-template-columns: repeat(3, 1fr);
-      gap: var(--s-5);
+      gap: var(--s-4);
+    }
+  }
+
+  @include from($bp-xl) {
+    .process__list {
+      grid-template-columns: repeat(5, 1fr);
     }
   }
 
@@ -413,7 +428,7 @@ const proFaq = [
 
   .process__list h3 {
     margin-block-end: 0.5rem;
-    font-size: var(--step-2);
+    font-size: var(--step-1);
   }
 
   .process__list p {
