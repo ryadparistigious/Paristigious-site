@@ -1,5 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import Button from './Button.astro';
 import Carousel from './Carousel.astro';
@@ -24,7 +25,9 @@ const role = [
   { verb: 'Nous coordonnons.', body: 'Consignes, horaires, changements : nous suivons chaque détail de la prestation, jusqu’à sa fin.' },
 ];
 
-const offer = [
+type OfferItem = { label: string; href: string; text: string; image?: ImageMetadata; photoBrief?: string };
+
+const offer: OfferItem[] = [
   { ...offerNav[0]!, text: 'Transferts, mises à disposition et longues distances, de la berline à l’autocar de luxe.', image: interiorImage },
   { ...offerNav[1]!, text: 'Séminaires, délégations, mariages et événements : une seule coordination pour tous les mouvements.', image: eventImage },
   { ...offerNav[2]!, text: 'Mise en relation avec des guides et des visites, avec la même exigence que pour le transport.', image: parisImage },

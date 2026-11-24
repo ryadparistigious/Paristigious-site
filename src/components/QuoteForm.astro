@@ -1,19 +1,19 @@
 ---
 import { needs } from '../lib/quote';
-import { site } from '../lib/site';
+import { site, phoneDisplay } from '../lib/site';
 import FormField from './FormField.astro';
 import Button from './Button.astro';
 
 /**
- * Formulaire de devis progressif.
+ * Formulaire de demande sur-mesure, progressif.
  *
- * Le HTML contient les trois étapes et les six variantes de l'étape 2. Sans
+ * Le HTML contient les trois étapes et les quatre variantes de l'étape 2. Sans
  * JavaScript, tout est affiché à plat et le formulaire reste envoyable ;
  * avec JavaScript, on ne montre que ce qui concerne réellement le visiteur.
  */
 
 const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT as string | undefined;
-const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande de devis — Paristigious')}`;
+const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande sur-mesure — Paristigious')}`;
 ---
 
 <div class="quote">
@@ -31,7 +31,7 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande d
         légendes de chaque étape. Masquée sans JS puisqu'il n'y a plus d'étapes. */}
     <ol class="progress" data-progress aria-hidden="true">
       <li data-step-marker="1"><span>01</span>Votre besoin</li>
-      <li data-step-marker="2"><span>02</span>Votre demande</li>
+      <li data-step-marker="2"><span>02</span>Les détails</li>
       <li data-step-marker="3"><span>03</span>Vos coordonnées</li>
     </ol>
 
@@ -42,7 +42,7 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande d
         Quel est votre besoin ?
       </legend>
       <p class="step__hint">
-        Choisissez la prestation qui correspond à votre programme.
+        Choisissez le type de demande : les questions suivantes s’y adaptent.
       </p>
 
       <ul class="needs">
@@ -72,8 +72,11 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande d
     <fieldset class="step" data-step="2">
       <legend class="step__legend">
         <span class="step__num">02</span>
-        Votre demande
+        Les détails
       </legend>
+      <p class="step__hint">
+        Dates, lieux, nombre de personnes : précisez ce que vous savez déjà, même approximativement.
+      </p>
 
       {
         needs.map((need) => (
@@ -132,16 +135,18 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande d
         </div>
 
         <div class="field field--wide">
-          <label for="q-message">Précisions</label>
+          <label for="q-message">Message</label>
           <textarea id="q-message" name="message" data-field="message" rows="4"
-            placeholder="Tout ce qui nous aiderait à préparer une proposition juste."></textarea>
+            placeholder="Tout ce qui nous aiderait à préparer une proposition juste : niveau de service, consignes, contraintes."></textarea>
         </div>
 
         <div class="field field--wide">
           <label class="consent">
             <input type="checkbox" name="consent" data-field="consent" aria-describedby="q-consent-error" />
             <span>
-              J’accepte que ces informations soient utilisées pour traiter ma demande.
+              J’accepte que ces informations soient utilisées pour traiter ma demande et
+              transmises au partenaire chargé de la prestation. Voir notre
+              <a href="/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.
               <span class="field__req" aria-hidden="true">*</span>
             </span>
           </label>
@@ -167,7 +172,7 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande d
       </Button>
 
       <Button type="submit" variant="brass" size="lg" arrow data-submit>
-        Demander mon devis
+        Envoyer ma demande
       </Button>
     </div>
 
@@ -190,16 +195,38 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande d
         <path d="M1 8.5L8 15.5L21 1.5" fill="none" stroke="currentColor" stroke-width="2" />
       </svg>
     </span>
-    <h2>Votre demande a bien été transmise.</h2>
+    <h2 data-success-title>Votre demande a bien été transmise.</h2>
     <p data-success-detail></p>
+
+    {/* Secours quand aucun point d'envoi n'est configuré : la demande part
+        par la messagerie du visiteur. Si elle ne s'ouvre pas (pas de client
+        mail), le récapitulatif et nos coordonnées restent affichés en clair :
+        la demande n'est jamais perdue. */}
+    <div class="fallback" data-fallback hidden>
+      <p class="fallback__title">Votre messagerie ne s’est pas ouverte ?</p>
+      <p>
+        Copiez le récapitulatif ci-dessous et envoyez-le à
+        <a href={`mailto:${site.email}`}><strong>{site.email}</strong></a>{
+          site.phone && (
+            <>
+              , ou appelez-nous au <a href={`tel:${site.phone}`}><strong>{phoneDisplay()}</strong></a>
+            </>
+          )
+        }.
+      </p>
+      <label class="fallback__label" for="q-fallback-text">Récapitulatif de votre demande</label>
+      <textarea id="q-fallback-text" class="fallback__text" data-fallback-text readonly rows="8"></textarea>
+      <button type="button" class="fallback__copy" data-fallback-copy>Copier le récapitulatif</button>
+      <p class="fallback__status" data-fallback-status aria-live="polite"></p>
+    </div>
+
     <ol class="done__next">
-      <li><span>01</span>Nous étudions votre demande et vérifions les disponibilités.</li>
-      <li><span>02</span>Vous recevez une proposition détaillée, avec les conditions applicables.</li>
-      <li><span>03</span>Après votre accord, les informations de prise en charge vous sont communiquées.</li>
+      <li><span>01</span>Nous étudions votre demande et sélectionnons le partenaire adapté.</li>
+      <li><span>02</span>Vous recevez une proposition détaillée : véhicule ou prestation, inclus, conditions applicables.</li>
+      <li><span>03</span>Après votre accord, nous coordonnons la prestation avec le partenaire retenu.</li>
     </ol>
     <div class="done__actions">
       <Button href="/" variant="outline">Retour à l’accueil</Button>
-      <Button href={`mailto:${site.email}`} variant="ghost" arrow>{site.email}</Button>
     </div>
   </div>
 </div>
@@ -488,6 +515,12 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande d
     cursor: pointer;
   }
 
+  .consent a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .consent input {
     inline-size: 1.15rem;
     block-size: 1.15rem;
@@ -674,6 +707,64 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande d
     font-style: italic;
     color: var(--accent);
     flex: none;
+  }
+
+  .fallback {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: var(--s-3);
+    padding: 1.25rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+  }
+
+  .fallback[hidden] {
+    display: none;
+  }
+
+  .fallback__title {
+    font-weight: 600;
+  }
+
+  .fallback a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .fallback__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .fallback__text {
+    inline-size: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--ivory-50);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .fallback__copy {
+    justify-self: start;
+    min-block-size: 2.75rem;
+    padding-inline: 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--on-surface);
+  }
+
+  .fallback__status {
+    font-size: 0.875rem;
+    color: var(--on-surface-muted);
   }
 
   .done__actions {

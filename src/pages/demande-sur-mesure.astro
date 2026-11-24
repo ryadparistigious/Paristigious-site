@@ -7,21 +7,22 @@ const wa = whatsappHref();
 ---
 
 <Base
-  title="Demander un devis"
-  description="Décrivez votre déplacement en trois étapes. Nous préparons une proposition adaptée à votre programme, à Paris comme sur la Côte d’Azur."
+  title="Demande sur-mesure"
+  description="Transport, groupe, visite ou conciergerie à Paris : décrivez votre demande en trois étapes, nous sélectionnons le partenaire adapté et revenons vers vous avec une proposition détaillée."
 >
   <section class="page">
     {/* Trois blocs à plat dans la grille. Sur mobile ils s'empilent dans
         l'ordre du document — titre court, PUIS formulaire, puis le reste —
-        pour que le visiteur qui vient de cliquer « Demander un devis » ait
+        pour que le visiteur qui vient de cliquer « Faire une demande » ait
         la première question sous les yeux sans défiler. Sur grand écran, la
         grille recompose la colonne de gauche. */}
     <div class="container page__grid">
       <header class="aside-head">
-        <p class="kicker">Demande de devis</p>
-        <h1>Votre prochain trajet.<br /><em>Notre attention.</em></h1>
+        <p class="kicker">Demande sur-mesure</p>
+        <h1>Votre besoin.<br /><em>Le bon partenaire.</em></h1>
         <p class="lead">
-          Partagez votre programme en trois étapes. Nous préparons une proposition à votre mesure.
+          Décrivez votre demande en trois étapes. Nous sélectionnons le partenaire adapté
+          et revenons vers vous avec une proposition détaillée.
         </p>
       </header>
 
@@ -32,12 +33,13 @@ const wa = whatsappHref();
       <aside class="aside-rest">
         <ul class="aside__points">
           <li>Chaque demande est étudiée individuellement, jamais tarifée automatiquement.</li>
+          <li>La proposition précise le partenaire retenu, ce qui est inclus et les conditions applicables, avant tout engagement.</li>
           <li>Vos réponses sont conservées si vous quittez la page en cours de route.</li>
-          <li>La proposition précise les conditions applicables avant tout engagement.</li>
+          {site.responseTime && <li>Délai de réponse : {site.responseTime}.</li>}
         </ul>
 
         <div class="aside__contact">
-          <p class="aside__contact-title">Vous préférez écrire ?</p>
+          <p class="aside__contact-title">{site.phone || wa ? 'Vous préférez nous joindre directement ?' : 'Vous préférez écrire ?'}</p>
           <a href={`mailto:${site.email}`}>{site.email}</a>
           {site.phone && <a href={`tel:${site.phone}`}>{phoneDisplay()}</a>}
           {wa && <a href={wa} target="_blank" rel="noopener">WhatsApp</a>}

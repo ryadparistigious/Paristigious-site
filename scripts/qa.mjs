@@ -339,7 +339,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   await page.close();
 }
 
-/* ═══════════ 6. Formulaire de devis ═══════════ */
+/* ═══════════ 6. Formulaire de demande sur-mesure ═══════════ */
 {
   const page = await newPage(VIEWPORTS.desktop);
   const errors = [];
@@ -365,7 +365,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   } else pass('Devis — message d’erreur explicite à l’étape 1', `« ${needError} »`);
 
   // 6c. Sélection d'une prestation → champs conditionnels.
-  await page.click('input[name="need"][value="transfert"]');
+  await page.click('input[name="need"][value="transport"]');
   await page.click('[data-next-step]');
   await new Promise((r) => setTimeout(r, 350));
   const step2 = await page.evaluate(() => {
@@ -376,18 +376,19 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
     const disabled = [...document.querySelectorAll('[data-need-panel] input[disabled]')].length;
     return { visiblePanels, enabled, disabled };
   });
-  if (step2.visiblePanels.length !== 1 || step2.visiblePanels[0] !== 'transfert') {
+  if (step2.visiblePanels.length !== 1 || step2.visiblePanels[0] !== 'transport') {
     fail('Devis — champs conditionnels', JSON.stringify(step2));
   } else {
-    pass('Devis — seuls les champs du transfert sont actifs',
+    pass('Devis — seuls les champs du transport sont actifs',
       `${step2.enabled} champs actifs, ${step2.disabled} désactivés donc hors tabulation et hors envoi`);
   }
 
   // 6d. Date passée refusée.
-  await page.type('#transfert-pickup', 'CDG');
+  await page.select('#transport-kind', 'Transfert aéroport ou gare');
+  await page.type('#transport-pickup', 'CDG');
   await new Promise((r) => setTimeout(r, 250));
   const suggestions = await page.evaluate(
-    () => [...document.querySelectorAll('#transfert-pickup-list li .ac__label')].map((e) => e.textContent),
+    () => [...document.querySelectorAll('#transport-pickup-list li .ac__label')].map((e) => e.textContent),
   );
   if (!suggestions.some((s) => /Charles de Gaulle/i.test(s))) {
     fail('Devis — autocomplétion « CDG »', JSON.stringify(suggestions));
@@ -396,13 +397,13 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   // Sélection au clavier dans la combobox.
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  const picked = await page.evaluate(() => document.querySelector('#transfert-pickup').value);
+  const picked = await page.evaluate(() => document.querySelector('#transport-pickup').value);
   if (!/Charles de Gaulle/i.test(picked)) fail('Devis — choix d’une adresse au clavier', picked);
   else pass('Devis — choix d’une adresse au clavier', picked);
 
-  await page.type('#transfert-dropoff', 'Place Vendôme');
+  await page.type('#transport-dropoff', 'Place Vendôme');
   await page.evaluate(() => {
-    const d = document.querySelector('#transfert-date');
+    const d = document.querySelector('#transport-date');
     d.value = '2020-01-01';
     d.dispatchEvent(new Event('input', { bubbles: true }));
   });
@@ -422,9 +423,9 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
       el.dispatchEvent(new Event('input', { bubbles: true }));
     };
     const d = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
-    set('#transfert-date', d);
-    set('#transfert-time', '14:30');
-    set('#transfert-passengers', '2');
+    set('#transport-date', d);
+    set('#transport-time', '14:30');
+    set('#transport-passengers', '2');
   });
   await page.click('[data-next-step]');
   await new Promise((r) => setTimeout(r, 350));
@@ -441,10 +442,10 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 
   // 6f. Sauvegarde de session : on recharge, la saisie doit revenir.
   const saved = await page.evaluate(() => {
-    const raw = sessionStorage.getItem('paristigious:devis');
+    const raw = sessionStorage.getItem('paristigious:demande');
     return raw ? JSON.parse(raw) : null;
   });
-  if (!saved || saved.need !== 'transfert' || !saved.pickup) {
+  if (!saved || saved.need !== 'transport' || !saved.pickup) {
     fail('Devis — sauvegarde temporaire', JSON.stringify(saved));
   } else pass('Devis — saisie conservée en sessionStorage', `${Object.keys(saved).length} champs`);
 
@@ -452,10 +453,10 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   await new Promise((r) => setTimeout(r, 300));
   const restored = await page.evaluate(() => ({
     need: document.querySelector('input[name="need"]:checked')?.value,
-    pickup: document.querySelector('#transfert-pickup')?.value,
+    pickup: document.querySelector('#transport-pickup')?.value,
     step: [...document.querySelectorAll('[data-step]')].findIndex((s) => !s.hidden) + 1,
   }));
-  if (restored.need !== 'transfert' || !restored.pickup) {
+  if (restored.need !== 'transport' || !restored.pickup) {
     fail('Devis — restauration après rechargement', JSON.stringify(restored));
   } else pass('Devis — saisie restaurée après rechargement', `étape ${restored.step}, départ « ${restored.pickup} »`);
 
@@ -486,9 +487,52 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
     step: [...document.querySelectorAll('[data-step]')].findIndex((s) => !s.hidden) + 1,
     panel: [...document.querySelectorAll('[data-need-panel]')].find((p) => !p.hidden)?.dataset.needPanel,
   }));
-  if (prefill.need !== 'mariage' || prefill.step !== 2) {
-    fail('Devis — préremplissage ?besoin=mariage', JSON.stringify(prefill));
-  } else pass('Devis — CTA contextuel : ?besoin=mariage ouvre directement l’étape 2', 'prestation déjà cochée');
+  if (prefill.need !== 'groupe' || prefill.step !== 2 || prefill.panel !== 'groupe') {
+    fail('Devis — ancien lien ?besoin=mariage', JSON.stringify(prefill));
+  } else pass('Devis — ancien lien ?besoin=mariage ouvre « Groupe ou événement » à l’étape 2', 'type déjà coché');
+
+  // 6i. Consentement : lien vers la politique de confidentialité.
+  const consentLink = await page.evaluate(
+    () => document.querySelector('.consent a[href="/confidentialite"]') !== null,
+  );
+  if (!consentLink) fail('Devis — lien de consentement vers /confidentialite');
+  else pass('Devis — case de consentement obligatoire avec lien vers /confidentialite');
+
+  // 6j. Sans point d'envoi : message de secours avec l'e-mail en clair et le
+  //     récapitulatif copiable, pour un visiteur sans messagerie configurée.
+  await page.goto(BASE + '/demande-sur-mesure?besoin=conciergerie', { waitUntil: 'networkidle2' });
+  await page.evaluate(() => {
+    const set = (sel, val) => {
+      const el = document.querySelector(sel);
+      el.value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    set('#conciergerie-request', 'Réserver une table pour quatre personnes');
+  });
+  await page.click('[data-next-step]');
+  await new Promise((r) => setTimeout(r, 300));
+  await page.evaluate(() => {
+    const set = (sel, val) => {
+      const el = document.querySelector(sel);
+      el.value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    set('#q-name', 'Test QA');
+    set('#q-email', 'qa@example.com');
+    set('#q-phone', '0600000000');
+    document.querySelector('input[name="consent"]').checked = true;
+  });
+  await page.evaluate(() => document.querySelector('form[data-quote-form]').requestSubmit());
+  await new Promise((r) => setTimeout(r, 1200));
+  const fallback = await page.evaluate(() => ({
+    shown: !document.querySelector('[data-success]').hidden,
+    fallback: !document.querySelector('[data-fallback]').hidden,
+    email: document.querySelector('[data-fallback]').textContent.includes('@'),
+    summary: document.querySelector('[data-fallback-text]').value,
+  }));
+  if (!fallback.shown || !fallback.fallback || !fallback.email || !/Réserver une table/.test(fallback.summary)) {
+    fail('Devis — message de secours sans point d’envoi', JSON.stringify(fallback));
+  } else pass('Devis — sans point d’envoi : e-mail en clair + récapitulatif copiable', fallback.summary.split('\n')[0]);
 
   if (errors.length) fail('Devis — zéro erreur console', errors.slice(0, 4).join(' | '));
   else pass('Devis — zéro erreur console sur tout le parcours');
@@ -606,10 +650,10 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
       inputs: document.querySelectorAll('form[data-quote-form] input, form[data-quote-form] select, form[data-quote-form] textarea').length,
     };
   });
-  if (nojsForm.stepsVisible !== 3 || nojsForm.panelsVisible !== 6 || !nojsForm.submitVisible) {
+  if (nojsForm.stepsVisible !== 3 || nojsForm.panelsVisible !== 4 || !nojsForm.submitVisible) {
     fail('Sans JS — formulaire complet et envoyable', JSON.stringify(nojsForm));
   } else {
-    pass('Sans JS — les 3 étapes et les 6 variantes sont affichées, envoi par messagerie',
+    pass('Sans JS — les 3 étapes et les 4 variantes sont affichées, envoi par messagerie',
       `${nojsForm.inputs} champs, action ${nojsForm.action.slice(0, 28)}…`);
   }
 
@@ -759,7 +803,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
           if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0' || r.width === 0)
             return false;
           // On ignore les liens inline dans un paragraphe : leur cible est la ligne de texte.
-          if (el.tagName === 'A' && el.closest('p')) return false;
+          if (el.tagName === 'A' && el.closest('p, label')) return false;
           return r.height < 44;
         })
         .map((el) => `${el.tagName}.${String(el.className).split(' ')[0]} ${Math.round(el.getBoundingClientRect().height)}px`),

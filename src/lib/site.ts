@@ -23,6 +23,10 @@ export const site = {
    */
   phone: null as string | null,
   whatsapp: null as string | null,
+  /** Délai de réponse réellement tenu, ex. « sous 24 heures ouvrées ». [À CONFIRMER] — non affiché tant qu'il vaut null. */
+  responseTime: null as string | null,
+  /** Horaires de disponibilité réels. [À CONFIRMER] — non affichés tant qu'ils valent null. */
+  hours: null as string | null,
   areaServed: ['Paris', 'Île-de-France'],
   /**
    * Références clients affichées sur l'accueil. Vide tant qu'aucun client n'a

@@ -13,8 +13,12 @@
  * l'affichage initial de la page.
  */
 
-const STORAGE_KEY = 'paristigious:devis';
+// Clé renouvelée avec les types de demande : une saisie de l'ancien
+// formulaire ne peut pas être restaurée dans des champs qui n'existent plus.
+const STORAGE_KEY = 'paristigious:demande';
 const TIMEOUT_MS = 12_000;
+
+import { legacyNeedAliases } from '../lib/quote-aliases';
 
 type Validator = typeof import('../lib/quote').validateQuote;
 let validate: Validator | null = null;
@@ -42,6 +46,11 @@ export function initQuoteForm(): void {
   const recapList = form.querySelector<HTMLElement>('[data-recap-list]');
   const success = document.querySelector<HTMLElement>('[data-success]');
   const successDetail = document.querySelector<HTMLElement>('[data-success-detail]');
+  const successTitle = document.querySelector<HTMLElement>('[data-success-title]');
+  const fallback = document.querySelector<HTMLElement>('[data-fallback]');
+  const fallbackText = document.querySelector<HTMLTextAreaElement>('[data-fallback-text]');
+  const fallbackCopy = document.querySelector<HTMLButtonElement>('[data-fallback-copy]');
+  const fallbackStatus = document.querySelector<HTMLElement>('[data-fallback-status]');
   const endpoint = form.dataset.endpoint;
 
   if (!steps.length || !prevButton || !nextButton || !submitButton) return;
@@ -256,27 +265,46 @@ export function initQuoteForm(): void {
 
   /* ═════ Envoi ═════ */
 
-  const mailtoHref = (data: Record<string, string>): string => {
+  const needLabel = (): string => {
     const need = form.querySelector<HTMLInputElement>('input[name="need"]:checked');
-    const label = need?.closest('label')?.querySelector('.need__label')?.textContent?.trim() ?? 'Demande';
-    const lines = Object.entries(data)
-      .filter(([key, value]) => key !== 'consent' && value.trim())
-      .map(([key, value]) => `${key} : ${value}`);
-    const subject = encodeURIComponent(`Demande de devis — ${label}`);
-    const body = encodeURIComponent(lines.join('\n'));
+    return need?.closest('label')?.querySelector('.need__label')?.textContent?.trim() ?? 'Demande';
+  };
+
+  /** Récapitulatif texte de la demande, avec les libellés affichés. */
+  const summaryText = (data: Record<string, string>): string => {
+    const lines = [`Type de demande : ${needLabel()}`];
+    for (const [key, value] of Object.entries(data)) {
+      if (key === 'need' || key === 'consent' || !value.trim()) continue;
+      const field = fieldElement(key);
+      const label =
+        (field?.id && form.querySelector(`label[for="${field.id}"]`)?.textContent?.replace('*', '').replace('(obligatoire)', '').trim()) ||
+        key;
+      lines.push(`${label} : ${value.trim()}`);
+    }
+    return lines.join('\n');
+  };
+
+  const mailtoHref = (data: Record<string, string>): string => {
+    const subject = encodeURIComponent(`Demande sur-mesure — ${needLabel()}`);
+    const body = encodeURIComponent(summaryText(data));
     const address = (form.getAttribute('action') ?? '').replace(/^mailto:/, '').split('?')[0];
     return `mailto:${address}?subject=${subject}&body=${body}`;
   };
 
-  const showSuccess = (detail: string): void => {
-    try {
-      sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* rien à nettoyer */
+  const showSuccess = (detail: string, title?: string, keepDraft = false): void => {
+    // En mode messagerie, rien ne prouve que l'e-mail est parti : la saisie
+    // reste en session tant que le visiteur ne l'a pas réellement envoyée.
+    if (!keepDraft) {
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* rien à nettoyer */
+      }
     }
     form.hidden = true;
     if (success) {
       success.hidden = false;
+      if (successTitle && title) successTitle.textContent = title;
       if (successDetail) successDetail.textContent = detail;
       success.focus();
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -292,11 +320,15 @@ export function initQuoteForm(): void {
     // Sans point d'envoi configuré, on prépare la demande dans la messagerie
     // du visiteur. Le succès est annoncé pour ce qu'il est, sans mentir.
     if (!endpoint) {
+      if (fallbackText) fallbackText.value = summaryText(data);
+      if (fallback) fallback.hidden = false;
       window.location.href = mailtoHref(data);
       window.setTimeout(() => {
         submitButton.dataset.state = 'success';
         showSuccess(
-          'Votre messagerie s’est ouverte avec la demande déjà rédigée. Vérifiez-la puis envoyez-la : nous la traitons dès réception.',
+          'Votre messagerie devrait s’ouvrir avec la demande déjà rédigée. Vérifiez-la puis envoyez-la : nous l’étudions dès réception.',
+          'Votre demande est prête à être envoyée.',
+          true,
         );
       }, 600);
       return;
@@ -330,6 +362,18 @@ export function initQuoteForm(): void {
   };
 
   /* ═════ Branchements ═════ */
+
+  fallbackCopy?.addEventListener('click', async () => {
+    if (!fallbackText) return;
+    try {
+      await navigator.clipboard.writeText(fallbackText.value);
+      if (fallbackStatus) fallbackStatus.textContent = 'Récapitulatif copié.';
+    } catch {
+      // Presse-papiers refusé : on sélectionne le texte pour une copie manuelle.
+      fallbackText.select();
+      if (fallbackStatus) fallbackStatus.textContent = 'Texte sélectionné : copiez-le avec Ctrl+C ou ⌘+C.';
+    }
+  });
 
   // Le module de validation est chargé dès la première interaction, en tâche
   // de fond : quand le visiteur clique enfin sur « Continuer », il est déjà là.
@@ -385,7 +429,7 @@ export function initQuoteForm(): void {
     const scoped = errorsForStep(errors, current);
     // L'étape 1 n'a pas de champ rattaché : on vérifie la sélection à la main.
     if (current === 1 && !selectedNeed()) {
-      scoped.need = 'Choisissez le type de prestation souhaité.';
+      scoped.need = 'Choisissez le type de demande.';
     }
 
     if (Object.keys(scoped).length) {
@@ -430,7 +474,10 @@ export function initQuoteForm(): void {
   // jamais un formulaire vide. Appliqué APRÈS la restauration, car l'intention
   // exprimée par le lien qu'on vient de suivre prime toujours sur une saisie
   // abandonnée plus tôt. (règle 17)
-  const requested = new URLSearchParams(window.location.search).get('besoin');
+  const raw = new URLSearchParams(window.location.search).get('besoin');
+  // Les anciens types (transfert, mariage, excursion…) pointent vers le
+  // type actuel correspondant.
+  const requested = raw ? (legacyNeedAliases[raw] ?? raw) : null;
   if (requested) {
     const radio = form.querySelector<HTMLInputElement>(
       `input[name="need"][value="${CSS.escape(requested)}"]`,
