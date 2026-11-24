@@ -25,7 +25,7 @@ const VIEWPORTS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
 };
 
-const FAQ_PAGE = '/services/transferts';
+const FAQ_PAGE = '/comment-ca-marche';
 
 const PAGES = [
   '/',

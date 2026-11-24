@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import Faq from '../components/Faq.astro';
 import { site, phoneDisplay, whatsappHref, requestPath } from '../lib/site';
+import { responseProcess } from '../lib/process';
 import coverImage from '../assets/event-arrival.jpg';
 
 /*
@@ -58,19 +59,6 @@ const benefits = [
   { title: 'Coordination', body: 'Transmission des consignes, gestion des changements, planning des rotations pour les groupes.' },
   { title: 'Marque blanche', body: 'Intervention au nom de votre agence, uniquement si elle est prévue au contrat.' },
   { title: 'Un coût clair', body: 'Une proposition détaillée et un modèle de rémunération défini par contrat [À CONFIRMER].' },
-];
-
-// Canaux de réception : WhatsApp n'est cité que lorsqu'il est confirmé (site.ts).
-const channels = ['formulaire', 'e-mail', ...(site.whatsapp || site.phone ? ['WhatsApp'] : [])];
-const channelsText = channels.length > 1 ? `${channels.slice(0, -1).join(', ')} ou ${channels.at(-1)}` : channels[0];
-
-/** Processus de réponse du brief, en cinq étapes. */
-const steps = [
-  { title: 'Réception de la demande', body: `Par ${channelsText}.` },
-  { title: 'Qualification', body: 'Dates, lieux, passagers, bagages, gamme, niveau de service, budget.' },
-  { title: 'Sélection et proposition', body: 'Choix du partenaire adapté, proposition détaillée : véhicule, inclus, suppléments, annulation.' },
-  { title: 'Validation et coordination', body: 'Transmission des consignes au partenaire, confirmation au client.' },
-  { title: 'Suivi et retour', body: 'Suivi de la prestation, contrôle terrain éventuel, retour d’expérience.' },
 ];
 
 const proFaq = [
@@ -187,7 +175,7 @@ const proFaq = [
 
       <ol class="process__list">
         {
-          steps.map((s, i) => (
+          responseProcess.map((s, i) => (
             <li data-reveal data-reveal-delay={i * 60}>
               <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{s.title}</h3>

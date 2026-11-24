@@ -1,0 +1,236 @@
+---
+/**
+ * Gabarit des pages de contenu sans hero photographique : Comment ça marche,
+ * Contrôle qualité, Contact. Une introduction claire, puis des sections qui
+ * alternent clair et sombre, avec un vocabulaire de blocs commun (duo,
+ * étapes, puces, appel final) pour que ces pages se lisent comme le reste
+ * du site.
+ */
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  kicker: string;
+  need?: string;
+}
+
+const { title, description, kicker, need } = Astro.props;
+---
+
+<Base title={title} description={description} ctaNeed={need}>
+  <div class="content-page">
+    <section class="intro">
+      <div class="container">
+        <p class="kicker">{kicker}</p>
+        <slot name="intro" />
+      </div>
+    </section>
+    <slot />
+  </div>
+</Base>
+
+<style lang="scss" is:global>
+  .content-page {
+    .intro {
+      padding-block: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)) clamp(2.5rem, 6vw, 4.5rem);
+      background: var(--ivory-200);
+    }
+
+    .intro h1 {
+      margin-block: 1.25rem 1.5rem;
+      max-width: 52rem;
+      font-size: var(--step-4);
+    }
+
+    .intro .lead {
+      max-width: 42rem;
+      font-weight: 400;
+      color: color-mix(in srgb, var(--ink) 85%, transparent);
+    }
+
+    .block-head {
+      max-width: 44rem;
+      margin-block-end: var(--s-5);
+    }
+
+    .block-head h2 {
+      margin-block-start: 1.1rem;
+      font-size: var(--step-3);
+    }
+
+    .block-head > p:not(.kicker) {
+      margin-block-start: 1.1rem;
+      color: var(--on-surface-muted);
+    }
+
+    /* Deux colonnes comparées (qui fait quoi, ce qui est vérifié…) */
+    .duo {
+      display: grid;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    @include from($bp-md) {
+      .duo {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .duo > div {
+      display: grid;
+      align-content: start;
+      gap: 0.75rem;
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      background: var(--surface-raised);
+    }
+
+    .on-dark .duo > div {
+      background: var(--navy-800);
+    }
+
+    .duo h3 {
+      font-size: var(--step-2);
+    }
+
+    .ticks {
+      display: grid;
+      gap: 0.6rem;
+      font-size: 0.95rem;
+      color: var(--on-surface-muted);
+    }
+
+    .ticks li {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .ticks li::before {
+      content: '✦';
+      flex: none;
+      color: var(--accent);
+      font-size: 0.8125rem;
+      line-height: 1.9;
+    }
+
+    /* Étapes numérotées */
+    .steps-list {
+      display: grid;
+      gap: var(--s-4);
+    }
+
+    @include from($bp-md) {
+      .steps-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @include from($bp-xl) {
+      .steps-list--5 {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .steps-list--4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .steps-list__num {
+      display: block;
+      padding-block-end: 0.9rem;
+      margin-block-end: 1rem;
+      border-block-end: 1px solid var(--accent);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: var(--step-2);
+      color: var(--accent);
+    }
+
+    .steps-list h3 {
+      margin-block-end: 0.5rem;
+      font-size: var(--step-1);
+    }
+
+    .steps-list p {
+      font-size: 0.95rem;
+      color: var(--on-surface-muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .chips li {
+      padding: 0.55rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.875rem;
+    }
+
+    .note {
+      margin-block-start: var(--s-3);
+      font-size: 0.9rem;
+      color: var(--on-surface-muted);
+    }
+
+    .note a,
+    .prose-link {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .faq-grid {
+      display: grid;
+      gap: var(--s-4);
+    }
+
+    @include from($bp-lg) {
+      .faq-grid {
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        gap: var(--s-6);
+        align-items: start;
+      }
+
+      .faq-grid > :first-child {
+        position: sticky;
+        inset-block-start: calc(var(--header-compact-h) + 3rem);
+      }
+    }
+
+    .final,
+    .band-dark {
+      background: var(--navy-900);
+    }
+
+    .band-ruled {
+      border-block-start: 1px solid var(--border);
+    }
+
+    .band-tint {
+      background: var(--ivory-200);
+    }
+
+    .final__inner {
+      display: grid;
+      justify-items: center;
+      gap: 1.25rem;
+      max-width: 42rem;
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .final h2 {
+      font-size: var(--step-4);
+    }
+
+    .final p:not(.kicker) {
+      color: var(--on-surface-muted);
+    }
+  }
+</style>
