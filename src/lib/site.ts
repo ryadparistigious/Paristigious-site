@@ -1,7 +1,6 @@
 /**
  * Source de vérité unique pour les coordonnées, la navigation et les
- * libellés partagés. Un seul endroit à modifier le jour où le téléphone
- * et le WhatsApp réels sont communiqués.
+ * libellés partagés.
  */
 
 export const site = {
@@ -15,35 +14,45 @@ export const site = {
     'Paristigious, votre relais de confiance à Paris : pour chaque demande, nous sélectionnons le transporteur partenaire adapté et coordonnons la prestation.',
   email: 'concierge@paristigious.com',
   emailPartners: 'partenaires@paristigious.com',
-  /**
-   * Téléphone / WhatsApp : non communiqués à ce jour.
-   * Renseigner `phone` au format E.164 (ex. '+33612345678') active
-   * automatiquement le bouton d'appel, le lien WhatsApp contextuel
-   * et la deuxième action de la barre mobile. Aucun autre fichier à toucher.
-   */
-  phone: null as string | null,
-  whatsapp: null as string | null,
+  /** Téléphone au format E.164 : active le bouton d'appel et le lien WhatsApp contextuel. */
+  phone: '+33641937811' as string | null,
+  whatsapp: '+33641937811' as string | null,
   /** Délai de réponse réellement tenu, ex. « sous 24 heures ouvrées ». [À CONFIRMER] — non affiché tant qu'il vaut null. */
   responseTime: null as string | null,
-  /** Horaires de disponibilité réels. [À CONFIRMER] — non affichés tant qu'ils valent null. */
-  hours: null as string | null,
+  /**
+   * Disponibilité confirmée par le client. Elle porte sur le fait d'être
+   * joignable, pas sur les véhicules : les prestations restent « selon
+   * disponibilité de nos partenaires » (voir `availabilityNote`).
+   */
+  hours: '7j/7, 24h/24' as string | null,
+  availability: 'Joignable 7j/7, 24h/24 à Paris et en Île-de-France',
+  availabilityNote: 'Les prestations sont confirmées selon la disponibilité de nos partenaires.',
   areaServed: ['Paris', 'Île-de-France'],
   /**
-   * Informations société, affichées dans les mentions légales et la page
-   * Contact. [À CONFIRMER] — rien n'est inventé : tant qu'une valeur vaut
-   * null, le site affiche « [À CONFIRMER] » (pages légales) ou n'affiche
-   * rien (page Contact).
+   * Informations société (source : registre national des entreprises).
+   * Entreprise individuelle : la mention « EI » ou « entrepreneur
+   * individuel » doit toujours accompagner le nom. Pas de RCS, pas de
+   * capital. Une valeur à null s'affiche « [À CONFIRMER] » sur les pages légales.
    */
   company: {
-    legalName: null as string | null,
-    legalForm: null as string | null,
-    capital: null as string | null,
-    address: null as string | null,
-    siren: null as string | null,
-    rcs: null as string | null,
-    vatNumber: null as string | null,
-    publicationDirector: null as string | null,
-    /** Hébergeur du site : raison sociale, adresse, téléphone. */
+    /** Nom + mention obligatoire de l'EI. */
+    legalName: 'Ryad MIR EI',
+    legalNameLong: 'Ryad MIR, entrepreneur individuel',
+    tradeName: 'Paristigious',
+    legalForm: 'Entrepreneur individuel (EI), régime micro-entreprise',
+    address: {
+      street: '1 rue des Écoles',
+      postalCode: '94140',
+      locality: 'Alfortville',
+      country: 'FR',
+    },
+    siren: '104 530 381',
+    siret: '104 530 381 00011',
+    registration: 'Inscrit au Registre national des entreprises (RNE)',
+    /** [À CONFIRMER par l'expert-comptable] — probablement « TVA non applicable, art. 293 B du CGI », à ne pas écrire avant confirmation. */
+    vat: null as string | null,
+    publicationDirector: 'Ryad MIR',
+    /** Hébergeur : raison sociale, adresse, téléphone. [À CONFIRMER] — plateforme de déploiement non arrêtée. */
     host: null as string | null,
   },
   /**
@@ -144,6 +153,12 @@ export type NeedSlug = (typeof needs)[number]['slug'];
  */
 export function publicPath(pathname: string): string {
   return pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+}
+
+/** Adresse du siège sur une ligne. */
+export function addressLine(): string {
+  const a = site.company.address;
+  return `${a.street}, ${a.postalCode} ${a.locality}`;
 }
 
 /** Valeur à afficher sur une page légale : la donnée, ou le marqueur à compléter. */

@@ -11,8 +11,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
   <div class="container">
     {/* Le footer est d'abord une zone de contact direct. La demande
         sur-mesure a son bouton permanent dans le header : on ne la répète
-        pas ici. Téléphone et WhatsApp apparaissent dès qu'ils sont
-        renseignés dans site.ts. (règle 40) */}
+        pas ici. Téléphone et WhatsApp viennent de site.ts. (règle 40) */}
     {showContact && (
     <div class="footer__act">
       <div>
@@ -21,15 +20,9 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
           Une question sur un programme, un transport à coordonner ?<br />
           Chaque demande est étudiée individuellement.
         </p>
+        <p class="footer__availability">{site.availability}.</p>
       </div>
       <ul class="footer__channels">
-        <li>
-          <a class="channel" href={`mailto:${site.email}`}>
-            <span class="channel__label">E-mail</span>
-            <span class="channel__value">{site.email}</span>
-            <span class="channel__arrow" aria-hidden="true">→</span>
-          </a>
-        </li>
         {
           site.phone ? (
             <li>
@@ -52,6 +45,13 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
             </li>
           )
         }
+        <li>
+          <a class="channel" href={`mailto:${site.email}`}>
+            <span class="channel__label">E-mail</span>
+            <span class="channel__value">{site.email}</span>
+            <span class="channel__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
       </ul>
     </div>
     )}
@@ -107,6 +107,12 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
       gap: var(--s-6);
       align-items: start;
     }
+  }
+
+  .footer__availability {
+    margin-block-start: var(--s-2);
+    font-size: 0.9rem;
+    color: var(--on-surface-muted);
   }
 
   .footer__pitch {

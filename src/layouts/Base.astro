@@ -33,17 +33,35 @@ const fullTitle = `${title} | ${site.name}`;
 const canonical = new URL(publicPath(Astro.url.pathname), Astro.site);
 const ogUrl = new URL(ogImage, Astro.site);
 
+const c = site.company;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   name: site.name,
+  legalName: c.legalName,
   url: site.url,
   description: site.description,
   email: site.email,
-  areaServed: site.areaServed,
   ...(site.phone ? { telephone: site.phone } : {}),
-};
----
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: c.address.street,
+    postalCode: c.address.postalCode,
+    addressLocality: c.address.locality,
+    addressCountry: c.address.country,
+  },
+  identifier: { '@type': 'PropertyValue', propertyID: 'SIRET', value: c.siret.replace(/\s/g, '') },
+  areaServed: [
+    { '@type': 'City', name: 'Paris' },
+    { '@type': 'AdministrativeArea', name: 'Île-de-France' },
+  ],
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '00:00',
+    closes: '23:59',
+  },
+};---
 
 <!doctype html>
 <html lang="fr">

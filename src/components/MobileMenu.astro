@@ -75,6 +75,7 @@ const items = [...offerNav, ...mainNav.filter((item) => !item.submenu && !offerN
     <a href={`mailto:${site.email}`}>
       <span>Email</span>{site.email}
     </a>
+    <p class="menu__availability">{site.availability}.</p>
   </div>
 </dialog>
 
@@ -284,6 +285,11 @@ const items = [...offerNav, ...mainNav.filter((item) => !item.submenu && !offerN
     padding-block: 0.9rem;
     border-block-start: 1px solid var(--rule-light);
     font-size: 0.95rem;
+  }
+
+  .menu__contact .menu__availability {
+    font-size: 0.875rem;
+    color: color-mix(in srgb, var(--ivory-100) 70%, transparent);
   }
 
   .menu__contact span {

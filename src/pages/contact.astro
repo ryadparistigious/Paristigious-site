@@ -4,28 +4,28 @@ import Button from '../components/Button.astro';
 import { site, phoneDisplay, whatsappHref, requestPath } from '../lib/site';
 
 /*
- * Coordonnées : uniquement ce que site.ts contient. Téléphone, WhatsApp,
- * adresse, horaires et délai de réponse n'apparaissent qu'une fois
- * renseignés — jamais de lien cassé ni de ligne vide.
+ * Coordonnées : uniquement ce que site.ts contient. Le délai de réponse
+ * n'apparaît qu'une fois renseigné — jamais de lien cassé ni de ligne vide.
  */
 const wa = whatsappHref();
 const channels = [
-  { label: 'E-mail', value: site.email, href: `mailto:${site.email}` },
-  { label: 'E-mail professionnels', value: site.emailPartners, href: `mailto:${site.emailPartners}` },
   ...(site.phone ? [{ label: 'Téléphone', value: phoneDisplay(), href: `tel:${site.phone}` }] : []),
   ...(wa ? [{ label: 'WhatsApp', value: 'Démarrer la conversation', href: wa, external: true }] : []),
+  { label: 'E-mail', value: site.email, href: `mailto:${site.email}` },
+  { label: 'E-mail professionnels', value: site.emailPartners, href: `mailto:${site.emailPartners}` },
 ];
+// L'adresse du siège reste dans les mentions légales : ce n'est pas un
+// lieu d'accueil, l'afficher ici laisserait croire qu'on peut s'y présenter.
 const details = [
-  ...(site.hours ? [{ label: 'Horaires', value: site.hours }] : []),
+  ...(site.hours ? [{ label: 'Disponibilité', value: `${site.availability}. ${site.availabilityNote}` }] : []),
   ...(site.responseTime ? [{ label: 'Délai de réponse', value: site.responseTime }] : []),
-  ...(site.company.address ? [{ label: 'Adresse', value: site.company.address }] : []),
 ];
 ---
 
 <ContentPage
   title="Contact"
   kicker="Contact"
-  description="Contacter Paristigious, votre relais de confiance à Paris : e-mail, coordonnées et demande sur-mesure."
+  description="Contacter Paristigious, votre relais de confiance à Paris : téléphone, WhatsApp et e-mail, 7j/7, 24h/24 à Paris et en Île-de-France."
 >
   <h1 slot="intro">Votre relais<br /><em>à Paris.</em></h1>
   <p class="lead" slot="intro">

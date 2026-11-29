@@ -1,10 +1,10 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { site, orTbc, phoneDisplay } from '../lib/site';
+import { site, orTbc, phoneDisplay, addressLine } from '../lib/site';
 
 /*
- * Structure et titres uniquement. Le contenu juridique est à rédiger et à
- * valider par l'avocat ; les informations société viennent de site.ts.
+ * Informations éditeur : registre national des entreprises, via site.ts.
+ * Les parties juridiques restent à rédiger et à valider par l'avocat.
  */
 const c = site.company;
 ---
@@ -12,21 +12,28 @@ const c = site.company;
 <Legal
   title="Mentions légales"
   kicker="Informations légales"
-  description="Mentions légales du site Paristigious : éditeur, directeur de la publication, hébergement."
+  description="Mentions légales du site Paristigious, édité par Ryad MIR, entrepreneur individuel : éditeur, directeur de la publication, hébergement."
 >
   <h2>Éditeur du site</h2>
   <p>
-    Raison sociale : {orTbc(c.legalName)}<br />
-    Forme juridique et capital : {orTbc(c.legalForm)}, {orTbc(c.capital)}<br />
-    Siège social : {orTbc(c.address)}<br />
-    SIREN / RCS : {orTbc(c.siren)} — {orTbc(c.rcs)}<br />
-    Numéro de TVA intracommunautaire : {orTbc(c.vatNumber)}<br />
+    Le site {site.url.replace('https://', '')} est édité par {c.legalNameLong},
+    sous le nom commercial {c.tradeName}.
+  </p>
+  <p>
+    Éditeur : {c.legalName}<br />
+    Nom commercial : {c.tradeName}<br />
+    Forme : {c.legalForm}<br />
+    Siège : {addressLine()}<br />
+    SIREN : {c.siren}<br />
+    SIRET (siège) : {c.siret}<br />
+    Immatriculation : {c.registration}<br />
+    TVA : {orTbc(c.vat)}<br />
     E-mail : <a href={`mailto:${site.email}`}>{site.email}</a><br />
-    Téléphone : {site.phone ? phoneDisplay() : '[À CONFIRMER]'}
+    Téléphone : {site.phone ? <a href={`tel:${site.phone}`}>{phoneDisplay()}</a> : '[À CONFIRMER]'}
   </p>
 
   <h2>Directeur de la publication</h2>
-  <p>{orTbc(c.publicationDirector)}</p>
+  <p>{c.publicationDirector}</p>
 
   <h2>Hébergement</h2>
   <p>{orTbc(c.host)}</p>
