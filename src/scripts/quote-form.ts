@@ -46,12 +46,12 @@ export function initQuoteForm(): void {
   const recapList = form.querySelector<HTMLElement>('[data-recap-list]');
   const success = document.querySelector<HTMLElement>('[data-success]');
   const successDetail = document.querySelector<HTMLElement>('[data-success-detail]');
-  const successTitle = document.querySelector<HTMLElement>('[data-success-title]');
-  const fallback = document.querySelector<HTMLElement>('[data-fallback]');
-  const fallbackText = document.querySelector<HTMLTextAreaElement>('[data-fallback-text]');
-  const fallbackCopy = document.querySelector<HTMLButtonElement>('[data-fallback-copy]');
-  const fallbackStatus = document.querySelector<HTMLElement>('[data-fallback-status]');
+  const sendFallback = form.querySelector<HTMLElement>('[data-send-fallback]');
+  const sendFallbackWa = form.querySelector<HTMLAnchorElement>('[data-send-fallback-wa]');
+  const sendFallbackMail = form.querySelector<HTMLAnchorElement>('[data-send-fallback-mail]');
   const endpoint = form.dataset.endpoint;
+  /** Champs techniques Netlify : envoyés, mais ni validés, ni résumés, ni conservés. */
+  const TECHNICAL = new Set(['form-name', 'bot-field']);
 
   if (!steps.length || !prevButton || !nextButton || !submitButton) return;
 
@@ -168,7 +168,7 @@ export function initQuoteForm(): void {
   const collect = (): Record<string, string> => {
     const data: Record<string, string> = {};
     for (const [key, value] of new FormData(form).entries()) {
-      if (typeof value === 'string') data[key] = value;
+      if (typeof value === 'string' && !TECHNICAL.has(key)) data[key] = value;
     }
     // Une case décochée n'apparaît pas dans FormData : on l'exprime
     // explicitement pour que le schéma puisse produire son message.
@@ -284,27 +284,15 @@ export function initQuoteForm(): void {
     return lines.join('\n');
   };
 
-  const mailtoHref = (data: Record<string, string>): string => {
-    const subject = encodeURIComponent(`Demande sur-mesure — ${needLabel()}`);
-    const body = encodeURIComponent(summaryText(data));
-    const address = (form.getAttribute('action') ?? '').replace(/^mailto:/, '').split('?')[0];
-    return `mailto:${address}?subject=${subject}&body=${body}`;
-  };
-
-  const showSuccess = (detail: string, title?: string, keepDraft = false): void => {
-    // En mode messagerie, rien ne prouve que l'e-mail est parti : la saisie
-    // reste en session tant que le visiteur ne l'a pas réellement envoyée.
-    if (!keepDraft) {
-      try {
-        sessionStorage.removeItem(STORAGE_KEY);
-      } catch {
-        /* rien à nettoyer */
-      }
+  const showSuccess = (detail: string): void => {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* rien à nettoyer */
     }
     form.hidden = true;
     if (success) {
       success.hidden = false;
-      if (successTitle && title) successTitle.textContent = title;
       if (successDetail) successDetail.textContent = detail;
       success.focus();
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -313,40 +301,65 @@ export function initQuoteForm(): void {
     }
   };
 
-  const send = async (data: Record<string, string>): Promise<void> => {
-    submitButton.dataset.state = 'loading';
-    if (formError) formError.textContent = '';
-
-    // Sans point d'envoi configuré, on prépare la demande dans la messagerie
-    // du visiteur. Le succès est annoncé pour ce qu'il est, sans mentir.
-    if (!endpoint) {
-      if (fallbackText) fallbackText.value = summaryText(data);
-      if (fallback) fallback.hidden = false;
-      window.location.href = mailtoHref(data);
-      window.setTimeout(() => {
-        submitButton.dataset.state = 'success';
-        showSuccess(
-          'Votre messagerie devrait s’ouvrir avec la demande déjà rédigée. Vérifiez-la puis envoyez-la : nous l’étudions dès réception.',
-          'Votre demande est prête à être envoyée.',
-          true,
-        );
-      }, 600);
-      return;
-    }
-
-    try {
-      const response = await fetch(endpoint, {
+  /**
+   * Requête d'envoi : point d'envoi dédié (JSON) s'il est configuré, sinon
+   * Netlify Forms (urlencoded vers « / », avec form-name et le piège à robots).
+   */
+  const request = (data: Record<string, string>): Promise<Response> => {
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    if (endpoint) {
+      return fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal,
       });
+    }
+    const body = new URLSearchParams();
+    for (const [key, value] of new FormData(form).entries()) {
+      if (typeof value === 'string') body.append(key, value);
+    }
+    if (!body.has('consent')) body.append('consent', '');
+    return fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+      signal,
+    });
+  };
+
+  /** Échec d'envoi : coordonnées directes, demande déjà rédigée pour WhatsApp et l'e-mail. */
+  const showSendFallback = (data: Record<string, string>): void => {
+    if (!sendFallback) return;
+    const summary = summaryText(data);
+    if (sendFallbackWa) {
+      // encodeURIComponent (%20) et non URLSearchParams (+) : WhatsApp
+      // n'interprète pas toujours « + » comme une espace.
+      const base = sendFallbackWa.href.split('?')[0];
+      const text = `Bonjour Paristigious, voici ma demande :\n\n${summary}`;
+      sendFallbackWa.href = `${base}?text=${encodeURIComponent(text)}`;
+    }
+    if (sendFallbackMail) {
+      const address = sendFallbackMail.href.replace(/^mailto:/, '').split('?')[0];
+      sendFallbackMail.href = `mailto:${address}?subject=${encodeURIComponent(`Demande sur-mesure — ${needLabel()}`)}&body=${encodeURIComponent(summary)}`;
+    }
+    sendFallback.hidden = false;
+  };
+
+  const send = async (data: Record<string, string>): Promise<void> => {
+    submitButton.dataset.state = 'loading';
+    if (formError) formError.textContent = '';
+    if (sendFallback) sendFallback.hidden = true;
+
+    try {
+      const response = await request(data);
       if (!response.ok) throw new Error(String(response.status));
 
       submitButton.dataset.state = 'success';
       showSuccess('Nous revenons vers vous avec une proposition adaptée à votre demande.');
     } catch (error) {
-      // Aucun champ n'est vidé : le visiteur peut réessayer ou nous écrire. (règle 33)
+      // Aucun champ n'est vidé : le visiteur peut réessayer ou nous joindre
+      // directement, sa demande déjà rédigée. (règle 33)
       delete submitButton.dataset.state;
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
       const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
@@ -354,26 +367,15 @@ export function initQuoteForm(): void {
         formError.textContent = offline
           ? 'Vous semblez hors connexion. Votre demande est conservée : réessayez une fois le réseau revenu.'
           : timedOut
-            ? 'Le serveur met trop de temps à répondre. Réessayez dans un instant, ou écrivez-nous directement par e-mail.'
-            : 'Impossible d’envoyer la demande pour le moment. Vous pouvez réessayer ou nous contacter par e-mail.';
+            ? 'Le serveur met trop de temps à répondre. Votre demande est conservée : réessayez dans un instant.'
+            : 'Impossible d’envoyer la demande pour le moment. Votre demande est conservée : réessayez, ou contactez-nous directement.';
       }
+      showSendFallback(data);
       formError?.scrollIntoView({ block: 'nearest' });
     }
   };
 
   /* ═════ Branchements ═════ */
-
-  fallbackCopy?.addEventListener('click', async () => {
-    if (!fallbackText) return;
-    try {
-      await navigator.clipboard.writeText(fallbackText.value);
-      if (fallbackStatus) fallbackStatus.textContent = 'Récapitulatif copié.';
-    } catch {
-      // Presse-papiers refusé : on sélectionne le texte pour une copie manuelle.
-      fallbackText.select();
-      if (fallbackStatus) fallbackStatus.textContent = 'Texte sélectionné : copiez-le avec Ctrl+C ou ⌘+C.';
-    }
-  });
 
   // Le module de validation est chargé dès la première interaction, en tâche
   // de fond : quand le visiteur clique enfin sur « Continuer », il est déjà là.

@@ -1,6 +1,6 @@
 ---
 import { needs } from '../lib/quote';
-import { site, phoneDisplay } from '../lib/site';
+import { site, phoneDisplay, whatsappHref } from '../lib/site';
 import FormField from './FormField.astro';
 import Button from './Button.astro';
 
@@ -12,8 +12,17 @@ import Button from './Button.astro';
  * avec JavaScript, on ne montre que ce qui concerne réellement le visiteur.
  */
 
-const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT as string | undefined;
-const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande sur-mesure — Paristigious')}`;
+/*
+ * Envoi : PUBLIC_QUOTE_ENDPOINT s'il est défini (POST JSON), sinon Netlify
+ * Forms. Netlify détecte le formulaire au déploiement grâce à
+ * `data-netlify` : toutes les étapes et variantes étant déjà dans ce HTML,
+ * tous les champs sont enregistrés, sans copie statique cachée.
+ * Avec JS : POST urlencoded vers « / », le visiteur reste sur l'étape 3.
+ * Sans JS : envoi classique, Netlify affiche ensuite /merci.
+ */
+const endpoint = (import.meta.env.PUBLIC_QUOTE_ENDPOINT as string | undefined) || undefined;
+const formName = 'demande-sur-mesure';
+const wa = whatsappHref('envoyer une demande sur-mesure');
 ---
 
 <div class="quote">
@@ -22,11 +31,21 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande s
     id="quote-form"
     data-quote-form
     method="post"
-    action={endpoint ?? mailAction}
-    enctype={endpoint ? undefined : 'text/plain'}
+    name={formName}
+    action={endpoint ?? '/merci'}
+    data-netlify={endpoint ? undefined : 'true'}
+    netlify-honeypot={endpoint ? undefined : 'bot-field'}
     data-endpoint={endpoint}
     novalidate
   >
+    {!endpoint && <input type="hidden" name="form-name" value={formName} />}
+    {/* Piège à robots, masqué (méthode de la documentation Netlify). Netlify
+        écarte toute soumission où ce champ est rempli. */}
+    {!endpoint && (
+      <p hidden>
+        <label>Ne pas remplir ce champ <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+      </p>
+    )}
     {/* Progression — décorative pour le lecteur d'écran, qui suit déjà les
         légendes de chaque étape. Masquée sans JS puisqu'il n'y a plus d'étapes. */}
     <ol class="progress" data-progress aria-hidden="true">
@@ -179,11 +198,22 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande s
     {/* Erreur globale : réseau, serveur, ou récapitulatif des champs manquants. */}
     <p class="form-error" data-form-error role="alert"></p>
 
+    {/* Secours si l'envoi échoue : la saisie est conservée, et le visiteur
+        peut nous joindre tout de suite, sans rien retaper sur WhatsApp. */}
+    <div class="send-fallback" data-send-fallback hidden>
+      <p class="send-fallback__title">Vous pouvez aussi nous joindre directement :</p>
+      <ul>
+        {site.phone && <li><a href={`tel:${site.phone}`}><span>Téléphone</span>{phoneDisplay()}</a></li>}
+        {wa && <li><a href={wa} data-send-fallback-wa target="_blank" rel="noopener"><span>WhatsApp</span>Envoyer ma demande</a></li>}
+        <li><a href={`mailto:${site.email}`} data-send-fallback-mail><span>E-mail</span>{site.email}</a></li>
+      </ul>
+    </div>
+
     <noscript>
       <p class="ns-note">
         Ce formulaire fonctionne sans JavaScript : toutes les questions sont
-        affichées et l’envoi ouvrira votre messagerie. Vous pouvez aussi nous
-        écrire directement à <a href={`mailto:${site.email}`}>{site.email}</a>.
+        affichées, remplissez celles qui concernent votre demande. Vous pouvez
+        aussi nous écrire directement à <a href={`mailto:${site.email}`}>{site.email}</a>.
       </p>
     </noscript>
   </form>
@@ -197,28 +227,6 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande s
     </span>
     <h2 data-success-title>Votre demande a bien été transmise.</h2>
     <p data-success-detail></p>
-
-    {/* Secours quand aucun point d'envoi n'est configuré : la demande part
-        par la messagerie du visiteur. Si elle ne s'ouvre pas (pas de client
-        mail), le récapitulatif et nos coordonnées restent affichés en clair :
-        la demande n'est jamais perdue. */}
-    <div class="fallback" data-fallback hidden>
-      <p class="fallback__title">Votre messagerie ne s’est pas ouverte ?</p>
-      <p>
-        Copiez le récapitulatif ci-dessous et envoyez-le à
-        <a href={`mailto:${site.email}`}><strong>{site.email}</strong></a>{
-          site.phone && (
-            <>
-              , ou appelez-nous au <a href={`tel:${site.phone}`}><strong>{phoneDisplay()}</strong></a>
-            </>
-          )
-        }.
-      </p>
-      <label class="fallback__label" for="q-fallback-text">Récapitulatif de votre demande</label>
-      <textarea id="q-fallback-text" class="fallback__text" data-fallback-text readonly rows="8"></textarea>
-      <button type="button" class="fallback__copy" data-fallback-copy>Copier le récapitulatif</button>
-      <p class="fallback__status" data-fallback-status aria-live="polite"></p>
-    </div>
 
     <ol class="done__next">
       <li><span>01</span>Nous étudions votre demande et sélectionnons le partenaire adapté.</li>
@@ -709,62 +717,52 @@ const mailAction = `mailto:${site.email}?subject=${encodeURIComponent('Demande s
     flex: none;
   }
 
-  .fallback {
+  .send-fallback {
     display: grid;
     gap: 0.75rem;
-    margin-block: var(--s-3);
+    margin-block-start: var(--s-2);
     padding: 1.25rem;
     border: 1px solid var(--accent);
     border-radius: var(--radius);
     background: var(--surface-raised);
   }
 
-  .fallback[hidden] {
+  .send-fallback[hidden] {
     display: none;
   }
 
-  .fallback__title {
+  .send-fallback__title {
     font-weight: 600;
   }
 
-  .fallback a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .send-fallback ul {
+    display: grid;
+    gap: 0.5rem;
   }
 
-  .fallback__label {
-    font-size: 0.875rem;
-    font-weight: 600;
+  @include from($bp-sm) {
+    .send-fallback ul {
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    }
   }
 
-  .fallback__text {
-    inline-size: 100%;
-    padding: 0.75rem;
+  .send-fallback a {
+    display: grid;
+    gap: 0.15rem;
+    align-content: center;
+    min-block-size: 2.75rem;
+    padding: 0.6rem 0.9rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--ivory-50);
-    font: inherit;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    resize: vertical;
+    overflow-wrap: anywhere;
   }
 
-  .fallback__copy {
-    justify-self: start;
-    min-block-size: 2.75rem;
-    padding-inline: 1.1rem;
-    border: 1px solid var(--accent);
-    border-radius: var(--radius);
-    background: none;
-    font-size: 0.875rem;
+  .send-fallback span {
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--on-surface);
-  }
-
-  .fallback__status {
-    font-size: 0.875rem;
-    color: var(--on-surface-muted);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
   .done__actions {

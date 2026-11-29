@@ -107,9 +107,11 @@ et le sitemap se mettent à jour seuls.
 
 3. **Conditions commerciales** — dernière entrée de `src/lib/faq.ts`.
 
-4. **Envoi du formulaire** (facultatif) — voir `.env.example`. Sans endpoint, le
-   formulaire prépare l'e-mail dans la messagerie du visiteur ; avec endpoint, il
-   envoie réellement, avec états de chargement, de succès et d'erreur réseau.
+4. **Envoi du formulaire** — Netlify Forms par défaut (formulaire
+   `demande-sur-mesure`, piège à robots, confirmation dans la page, `/merci`
+   sans JavaScript). Activer la détection des formulaires et la notification
+   e-mail dans le dashboard Netlify. `PUBLIC_QUOTE_ENDPOINT` (voir
+   `.env.example`) reste prioritaire s'il est défini.
 
 5. **Autocomplétion d'adresses complète** (facultatif) — voir `.env.example`.
    Les lieux les plus tapés (CDG, Orly, gares, palaces, Côte d'Azur) fonctionnent
@@ -119,7 +121,8 @@ et le sitemap se mettent à jour seuls.
 
 ## Redirections SEO
 
-Les anciennes URL en `.html` sont couvertes deux fois :
+Hébergement : Netlify (`netlify.toml` : build, dossier `dist`, en-têtes de
+sécurité et de cache). Les anciennes URL en `.html` sont couvertes deux fois :
 
 - `public/_redirects` — 301 sur Netlify, Cloudflare Pages et compatibles ;
 - pages de redirection HTML dans `public/` pour les hébergeurs qui l'ignorent.

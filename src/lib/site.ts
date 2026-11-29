@@ -52,8 +52,16 @@ export const site = {
     /** [À CONFIRMER par l'expert-comptable] — probablement « TVA non applicable, art. 293 B du CGI », à ne pas écrire avant confirmation. */
     vat: null as string | null,
     publicationDirector: 'Ryad MIR',
-    /** Hébergeur : raison sociale, adresse, téléphone. [À CONFIRMER] — plateforme de déploiement non arrêtée. */
-    host: null as string | null,
+    /**
+     * Hébergeur. Source : netlify.com/privacy (mise à jour du 4 novembre 2026)
+     * et netlify.com/legal/terms-of-use. Netlify ne publie pas de numéro de
+     * téléphone : le contact officiel est le formulaire de netlify.com/contact.
+     */
+    host: {
+      name: 'Netlify, Inc.',
+      address: '101 2nd Street, San Francisco, CA 94105, États-Unis',
+      contact: 'https://www.netlify.com/contact/',
+    } as { name: string; address: string; contact: string } | null,
   },
   /**
    * Références clients affichées sur l'accueil. Vide tant qu'aucun client n'a

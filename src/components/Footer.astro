@@ -132,16 +132,29 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
     overflow: hidden;
   }
 
-  @include from($bp-sm) {
-    .footer__channels {
-      grid-template-columns: 1fr 1fr;
+  /* Deux colonnes dès le mobile : téléphone et WhatsApp côte à côte,
+     l'e-mail en dessous sur toute la largeur. */
+  .footer__channels {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Le nombre de canaux varie selon que le téléphone et le WhatsApp sont
+     renseignés. Quand il est impair, le dernier occupe toute la largeur :
+     sinon la grille laisse une cellule vide, visible comme un trou sombre. */
+  .footer__channels li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* Demi-largeur sur petit écran : on resserre et on retire la flèche,
+     le libellé et la cible de 44 px restent intacts. */
+  @media (max-width: 39.99rem) {
+    .footer__channels li:not(:last-child:nth-child(odd)) .channel {
+      grid-template-columns: 1fr;
+      padding-inline: 1rem;
     }
 
-    /* Le nombre de canaux varie selon que le téléphone et le WhatsApp sont
-       renseignés. Quand il est impair, le dernier occupe toute la largeur :
-       sinon la grille laisse une cellule vide, visible comme un trou sombre. */
-    .footer__channels li:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
+    .footer__channels li:not(:last-child:nth-child(odd)) .channel__arrow {
+      display: none;
     }
   }
 

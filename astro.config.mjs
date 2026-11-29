@@ -4,7 +4,8 @@ import sitemap from '@astrojs/sitemap';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const LEGAL_PATHS = ['/mentions-legales', '/confidentialite', '/conditions-generales', '/cookies'];
+// Pages en noindex, donc hors sitemap : pages légales et confirmation d'envoi.
+const LEGAL_PATHS = ['/mentions-legales', '/confidentialite', '/conditions-generales', '/cookies', '/merci'];
 
 export default defineConfig({
   site: 'https://paristigious.com',

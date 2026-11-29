@@ -1,16 +1,28 @@
 ---
 import Legal from '../layouts/Legal.astro';
+import { site } from '../lib/site';
 
-/* Structure et titres uniquement : contenu à rédiger et valider par l'avocat. */
-const sections = [
-  'Responsable du traitement',
-  'Données collectées',
-  'Finalités et bases légales',
-  'Destinataires des données, dont les partenaires chargés des prestations',
-  'Outils utilisés, dont la messagerie WhatsApp',
-  'Durée de conservation',
-  'Vos droits',
-  'Contact',
+/*
+ * Structure et titres : contenu à rédiger et valider par l'avocat. Seul le
+ * circuit technique du formulaire est décrit, tel qu'il fonctionne, et reste
+ * lui aussi soumis à validation.
+ */
+const host = site.company.host;
+const sections: Array<{ title: string; body?: string }> = [
+  { title: 'Responsable du traitement' },
+  { title: 'Données collectées' },
+  { title: 'Finalités et bases légales' },
+  { title: 'Destinataires des données, dont les partenaires chargés des prestations' },
+  {
+    title: 'Formulaire de demande et hébergement',
+    body: host
+      ? `Les informations saisies dans le formulaire de demande sur-mesure sont reçues par ${host.name}, hébergeur du site (${host.address}), via son service de formulaires, puis transmises à ${site.name}.`
+      : undefined,
+  },
+  { title: 'Outils utilisés, dont la messagerie WhatsApp' },
+  { title: 'Durée de conservation' },
+  { title: 'Vos droits' },
+  { title: 'Contact' },
 ];
 ---
 
@@ -20,9 +32,10 @@ const sections = [
   description="Politique de confidentialité de Paristigious : données collectées, finalités, destinataires, conservation et droits."
 >
   {
-    sections.map((title) => (
+    sections.map(({ title, body }) => (
       <>
         <h2>{title}</h2>
+        {body && <p>{body}</p>}
         <p><strong>[À VALIDER PAR L’AVOCAT]</strong></p>
       </>
     ))

@@ -44,6 +44,7 @@ const PAGES = [
   '/conditions-generales',
   '/confidentialite',
   '/cookies',
+  '/merci',
   '/404',
 ];
 
@@ -195,13 +196,14 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 }
 
 /* ═══════════ 2b. Hauteur de l'accueil mobile ═══════════ */
-// Objectif du chantier : la moitié de la v2 (13 500 px), soit 6 750 px au plus.
+// Objectif : 7 000 px au plus (relevé de 6 750 px le 29/11/2026, quand le bloc
+// contact du pied de page est passé à trois canaux : téléphone, WhatsApp, e-mail).
 {
   const page = await newPage(VIEWPORTS.mobile);
   await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  if (height > 6750) fail('Accueil mobile ≤ 6 750 px', `${height} px`);
-  else pass('Accueil mobile ≤ 6 750 px (moitié de la v2)', `${height} px`);
+  if (height > 7000) fail("Accueil mobile ≤ 7 000 px", `${height} px`);
+  else pass("Accueil mobile ≤ 7 000 px", `${height} px`);
   await page.close();
 }
 
@@ -493,46 +495,101 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   if (!consentLink) fail('Devis — lien de consentement vers /confidentialite');
   else pass('Devis — case de consentement obligatoire avec lien vers /confidentialite');
 
-  // 6j. Sans point d'envoi : message de secours avec l'e-mail en clair et le
-  //     récapitulatif copiable, pour un visiteur sans messagerie configurée.
-  await page.goto(BASE + '/demande-sur-mesure?besoin=conciergerie', { waitUntil: 'networkidle2' });
-  await page.evaluate(() => {
-    const set = (sel, val) => {
-      const el = document.querySelector(sel);
-      el.value = val;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
+  // 6j. Netlify Forms : attributs de détection présents dans le HTML livré.
+  const netlify = await page.evaluate(() => {
+    const f = document.querySelector('form[data-quote-form]');
+    return {
+      name: f.getAttribute('name'),
+      netlify: f.getAttribute('data-netlify'),
+      honeypot: f.getAttribute('netlify-honeypot'),
+      formName: f.querySelector('input[type="hidden"][name="form-name"]')?.value,
+      trap: !!f.querySelector('input[name="bot-field"]'),
+      action: f.getAttribute('action'),
+      enctype: f.getAttribute('enctype'),
     };
-    set('#conciergerie-request', 'Réserver une table pour quatre personnes');
   });
-  await page.click('[data-next-step]');
-  await new Promise((r) => setTimeout(r, 300));
-  await page.evaluate(() => {
-    const set = (sel, val) => {
-      const el = document.querySelector(sel);
-      el.value = val;
+  if (netlify.netlify !== 'true' || netlify.name !== 'demande-sur-mesure' || netlify.formName !== netlify.name
+      || netlify.honeypot !== 'bot-field' || !netlify.trap || netlify.action !== '/merci' || netlify.enctype) {
+    fail('Devis — formulaire détectable par Netlify Forms', JSON.stringify(netlify));
+  } else pass('Devis — Netlify Forms : data-netlify, form-name, piège à robots, action /merci');
+
+  // Remplit une demande de conciergerie complète puis l'envoie.
+  const fillAndSubmit = async (p) => {
+    await p.goto(BASE + '/demande-sur-mesure?besoin=conciergerie', { waitUntil: 'networkidle2' });
+    await p.evaluate(() => {
+      const el = document.querySelector('#conciergerie-request');
+      el.value = 'Réserver une table pour quatre personnes';
       el.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    set('#q-name', 'Test QA');
-    set('#q-email', 'qa@example.com');
-    set('#q-phone', '0600000000');
-    document.querySelector('input[name="consent"]').checked = true;
-  });
-  await page.evaluate(() => document.querySelector('form[data-quote-form]').requestSubmit());
-  await new Promise((r) => setTimeout(r, 1200));
-  const fallback = await page.evaluate(() => ({
-    shown: !document.querySelector('[data-success]').hidden,
-    fallback: !document.querySelector('[data-fallback]').hidden,
-    email: document.querySelector('[data-fallback]').textContent.includes('@'),
-    summary: document.querySelector('[data-fallback-text]').value,
+    });
+    await p.click('[data-next-step]');
+    await new Promise((r) => setTimeout(r, 300));
+    await p.evaluate(() => {
+      const set = (sel, val) => {
+        const el = document.querySelector(sel);
+        el.value = val;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      set('#q-name', 'Test QA');
+      set('#q-email', 'qa@example.com');
+      set('#q-phone', '0600000000');
+      document.querySelector('input[name="consent"]').checked = true;
+    });
+    await p.evaluate(() => document.querySelector('form[data-quote-form]').requestSubmit());
+    await new Promise((r) => setTimeout(r, 1200));
+  };
+
+  // Le POST vers « / » est intercepté : en local il n'y a pas de Netlify.
+  const interceptPost = async (p, status) => {
+    const sent = [];
+    await p.setRequestInterception(true);
+    p.on('request', (req) => {
+      if (req.method() === 'POST' && req.url() === BASE + '/') {
+        sent.push({ type: req.headers()['content-type'], body: req.postData() ?? '' });
+        req.respond({ status, contentType: 'text/html', body: '' });
+      } else req.continue();
+    });
+    return sent;
+  };
+
+  // 6k. Envoi réussi : POST urlencoded vers « / », confirmation dans la page.
+  const sent = await interceptPost(page, 200);
+  await fillAndSubmit(page);
+  const ok = await page.evaluate(() => ({
+    success: !document.querySelector('[data-success]').hidden,
+    formHidden: document.querySelector('form[data-quote-form]').hidden,
   }));
-  if (!fallback.shown || !fallback.fallback || !fallback.email || !/Réserver une table/.test(fallback.summary)) {
-    fail('Devis — message de secours sans point d’envoi', JSON.stringify(fallback));
-  } else pass('Devis — sans point d’envoi : e-mail en clair + récapitulatif copiable', fallback.summary.split('\n')[0]);
+  const body = new URLSearchParams(sent[0]?.body ?? '');
+  if (sent.length !== 1 || !/x-www-form-urlencoded/.test(sent[0].type) || body.get('form-name') !== 'demande-sur-mesure'
+      || body.get('need') !== 'conciergerie' || !/Réserver une table/.test([...body.values()].join(' '))
+      || !body.has('bot-field') || !ok.success || !ok.formHidden) {
+    fail('Devis — envoi Netlify Forms', JSON.stringify({ sent, ok }));
+  } else pass('Devis — envoi Netlify Forms : POST urlencoded vers « / », confirmation affichée',
+    `${[...body.keys()].length} champs envoyés`);
 
   if (errors.length) fail('Devis — zéro erreur console', errors.slice(0, 4).join(' | '));
   else pass('Devis — zéro erreur console sur tout le parcours');
 
   await page.close();
+
+  // 6l. Envoi en échec (500) : message clair, saisie conservée, et secours
+  //     téléphone / WhatsApp avec la demande déjà rédigée. Page à part : la
+  //     réponse 500 voulue écrit une erreur dans la console.
+  const failing = await newPage(VIEWPORTS.desktop);
+  await interceptPost(failing, 500);
+  await fillAndSubmit(failing);
+  const ko = await failing.evaluate(() => ({
+    error: document.querySelector('[data-form-error]').textContent,
+    fallback: !document.querySelector('[data-send-fallback]').hidden,
+    tel: !!document.querySelector('[data-send-fallback] a[href^="tel:"]'),
+    wa: decodeURIComponent(document.querySelector('[data-send-fallback-wa]')?.href ?? ''),
+    kept: document.querySelector('#q-name').value,
+    formVisible: !document.querySelector('form[data-quote-form]').hidden,
+  }));
+  if (!/conservée/.test(ko.error) || !ko.fallback || !ko.tel || !/Réserver une table/.test(ko.wa) || ko.kept !== 'Test QA' || !ko.formVisible) {
+    fail('Devis — secours si l’envoi échoue', JSON.stringify(ko));
+  } else pass('Devis — envoi en échec : saisie conservée, secours téléphone + WhatsApp pré-rédigé', ko.error);
+  await failing.close();
+
 }
 
 /* ═══════════ 7. Bouton « Faire une demande » ═══════════ */
@@ -645,10 +702,10 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
       inputs: document.querySelectorAll('form[data-quote-form] input, form[data-quote-form] select, form[data-quote-form] textarea').length,
     };
   });
-  if (nojsForm.stepsVisible !== 3 || nojsForm.panelsVisible !== 4 || !nojsForm.submitVisible) {
+  if (nojsForm.stepsVisible !== 3 || nojsForm.panelsVisible !== 4 || !nojsForm.submitVisible || nojsForm.action !== '/merci') {
     fail('Sans JS — formulaire complet et envoyable', JSON.stringify(nojsForm));
   } else {
-    pass('Sans JS — les 3 étapes et les 4 variantes sont affichées, envoi par messagerie',
+    pass('Sans JS — les 3 étapes et les 4 variantes sont affichées, envoi Netlify puis /merci',
       `${nojsForm.inputs} champs, action ${nojsForm.action.slice(0, 28)}…`);
   }
 

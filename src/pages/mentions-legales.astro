@@ -36,7 +36,17 @@ const c = site.company;
   <p>{c.publicationDirector}</p>
 
   <h2>Hébergement</h2>
-  <p>{orTbc(c.host)}</p>
+  {
+    c.host ? (
+      <p>
+        Le site est hébergé par {c.host.name}<br />
+        Adresse : {c.host.address}<br />
+        Contact : <a href={c.host.contact} rel="noopener">{c.host.contact.replace(/^https:\/\//, '').replace(/\/$/, '')}</a>
+      </p>
+    ) : (
+      <p>[À CONFIRMER]</p>
+    )
+  }
 
   <h2>Rôle d’intermédiaire</h2>
   <p><strong>[À VALIDER PAR L’AVOCAT]</strong></p>
