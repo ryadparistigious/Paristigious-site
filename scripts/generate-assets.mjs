@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
-await sharp(path.join(root, 'src/assets/photo-maybach.jpg'))
+await sharp(path.join(root, 'src/assets/van-tour-eiffel-nuit.jpg'))
   .resize(1200, 630, { fit: 'cover', position: 'attention' })
   .jpeg({ quality: 82, mozjpeg: true })
   .toFile(path.join(root, 'public/og-default.jpg'));

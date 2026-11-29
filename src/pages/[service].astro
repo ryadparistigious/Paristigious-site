@@ -72,7 +72,7 @@ const sections = [
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} />
 
   <!-- ═══════════ HERO ═══════════ -->
-  <section class="hero on-dark">
+  <section class="hero on-dark" style={`--cover-pos: ${data.coverPosition}`}>
     {
       data.cover ? (
         <Picture
@@ -254,7 +254,7 @@ const sections = [
   </section>
 
   <!-- ═══════════ SERVICE SUIVANT ═══════════ -->
-  <a class="next" href={`/${next.id}`} data-astro-prefetch>
+  <a class="next" href={`/${next.id}`} style={`--cover-pos: ${next.data.coverPosition}`} data-astro-prefetch>
     {
       next.data.cover && next.data.cover !== data.cover ? (
         <Picture
@@ -303,7 +303,8 @@ const sections = [
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    object-position: center 55%;
+    /* Cadrage propre à chaque photo (coverPosition), centré par défaut. */
+    object-position: var(--cover-pos, center 55%);
   }
 
   .hero__scrim {
@@ -737,6 +738,7 @@ const sections = [
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    object-position: var(--cover-pos, center 55%);
     transition: transform 700ms var(--ease-out);
   }
 

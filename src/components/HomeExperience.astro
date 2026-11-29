@@ -6,17 +6,20 @@ import Button from './Button.astro';
 import Carousel from './Carousel.astro';
 import OfferCard from './OfferCard.astro';
 import { site, offerNav, requestPath } from '../lib/site';
-import heroImage from '../assets/photo-maybach.jpg';
-import interiorImage from '../assets/interior-premium.jpg';
-import eventImage from '../assets/event-arrival.jpg';
-import parisImage from '../assets/photo-terrasse.jpg';
+import heroImage from '../assets/van-tour-eiffel-nuit.jpg';
+import transportImage from '../assets/berline-hotel-particulier-nuit.jpg';
+import groupsImage from '../assets/van-sprinter-nuit.jpg';
+import toursImage from '../assets/van-notre-dame.jpg';
+import conciergeImage from '../assets/berline-facade-palace.jpg';
 import '../styles/home.scss';
 
 /*
  * Accueil — les neuf sections du brief, dans l'ordre.
  * Règle photo : une même photo n'apparaît jamais deux fois sur la page.
- * hero → photo-maybach · Transport → interior-premium · Groupes → event-arrival
- * · Guides → photo-terrasse · Conciergerie → emplacement PHOTO À FOURNIR.
+ * hero → van-tour-eiffel-nuit · Transport → berline-hotel-particulier-nuit · Groupes →
+ * van-sprinter-nuit · Guides → van-notre-dame · Conciergerie → berline-facade-palace.
+ * Ce sont des illustrations du service, pas « nos véhicules » : les alts
+ * décrivent la scène, sans attribuer le véhicule.
  */
 
 const role = [
@@ -28,10 +31,10 @@ const role = [
 type OfferItem = { label: string; href: string; text: string; image?: ImageMetadata; photoBrief?: string };
 
 const offer: OfferItem[] = [
-  { ...offerNav[0]!, text: 'Transferts, mises à disposition et longues distances, de la berline à l’autocar de luxe.', image: interiorImage },
-  { ...offerNav[1]!, text: 'Séminaires, délégations, mariages et événements : une seule coordination pour tous les mouvements.', image: eventImage },
-  { ...offerNav[2]!, text: 'Mise en relation avec des guides et des visites, avec la même exigence que pour le transport.', image: parisImage },
-  { ...offerNav[3]!, text: 'Mise en relation avec des services de conciergerie privée à Paris.', photoBrief: 'ambiance conciergerie privée à Paris (accueil de palace, remise de clés, service discret), sans véhicule' },
+  { ...offerNav[0]!, text: 'Transferts, mises à disposition et longues distances, de la berline à l’autocar de luxe.', image: transportImage },
+  { ...offerNav[1]!, text: 'Séminaires, délégations, mariages et événements : une seule coordination pour tous les mouvements.', image: groupsImage },
+  { ...offerNav[2]!, text: 'Mise en relation avec des guides et des visites, avec la même exigence que pour le transport.', image: toursImage },
+  { ...offerNav[3]!, text: 'Mise en relation avec des services de conciergerie privée à Paris.', image: conciergeImage },
 ];
 
 const process = [
@@ -57,7 +60,7 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
   <!-- 1. HERO -->
   <section class="hero on-dark" aria-labelledby="hero-title">
     <div class="hero__visual">
-      <Picture class="hero__media" src={heroImage} alt="Berlines haut de gamme stationnées devant une fontaine" widths={[640, 960, 1280, 1600]} sizes="(min-width: 64rem) 56vw, 100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" decoding="sync" />
+      <Picture class="hero__media" src={heroImage} alt="Van haut de gamme, phares allumés, sur les quais de Seine face à la tour Eiffel illuminée" widths={[640, 960, 1280, 1600]} sizes="(min-width: 64rem) 56vw, 100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" decoding="sync" />
     </div>
     <div class="container hero__content"><div class="hero__text">
       <p class="kicker">{site.label}</p>

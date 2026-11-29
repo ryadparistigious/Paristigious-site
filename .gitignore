@@ -22,3 +22,4 @@ qa-*.png
 .qa-*/
 .visual-review/
 .dev.log
+_medias-client/

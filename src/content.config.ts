@@ -29,6 +29,8 @@ const services = defineCollection({
       /** Photo du hero. Absente : emplacement « PHOTO À FOURNIR ». */
       cover: image().optional(),
       coverAlt: z.string().default(''),
+      /** Cadrage de la photo dans le hero (object-position), selon le sujet. */
+      coverPosition: z.string().default('center 55%'),
       /** Cahier des charges de la photo à demander quand `cover` est absente. */
       photoBrief: z.string().optional(),
       /** Type de demande présélectionné dans le formulaire depuis cette page. */
