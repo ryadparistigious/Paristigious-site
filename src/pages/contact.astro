@@ -1,5 +1,6 @@
 ---
 import ContentPage from '../layouts/ContentPage.astro';
+import introImage from '../assets/berline-nuit-paris.jpg';
 import Button from '../components/Button.astro';
 import { site, phoneDisplay, whatsappHref, requestPath } from '../lib/site';
 
@@ -25,7 +26,9 @@ const details = [
 <ContentPage
   title="Contact"
   kicker="Contact"
-  description="Contacter Paristigious, votre relais de confiance à Paris : téléphone, WhatsApp et e-mail, 7j/7, 24h/24 à Paris et en Île-de-France."
+  image={introImage}
+  imageAlt="Berline noire haut de gamme, feux arrière allumés, dans une avenue parisienne la nuit"
+  description="Contacter Paristigious, votre relais de confiance à Paris : téléphone, WhatsApp et e-mail, 7j/7, 24h/24, partout en France, à Monaco et à Marbella."
 >
   <h1 slot="intro">Votre relais<br /><em>à Paris.</em></h1>
   <p class="lead" slot="intro">
@@ -106,13 +109,13 @@ const details = [
     align-content: center;
     padding: 1rem 1.35rem;
     background: var(--surface-raised);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     overflow-wrap: anywhere;
     transition: background-color var(--t-base) var(--ease);
   }
 
   .contact-list span {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -121,7 +124,7 @@ const details = [
 
   @include hover-ok {
     .contact-list a:hover {
-      background: var(--ivory-200);
+      background: var(--pt-night);
     }
   }
 
@@ -130,7 +133,8 @@ const details = [
     justify-items: start;
     gap: 1.25rem;
     padding: clamp(1.75rem, 4vw, 3rem);
-    background: var(--ivory-200);
+    background: var(--pt-night);
+    border: 1px solid var(--frame);
     border-radius: var(--radius-lg);
   }
 

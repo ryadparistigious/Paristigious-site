@@ -35,7 +35,7 @@ export interface Field {
   notPast?: boolean;
 }
 
-export const needSlugs = ['transport', 'groupe', 'visite', 'conciergerie'] as const;
+export const needSlugs = ['transport', 'groupe', 'visite', 'guide', 'conciergerie'] as const;
 
 export type NeedSlug = (typeof needSlugs)[number];
 
@@ -211,6 +211,40 @@ export const needs: NeedDefinition[] = [
         label: 'Transport associé',
         type: 'select',
         options: ['Oui', 'Non', 'À voir ensemble'],
+        help: 'Facultatif',
+      },
+      budget,
+    ],
+  },
+  {
+    // Mise en relation avec un guide, sans transport ni autre prestation.
+    slug: 'guide',
+    label: 'Guide uniquement',
+    hint: 'Mise en relation avec un guide, sans transport',
+    whatsapp: 'être mis en relation avec un guide',
+    fields: [
+      {
+        name: 'places',
+        label: 'Visite, lieu ou thème',
+        type: 'text',
+        required: true,
+        requiredMessage: 'Indiquez une visite, un lieu ou un thème, même approximatif.',
+        placeholder: 'Ex. Louvre, Montmartre, Paris médiéval…',
+      },
+      dateField(),
+      {
+        name: 'duration',
+        label: 'Durée souhaitée',
+        type: 'select',
+        options: ['Deux heures environ', 'Une demi-journée', 'Une journée', 'Plusieurs jours', 'À voir ensemble'],
+        help: 'Facultatif',
+      },
+      passengers('Nombre de personnes', 200),
+      {
+        name: 'language',
+        label: 'Langue de la visite',
+        type: 'text',
+        placeholder: 'Ex. français, anglais, espagnol…',
         help: 'Facultatif',
       },
       budget,

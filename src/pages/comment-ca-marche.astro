@@ -1,5 +1,10 @@
 ---
+import { Picture } from 'astro:assets';
 import ContentPage from '../layouts/ContentPage.astro';
+import PhotoBand from '../components/PhotoBand.astro';
+import introImage from '../assets/van-notre-dame.jpg';
+import bandImage from '../assets/van-tour-eiffel-nuit.jpg';
+import faqImage from '../assets/minicar-interieur.jpg';
 import Button from '../components/Button.astro';
 import Faq from '../components/Faq.astro';
 import { requestPath } from '../lib/site';
@@ -25,6 +30,8 @@ const faqJsonLd = {
 <ContentPage
   title="Comment ça marche"
   kicker="Comment ça marche"
+  image={introImage}
+  imageAlt="Van haut de gamme devant Notre-Dame de Paris"
   description="Le modèle Paristigious en toute transparence : vous nous confiez la demande, nous sélectionnons le transporteur partenaire adapté et coordonnons la prestation, de la proposition au retour d’expérience."
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} slot="intro" />
@@ -37,7 +44,7 @@ const faqJsonLd = {
     <div class="container">
       <div class="block-head" data-reveal>
         <p class="kicker">Notre modèle</p>
-        <h2>Nous ne conduisons pas.<br /><em>Nous trouvons et coordonnons.</em></h2>
+        <h2>Nous trouvons.<br /><em>Nous coordonnons.</em></h2>
         <p>
           Paristigious n’exploite pas de véhicules. Pour chaque demande, nous sélectionnons, au sein
           d’un réseau de transporteurs partenaires, la solution adaptée, de l’économique à l’autocar
@@ -80,10 +87,10 @@ const faqJsonLd = {
         <p class="kicker">Les étapes</p>
         <h2>De la demande<br />au <em>retour d’expérience.</em></h2>
       </div>
-      <ol class="steps-list steps-list--5">
+      <ol class="steps-list steps-list--5" data-timeline>
         {
           responseProcess.map((step, i) => (
-            <li data-reveal data-reveal-delay={i * 60}>
+            <li>
               <span class="steps-list__num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{step.title}</h3>
               <p>{step.body}</p>
@@ -104,15 +111,20 @@ const faqJsonLd = {
           et au niveau d’exigence attendu, selon disponibilité de nos partenaires.
         </p>
       </div>
-      <ul class="chips" data-reveal>{vehicleRanges.map((r) => <li>{r}</li>)}</ul>
+      <ul class="chips" data-reveal>{vehicleRanges.map((r) => <li data-spotlight>{r}</li>)}</ul>
     </div>
   </section>
+
+  <PhotoBand image={bandImage} kicker="Notre promesse" quote="Une demande, un interlocuteur, et rien d’autre à gérer." position="center 62%" />
 
   <section class="section band-ruled">
     <div class="container faq-grid">
       <div class="block-head" data-reveal>
         <p class="kicker">Questions fréquentes</p>
         <h2>Ce que l’on<br /><em>nous demande.</em></h2>
+        <figure class="framed-photo side-photo">
+          <Picture src={faqImage} alt="Intérieur d’un minicar haut de gamme, sièges en cuir surpiqués" widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+        </figure>
       </div>
       <div data-reveal data-reveal-delay="60">
         <Faq items={generalFaq} name="faq-modele" />

@@ -53,8 +53,10 @@ const faqJsonLd = {
   })),
 };
 
-const sections = [
+const sections = data.navOrder ?? [
   { id: 'approche', label: 'Approche' },
+  ...(data.paths.length ? [{ id: 'formules', label: 'Formules' }] : []),
+  ...(data.fleet ? [{ id: 'flotte', label: 'Flotte' }] : []),
   { id: 'prestations', label: 'Prestations' },
   ...data.sections.map((s) => ({ id: s.id, label: s.label })),
   { id: 'organisation', label: 'Organisation' },
@@ -128,12 +130,17 @@ const sections = [
       <div class="approach__intro" data-reveal>
         <p class="kicker">Notre approche</p>
         <div class="prose"><Content /></div>
+        {data.approachImage && (
+          <figure class="approach__figure">
+            <Picture src={data.approachImage} alt={data.approachImageAlt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+          </figure>
+        )}
       </div>
 
       <ul class="highlights">
         {
           data.highlights.map((h, i) => (
-            <li data-reveal data-reveal-delay={i * 60}>
+            <li data-reveal data-reveal-delay={i * 60} data-spotlight>
               <span class="numeral">{String(i + 1).padStart(2, '0')}</span>
               <h2>{h.title}</h2>
               <p class="muted">{h.body}</p>
@@ -144,8 +151,80 @@ const sections = [
     </div>
   </section>
 
+  <!-- ═══════════ FORMULES (ex. guide seul / guide et transport) ═══════════ -->
+  {
+    data.paths.length > 0 && (
+      <section class="section paths band-night" id="formules">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="kicker">Deux façons de faire</p>
+            <h2>À vous de choisir<br /><em>la formule.</em></h2>
+          </div>
+          <ul class="paths__grid">
+            {data.paths.map((path, i) => (
+              <li class="paths__card" data-reveal data-reveal-delay={i * 80} data-spotlight>
+                <p class="paths__label"><span>{String(i + 1).padStart(2, '0')}</span>{path.label}</p>
+                <h3>{path.title}</h3>
+                <p class="paths__body">{path.body}</p>
+                {path.points.length > 0 && (
+                  <ul class="paths__points">{path.points.map((pt) => <li>{pt}</li>)}</ul>
+                )}
+                <Button href={`${requestPath}?besoin=${path.need}`} variant={i === 0 ? 'brass' : 'navy'} arrow>
+                  {path.cta}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ═══════════ FLOTTE (véhicules des partenaires) ═══════════ -->
+  {
+    data.fleet && (
+      <section class="section fleet" id="flotte">
+        <div class="container">
+          <div class="fleet__head" data-reveal>
+            <div>
+              <p class="kicker">{data.fleet.kicker}</p>
+              <h2>
+                {data.fleet.title}
+                {data.fleet.titleEm && <> <em>{data.fleet.titleEm}</em></>}
+              </h2>
+            </div>
+            <p>{data.fleet.body}</p>
+          </div>
+          <ul class="fleet__grid">
+            {data.fleet.items.map((car, i) => (
+              <li class="car" data-reveal data-reveal-delay={(i % 3) * 70}>
+                <div class="car__media">
+                  <Picture src={car.image} alt={car.alt} widths={[400, 640, 800, 1100]} sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" formats={['avif', 'webp']} />
+                  <span class="car__range">{car.range}</span>
+                </div>
+                <div class="car__meta">
+                  <span class="car__num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{car.name}</h3>
+                  <p>{car.text}</p>
+                  <p class="car__capacity">{car.capacity}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {data.fleet.ranges.length > 0 && (
+            <div class="fleet__ranges" data-reveal>
+              <p class="fleet__ranges-label">Toutes les gammes</p>
+              <ul>{data.fleet.ranges.map((r) => <li class="tag-frame">{r}</li>)}</ul>
+            </div>
+          )}
+          {data.fleet.note && <p class="fleet__note">{data.fleet.note}</p>}
+        </div>
+      </section>
+    )
+  }
+
   <!-- ═══════════ PRESTATIONS ═══════════ -->
-  <section class="section includes on-dark" id="prestations">
+  <section class="section includes band-night" id="prestations">
     <div class="container">
       <div class="section-head" data-reveal>
         <p class="kicker">Ce que cela couvre</p>
@@ -178,18 +257,25 @@ const sections = [
     data.sections.map((s, i) => (
       <section class:list={['section', 'extra', i % 2 === 0 ? 'extra--tint' : 'on-dark extra--dark']} id={s.id}>
         <div class="container extra__grid">
-          <div class="section-head" data-reveal>
-            <p class="kicker">{s.kicker}</p>
-            <h2>
-              {s.title}
-              {s.titleEm && (
-                <>
-                  <br />
-                  <em>{s.titleEm}</em>
-                </>
-              )}
-            </h2>
-            <p>{s.body}</p>
+          <div class="extra__side">
+            <div class="section-head" data-reveal>
+              <p class="kicker">{s.kicker}</p>
+              <h2>
+                {s.title}
+                {s.titleEm && (
+                  <>
+                    <br />
+                    <em>{s.titleEm}</em>
+                  </>
+                )}
+              </h2>
+              <p>{s.body}</p>
+            </div>
+            {s.image && (
+              <figure class="extra__figure" data-reveal data-reveal-delay="120">
+                <Picture src={s.image} alt={s.imageAlt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 45vw, 100vw" formats={['avif', 'webp']} />
+              </figure>
+            )}
           </div>
           {s.points.length > 0 && (
             <ul class:list={[s.style === 'chips' ? 'tags' : 'extra__points']} data-reveal data-reveal-delay="60">
@@ -208,10 +294,10 @@ const sections = [
         <p class="kicker">Comment cela s’organise</p>
         <h2>De la demande<br />à la <em>prise en charge.</em></h2>
       </div>
-      <ol class="steps__list">
+      <ol class="steps__list" data-timeline>
         {
           data.steps.map((step, i) => (
-            <li data-reveal data-reveal-delay={i * 60}>
+            <li>
               <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{step.title}</h3>
               <p class="muted">{step.body}</p>
@@ -239,8 +325,15 @@ const sections = [
   </section>
 
   <!-- ═══════════ DEVIS ═══════════ -->
-  <section class="section cta on-dark" id="demande">
+  <section class:list={['section', 'cta', 'on-dark', data.ctaImage && 'cta--photo']} id="demande">
+    {data.ctaImage && (
+      <>
+        <Picture class="cta__media" src={data.ctaImage} alt="" widths={[640, 1280, 1600]} sizes="100vw" formats={['avif', 'webp']} />
+        <span class="cta__scrim"></span>
+      </>
+    )}
     <div class="container cta__inner" data-reveal>
+      <div class="ornament" aria-hidden="true"><span></span></div>
       <p class="kicker kicker--plain">Passer à la suite</p>
       <h2>Parlons de<br /><em>votre demande.</em></h2>
       <p class="muted">
@@ -331,7 +424,7 @@ const sections = [
     align-items: center;
     gap: 0.6rem;
     margin-block-end: 1.5rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: color-mix(in srgb, var(--ivory-100) 76%, transparent);
   }
 
@@ -355,7 +448,7 @@ const sections = [
 
   .hero h1 {
     margin-block: 1.25rem 1.25rem;
-    font-size: clamp(2.6rem, 5vw, 4.8rem);
+    font-size: clamp(2.34rem, 4.5vw, 4.32rem);
     max-width: 48rem;
   }
 
@@ -434,7 +527,7 @@ const sections = [
     position: relative;
     display: inline-block;
     padding-block: 1rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -494,7 +587,13 @@ const sections = [
 
   .highlights {
     display: grid;
-    gap: var(--s-4);
+    gap: clamp(0.8125rem, 1.5vw, 1.25rem);
+  }
+
+  .highlights > li {
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+    background: var(--pt-night);
+    border: 1px solid var(--rule);
   }
 
   @include from($bp-md) {
@@ -509,7 +608,7 @@ const sections = [
   }
 
   .highlights p {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   /* ═══════════ PRESTATIONS ═══════════ */
@@ -521,15 +620,14 @@ const sections = [
 
   .tags li {
     padding: 0.6rem 1.15rem;
-    border: 1px solid var(--border);
-    border-radius: 100px;
-    font-size: 0.85rem;
+    border: 1px solid rgb(201 168 92 / 35%);
+    font-size: 0.875rem;
     color: var(--on-surface-muted);
   }
 
   .includes__note {
     margin-block-start: var(--s-3);
-    font-size: 0.95rem;
+    font-size: 1rem;
     color: var(--on-surface-muted);
   }
 
@@ -563,7 +661,7 @@ const sections = [
 
   .usages__text {
     grid-column: 1;
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
     color: var(--on-surface-muted);
   }
 
@@ -584,9 +682,82 @@ const sections = [
     }
   }
 
+  /* ═══════════ FORMULES ═══════════ */
+  .paths__grid {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  @include from($bp-md) {
+    .paths__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .paths__card {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 1rem;
+    padding: clamp(1.75rem, 3.5vw, 3rem);
+    background: var(--pt-navy);
+    border: 1px solid var(--frame);
+  }
+
+  .paths__card :global(.btn) {
+    margin-block-start: auto;
+  }
+
+  .paths__label {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .paths__label span {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .paths__card h3 {
+    font-size: var(--step-3);
+  }
+
+  .paths__body {
+    color: var(--on-surface-muted);
+  }
+
+  .paths__points {
+    display: grid;
+    gap: 0.5rem;
+    margin-block-end: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .paths__points li {
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  .paths__points li::before {
+    content: '✦';
+    color: var(--accent);
+    font-size: 0.8125rem;
+    line-height: 1.9;
+  }
+
   /* ═══════════ SECTIONS ANCRÉES ═══════════ */
   .extra--tint {
-    background: var(--ivory-200);
+    background: var(--pt-night);
+    border-block: 1px solid var(--rule);
   }
 
   .extra--dark {
@@ -621,7 +792,7 @@ const sections = [
     gap: 0.9rem;
     padding-block: 1rem;
     border-block-end: 1px solid var(--border);
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
 
   .extra__points li:first-child {
@@ -632,7 +803,7 @@ const sections = [
     content: '✦';
     flex: none;
     color: var(--accent);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: 1.9;
   }
 
@@ -666,7 +837,7 @@ const sections = [
   }
 
   .steps__list p {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   /* ═══════════ FAQ ═══════════ */
@@ -695,7 +866,232 @@ const sections = [
     text-underline-offset: 3px;
   }
 
+  /* ═══════════ IMAGES DE REMPLISSAGE ═══════════ */
+  .approach__figure,
+  .extra__figure {
+    position: relative;
+    margin: var(--s-4) 0 0;
+    border: 1px solid rgb(201 168 92 / 35%);
+    overflow: hidden;
+  }
+
+  .approach__figure :global(img),
+  .extra__figure :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  /* Liseré doré intérieur, à la manière d'un passe-partout. */
+  .approach__figure::after,
+  .extra__figure::after {
+    content: '';
+    position: absolute;
+    inset: 0.75rem;
+    border: 1px solid rgb(201 168 92 / 45%);
+    pointer-events: none;
+  }
+
+  .extra__side {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .extra__figure {
+    margin: 0;
+  }
+
+  /* ═══════════ FLOTTE ═══════════ */
+  .fleet__head {
+    display: grid;
+    gap: 1.25rem 4rem;
+    margin-block-end: clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  .fleet__head h2 {
+    margin-block-start: 1.1rem;
+    font-size: var(--step-4);
+  }
+
+  .fleet__head > p {
+    max-width: 30rem;
+    color: var(--on-surface-muted);
+  }
+
+  @include from($bp-lg) {
+    .fleet__head {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      align-items: end;
+    }
+  }
+
+  /* Cases de taille égale, trois par ligne ; la dernière ligne incomplète
+     est centrée (3 · 3 · 2). */
+  .fleet__grid {
+    --cols: 1;
+    --gap: clamp(0.8125rem, 1.5vw, 1.25rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+  }
+
+  .fleet__grid > li {
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  }
+
+  @include from($bp-sm) {
+    .fleet__grid {
+      --cols: 2;
+    }
+  }
+
+  @include from($bp-lg) {
+    .fleet__grid {
+      --cols: 3;
+    }
+  }
+
+  .car {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--pt-night);
+    border: 1px solid rgb(201 168 92 / 30%);
+    transition: border-color var(--t-base) var(--ease);
+  }
+
+  .car__media {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .car__media :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 900ms var(--ease-out);
+  }
+
+
+  .car__range {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    padding: 0.35rem 0.7rem;
+    background: rgb(5 10 21 / 78%);
+    border: 1px solid var(--frame);
+    color: var(--pt-gold);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Filet doré entre la photo et la fiche. */
+  .car__meta {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-block-start: 1px solid var(--frame);
+  }
+
+  .car__num {
+    color: var(--pt-gold);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+  }
+
+  .car h3 {
+    font-size: var(--step-2);
+  }
+
+  .car p {
+    color: var(--on-surface-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* Deux lignes réservées : toutes les cases ont la même hauteur, que la
+     description tienne sur une ligne ou deux. */
+  .car p:not(.car__capacity) {
+    min-height: calc(2 * 1.6em);
+  }
+
+  .car .car__capacity {
+    margin-block-start: 0.5rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--rule);
+    color: var(--pt-sand);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
+
+  @include hover-ok {
+    .car:hover {
+      border-color: var(--pt-gold);
+    }
+
+    .car:hover .car__media :global(img) {
+      transform: scale(1.04);
+    }
+  }
+
+  .fleet__ranges {
+    display: grid;
+    gap: 1rem;
+    margin-block-start: var(--s-5);
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid transparent;
+    border-image: var(--gold-fade) 1;
+  }
+
+  .fleet__ranges ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .fleet__ranges-label {
+    color: var(--pt-gold);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .fleet__note {
+    margin-block-start: var(--s-3);
+    color: var(--pt-taupe);
+    font-size: 0.875rem;
+  }
+
   /* ═══════════ CTA ═══════════ */
+  .cta--photo {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: clamp(6rem, 14vw, 10rem);
+  }
+
+  .cta--photo :global(.cta__media) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cta__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(60% 70% at 50% 50%, rgb(5 10 21 / 82%), rgb(5 10 21 / 64%));
+  }
+
+  /* ─── Bloc d'appel ─── */
   .cta__inner {
     display: grid;
     justify-items: center;
@@ -759,7 +1155,7 @@ const sections = [
 
   .next__label {
     grid-column: 1 / -1;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;

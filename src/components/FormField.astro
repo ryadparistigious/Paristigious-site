@@ -81,7 +81,7 @@ const common = {
   }
 
   label {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--on-surface);
@@ -144,7 +144,7 @@ const common = {
   /* L'état invalide n'est peint qu'après une validation réelle, jamais
      pendant que l'utilisateur tape sa première lettre. (règle 12) */
   [aria-invalid='true'] {
-    border-color: #b3372f;
+    border-color: #e8857a;
   }
 
   [aria-invalid='true']:focus {
@@ -152,15 +152,15 @@ const common = {
   }
 
   .field__help {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--on-surface-muted);
   }
 
   .field__error {
     min-block-size: 0;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 500;
-    color: #b3372f;
+    color: #e8857a;
   }
 
   .field__error:not(:empty) {
@@ -199,15 +199,15 @@ const common = {
 
   .ac__list :global(li.is-active),
   .ac__list :global(li:hover) {
-    background: var(--ivory-200);
+    background: var(--navy-700);
   }
 
   .ac__list :global(.ac__label) {
-    font-size: 0.92rem;
+    font-size: 0.9375rem;
   }
 
   .ac__list :global(.ac__detail) {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--on-surface-muted);
   }
 </style>

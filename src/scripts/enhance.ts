@@ -83,7 +83,7 @@ function backToTop(): void {
  */
 function scrollspy(): void {
   const nav = document.querySelector<HTMLElement>('[data-scrollspy]');
-  if (!nav || !('IntersectionObserver' in window)) return;
+  if (!nav) return;
 
   const links = new Map<string, HTMLAnchorElement>();
   nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
@@ -95,26 +95,134 @@ function scrollspy(): void {
     .filter((el): el is HTMLElement => el !== null);
   if (!targets.length) return;
 
-  const visible = new Set<string>();
+  // La dernière section dont le haut a franchi le repère fait foi : une
+  // section intermédiaire absente de la bande (mise à disposition,
+  // organisation…) garde donc allumé le lien de la section qui la précède.
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const line = window.innerHeight * 0.3;
+    let current: string | undefined;
+    for (const el of targets) {
+      if (el.getBoundingClientRect().top <= line) current = el.id;
+    }
+    links.forEach((link, id) => link.toggleAttribute('data-current', id === current));
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  update();
+}
+
+/**
+ * Halo doré sous le pointeur. Un seul écouteur délégué, sur pointeur fin
+ * uniquement ; la position est écrite en custom properties, le dessin
+ * reste en CSS.
+ */
+function spotlight(): void {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      const card = (event.target as Element | null)?.closest<HTMLElement>('[data-spotlight]');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+    },
+    { passive: true },
+  );
+}
+
+/**
+ * Frises d'étapes : la progression suit le défilement. Le calcul n'a lieu
+ * que lorsqu'une frise est à l'écran, au plus une fois par frame.
+ */
+function timelines(): void {
+  const lists = [...document.querySelectorAll<HTMLElement>('[data-timeline]')];
+  if (!lists.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    lists.forEach((list) => {
+      list.style.setProperty('--progress', '1');
+      list.querySelectorAll(':scope > li').forEach((li) => li.classList.add('is-active'));
+    });
+    return;
+  }
+
+  const onScreen = new Set<HTMLElement>();
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    const line = window.innerHeight * 0.7;
+    onScreen.forEach((list) => {
+      const items = [...list.querySelectorAll<HTMLElement>(':scope > li')];
+      let active = 0;
+      items.forEach((li) => {
+        const reached = li.getBoundingClientRect().top < line;
+        li.classList.toggle('is-active', reached);
+        if (reached) active += 1;
+      });
+      list.style.setProperty('--progress', String(items.length ? active / items.length : 0));
+    });
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const list = entry.target as HTMLElement;
+      entry.isIntersecting ? onScreen.add(list) : onScreen.delete(list);
+    });
+    schedule();
+  });
+  lists.forEach((list) => observer.observe(list));
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+}
+
+/**
+ * Chiffres clés : comptage de 0 à la valeur finale au premier passage à
+ * l'écran. Le HTML contient déjà la valeur finale : sans JS, ou avec le
+ * mouvement réduit, rien ne bouge.
+ */
+function countUp(): void {
+  const items = document.querySelectorAll<HTMLElement>('[data-count-to]');
+  if (!items.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        entry.isIntersecting ? visible.add(entry.target.id) : visible.delete(entry.target.id);
-      });
-      // Le premier de la liste encore visible fait foi : ordre du document,
-      // donc l'indicateur ne saute pas quand deux sections se chevauchent.
-      const current = targets.find((el) => visible.has(el.id))?.id;
-      links.forEach((link, id) => {
-        link.toggleAttribute('data-current', id === current);
+        if (!entry.isIntersecting) return;
+        const el = entry.target as HTMLElement;
+        observer.unobserve(el);
+        const target = Number(el.dataset.countTo);
+        if (!Number.isFinite(target) || target <= 1) return;
+        const duration = 1400;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = String(Math.round(target * eased));
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        el.textContent = '0';
+        requestAnimationFrame(tick);
       });
     },
-    { rootMargin: '-20% 0px -60%' },
+    { threshold: 0.6 },
   );
-
-  targets.forEach((el) => observer.observe(el));
+  items.forEach((el) => observer.observe(el));
 }
 
 headerState();
 reveals();
+countUp();
+spotlight();
+timelines();
 backToTop();
 scrollspy();

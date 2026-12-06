@@ -59,7 +59,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
     <div class="footer__grid">
       <div class="footer__brand">
         <a class="wordmark" href="/">PARISTIGIOUS<span>.</span></a>
-        <p>Conciergerie de mobilité privée à Paris et en Île-de-France.</p>
+        <p>Maison de transport privée à Paris, partout en France, à Monaco et à Marbella.</p>
         <p class="footer__signature">{site.signature}</p>
       </div>
 
@@ -89,6 +89,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
 
 <style lang="scss">
   .footer {
+    background: var(--pt-night);
     padding-block: var(--s-6) var(--s-4);
     padding-block-end: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
   }
@@ -98,7 +99,8 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
     display: grid;
     gap: var(--s-4);
     padding-block-end: var(--s-5);
-    border-block-end: 1px solid var(--border);
+    border-block-end: 1px solid transparent;
+    border-image: var(--gold-fade) 1;
   }
 
   @include from($bp-lg) {
@@ -111,7 +113,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
 
   .footer__availability {
     margin-block-start: var(--s-2);
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
     color: var(--on-surface-muted);
   }
 
@@ -126,8 +128,8 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
   .footer__channels {
     display: grid;
     gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
+    background: rgb(201 168 92 / 35%);
+    border: 1px solid rgb(201 168 92 / 35%);
     border-radius: var(--radius-lg);
     overflow: hidden;
   }
@@ -187,7 +189,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
 
   .channel__label {
     grid-column: 1;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -196,7 +198,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
 
   .channel__value {
     grid-column: 1;
-    font-size: 0.95rem;
+    font-size: 1rem;
     color: var(--on-surface);
     overflow-wrap: anywhere;
   }
@@ -250,7 +252,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
   .footer__brand p {
     max-width: 26rem;
     margin-block-start: 0.9rem;
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
     color: var(--on-surface-muted);
   }
 
@@ -279,7 +281,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
   .footer__col h2 {
     margin-block-end: 1rem;
     font-family: var(--sans);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -297,7 +299,7 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
     display: flex;
     align-items: center;
     min-block-size: 2.75rem;
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
     color: var(--on-surface-muted);
     transition: color var(--t-fast) var(--ease);
   }
@@ -316,8 +318,9 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
     align-items: center;
     justify-content: space-between;
     padding-block-start: var(--s-3);
-    border-block-start: 1px solid var(--border);
-    font-size: 0.8125rem;
+    border-block-start: 1px solid transparent;
+    border-image: var(--gold-fade) 1;
+    font-size: 0.875rem;
     color: var(--on-surface-muted);
   }
 

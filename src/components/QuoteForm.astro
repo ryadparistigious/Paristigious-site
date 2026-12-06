@@ -266,7 +266,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     flex: 1;
     padding-block-start: 0.7rem;
     border-block-start: 2px solid var(--border);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -279,7 +279,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   .progress li span {
     font-family: var(--serif);
     font-style: italic;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     letter-spacing: 0;
     text-transform: none;
   }
@@ -305,7 +305,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     }
 
     .progress li:not([data-state='current']) span {
-      font-size: 0.85rem;
+      font-size: 0.875rem;
     }
 
     .progress li[data-state='current'] {
@@ -337,7 +337,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   }
 
   .step__num {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-family: var(--sans);
     font-weight: 600;
     letter-spacing: 0.18em;
@@ -347,7 +347,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   .step__hint {
     margin-block-end: var(--s-3);
     color: var(--on-surface-muted);
-    font-size: 0.92rem;
+    font-size: 0.9375rem;
   }
 
   @include motion-ok {
@@ -372,6 +372,11 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   @include from($bp-sm) {
     .needs {
       grid-template-columns: 1fr 1fr;
+    }
+
+    /* Nombre impair de types : le dernier prend toute la largeur. */
+    .needs > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 
@@ -428,11 +433,11 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
 
   .need__label {
     font-weight: 600;
-    font-size: 0.98rem;
+    font-size: 1rem;
   }
 
   .need__hint {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--on-surface-muted);
     line-height: 1.45;
   }
@@ -445,9 +450,9 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     place-items: center;
     inline-size: 1.5rem;
     block-size: 1.5rem;
-    border: 1.5px solid var(--ink-muted);
+    border: 1.5px solid var(--frame);
     border-radius: 50%;
-    background: var(--ivory-50);
+    background: var(--pt-navy);
     color: var(--accent-contrast);
     transition:
       opacity var(--t-fast) var(--ease),
@@ -490,7 +495,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   :global(html:not(.js)) .panel__label {
     display: block;
     margin-block-end: 1rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -517,7 +522,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     background: var(--surface-raised);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    font-size: 0.88rem;
+    font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.5;
     cursor: pointer;
@@ -553,7 +558,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
 
   .recap__title {
     margin-block-end: 0.85rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -563,7 +568,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   .recap :global(dl) {
     display: grid;
     gap: 0.45rem 1rem;
-    font-size: 0.88rem;
+    font-size: 0.875rem;
   }
 
   @include from($bp-sm) {
@@ -601,7 +606,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     padding-inline: 0.25rem;
     border: 0;
     background: none;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -625,9 +630,9 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
 
   .form-error {
     margin-block-start: 1rem;
-    font-size: 0.88rem;
+    font-size: 0.875rem;
     font-weight: 500;
-    color: #b3372f;
+    color: #e8857a;
   }
 
   .form-error:empty {
@@ -640,7 +645,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     background: var(--surface-raised);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    font-size: 0.88rem;
+    font-size: 0.875rem;
   }
 
   .ns-note a {
@@ -650,9 +655,9 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
 
   .field__error {
     min-block-size: 0;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 500;
-    color: #b3372f;
+    color: #e8857a;
   }
 
   /* ─── Confirmation ────────────────────────────────────── */
@@ -706,7 +711,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   .done__next li {
     display: flex;
     gap: 0.85rem;
-    font-size: 0.92rem;
+    font-size: 0.9375rem;
     color: var(--on-surface-muted);
   }
 
@@ -758,7 +763,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   }
 
   .send-fallback span {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.16em;
     text-transform: uppercase;

@@ -2,54 +2,72 @@
    1. VARIABLES
    ═══════════════════════════════════════════════════════════ */
 :root {
-  /* Palette — navy profond, ivoire chaud, laiton */
-  --navy-950: #081316;
-  --navy-900: #0d2025;
-  --navy-800: #142b30;
-  --navy-700: #1d393e;
-  --navy-600: #2d484e;
+  /* Site entièrement sur fond marine : contrôles natifs (calendrier,
+     barres de défilement, autocomplétion) en version sombre. */
+  color-scheme: dark;
 
-  --ivory-50: #fdfcf8;
-  --ivory-100: #f7f5ef;
-  --ivory-200: #eeece4;
-  --ivory-300: #dcd8cb;
+  /* Palette — identique à la grille tarifaire et au company profile.
+     Les anciens noms (navy / ivory / brass / ink) sont conservés pour ne pas
+     toucher chaque composant : « ivory-50 / ivory-200 » restent des FONDS
+     (désormais bleu nuit), « ivory-100 / ivory-300 / ink » restent des TEXTES. */
+  --pt-navy: #0b1426; /* bleu marine principal : le fond */
+  --pt-night: #050a15; /* bleu nuit : encadrés et boutons */
+  --pt-gold: #c9a85c; /* or : titres, filets, cadres, logo */
+  --pt-cream: #f3ecdc; /* crème : titres sur fond bleu */
+  --pt-ivory: #e9e4d8; /* ivoire : texte courant */
+  --pt-sand: #d9d3c4; /* gris beige clair : texte secondaire */
+  --pt-taupe: #a9a392; /* gris beige foncé : petites mentions */
+  --pt-frame: rgb(201 168 92 / 55%); /* cadres dorés fins */
 
-  --brass-400: #dfc496;
-  --brass-500: #cfb17f;
-  --brass-600: #8b6d3b;
-  --brass-700: #785b2d;
+  --navy-950: var(--pt-night);
+  --navy-900: var(--pt-navy);
+  --navy-800: #0f1a30;
+  --navy-700: #16223b;
+  --navy-600: #1e2b46;
+
+  --ivory-50: var(--pt-night);
+  --ivory-100: var(--pt-ivory);
+  --ivory-200: var(--pt-night);
+  --ivory-300: var(--pt-sand);
+
+  --brass-400: #d6b978;
+  --brass-500: var(--pt-gold);
+  --brass-600: var(--pt-gold);
+  --brass-700: #b8935a;
 
   --azure-700: #1f5c6b;
 
-  --ink: #182b2e;
-  --ink-muted: #626b68;
-  --rule: color-mix(in srgb, var(--navy-800) 15%, transparent);
-  --rule-light: color-mix(in srgb, var(--ivory-100) 18%, transparent);
+  --ink: var(--pt-ivory);
+  --ink-muted: var(--pt-sand);
+  --rule: rgb(201 168 92 / 20%);
+  --rule-light: rgb(201 168 92 / 20%);
 
   /* Surfaces sémantiques — un composant ne connaît jamais sa couleur de fond,
-     seulement --surface / --on-surface / --accent. C'est ce qui permet de
-     réutiliser boutons, cartes et liens sur ivoire comme sur navy. */
-  --surface: var(--ivory-100);
-  --surface-raised: var(--ivory-50);
-  --on-surface: var(--ink);
-  --on-surface-muted: var(--ink-muted);
-  --accent: var(--brass-600);
-  --accent-contrast: var(--navy-900);
+     seulement --surface / --on-surface / --accent. */
+  --surface: var(--pt-navy);
+  --surface-raised: var(--pt-night);
+  --on-surface: var(--pt-ivory);
+  --on-surface-muted: var(--pt-sand);
+  --on-surface-fine: var(--pt-taupe);
+  --heading: var(--pt-cream);
+  --accent: var(--pt-gold);
+  --accent-contrast: var(--pt-night);
   --border: var(--rule);
+  --frame: var(--pt-frame);
 
   /* Typographie — familles injectées par l'API Fonts d'Astro */
   --serif: var(--font-serif), Georgia, serif;
   --sans: var(--font-sans), system-ui, sans-serif;
-  --display: var(--font-display), Georgia, serif;
+  --display: var(--font-serif), Georgia, serif;
 
   /* Échelle fluide : une interpolation par palier, zéro media query typo */
-  --step--1: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
-  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
-  --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
-  --step-2: clamp(1.45rem, 1.28rem + 0.85vw, 2rem);
-  --step-3: clamp(1.85rem, 1.5rem + 1.75vw, 3rem);
-  --step-4: clamp(2.25rem, 1.7rem + 2.7vw, 4.1rem);
-  --step-5: clamp(2.8rem, 1.75rem + 5.2vw, 6.5rem);
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.125rem, 1.06rem + 0.3vw, 1.3rem);
+  --step-2: clamp(1.35rem, 1.2rem + 0.7vw, 1.8rem);
+  --step-3: clamp(1.7rem, 1.4rem + 1.5vw, 2.7rem);
+  --step-4: clamp(2rem, 1.55rem + 2.3vw, 3.6rem);
+  --step-5: clamp(2.5rem, 1.6rem + 4.5vw, 5.6rem);
 
   /* Rythme */
   --container: 78rem;
@@ -74,21 +92,28 @@
 
   --header-h: 5.5rem;
   --header-compact-h: 4.5rem;
-  --shadow-soft: 0 1px 2px rgb(8 21 38 / 5%), 0 8px 28px -14px rgb(8 21 38 / 20%);
-  --shadow-lift: 0 2px 4px rgb(8 21 38 / 6%), 0 28px 60px -24px rgb(8 21 38 / 30%);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 25%), 0 8px 28px -14px rgb(0 0 0 / 55%);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 30%), 0 28px 60px -24px rgb(0 0 0 / 70%);
 }
 
 /* Inversion de surface pour les sections sombres. */
 .on-dark {
-  --surface: var(--navy-900);
-  --surface-raised: var(--navy-800);
-  --on-surface: var(--ivory-100);
-  --on-surface-muted: color-mix(in srgb, var(--ivory-100) 68%, transparent);
-  --accent: var(--brass-400);
-  --accent-contrast: var(--navy-950);
-  --border: var(--rule-light);
+  --surface: var(--pt-navy);
+  --surface-raised: var(--pt-night);
+  --on-surface: var(--pt-ivory);
+  --on-surface-muted: var(--pt-sand);
+  --accent: var(--pt-gold);
+  --accent-contrast: var(--pt-night);
+  --border: var(--rule);
   background: var(--surface);
   color: var(--on-surface);
+}
+
+/* Bande « encadré » : bleu nuit, bordée d'un filet doré. */
+.band-night {
+  --surface: var(--pt-night);
+  background: var(--pt-night);
+  border-block: 1px solid var(--rule);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -118,6 +143,7 @@ body {
   color: var(--on-surface);
   font-family: var(--sans);
   font-size: var(--step-0);
+  font-weight: 400;
   line-height: 1.65;
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
@@ -155,9 +181,10 @@ h2,
 h3,
 h4 {
   font-family: var(--serif);
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -0.028em;
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--heading);
   text-wrap: balance;
 }
 
@@ -289,7 +316,7 @@ button {
   align-items: center;
   gap: 0.7rem;
   color: var(--accent);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.17em;
   text-transform: uppercase;
@@ -413,4 +440,284 @@ button {
   ::view-transition-new(root) {
     animation: none;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   7. INTERACTIONS
+   ═══════════════════════════════════════════════════════════ */
+
+/* Halo doré qui suit le pointeur sur une carte. Les coordonnées sont posées
+   par enhance.ts ; sans JS ou sur écran tactile, la carte reste statique. */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+  transition:
+    border-color var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease-out);
+}
+
+[data-spotlight]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    28rem circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    rgb(201 168 92 / 13%),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity var(--t-slow) var(--ease);
+}
+
+@include hover-ok {
+  [data-spotlight]:hover::before {
+    opacity: 1;
+  }
+
+  [data-spotlight]:hover {
+    border-color: var(--pt-gold);
+  }
+
+  @include motion-ok {
+    [data-spotlight]:hover {
+      transform: translate3d(0, -3px, 0);
+    }
+  }
+}
+
+/* Frise d'étapes : un filet doré se remplit au défilement et chaque étape
+   s'allume quand elle est franchie. Sans JS, toutes les étapes sont pleines. */
+[data-timeline] {
+  --progress: 1;
+  position: relative;
+  padding-block-start: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+html.js [data-timeline] {
+  --progress: 0;
+}
+
+[data-timeline]::before,
+[data-timeline]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 1px;
+  background: var(--rule);
+}
+
+[data-timeline]::after {
+  background: var(--pt-gold);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+  transition: transform 120ms linear;
+}
+
+@include motion-ok {
+  html.js [data-timeline] > li {
+    transition:
+      opacity var(--t-slow) var(--ease),
+      transform var(--t-slow) var(--ease-out);
+  }
+
+  html.js [data-timeline] > li:not(.is-active) {
+    opacity: 0.35;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   8. FILETS DORÉS
+   Un même langage partout : un filet de 1 px qui s'estompe aux deux
+   extrémités sépare les sections, souligne le header et ouvre le pied de
+   page ; les listes se lisent en lignes séparées par des filets fins.
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --gold-fade: linear-gradient(
+    90deg,
+    transparent,
+    rgb(201 168 92 / 60%) 18%,
+    rgb(201 168 92 / 60%) 82%,
+    transparent
+  );
+  --gold-solid: linear-gradient(90deg, #e3ca96, var(--pt-gold) 50%, #8f7440);
+}
+
+/* Séparation de sections : automatique entre deux sections consécutives. */
+main section + section,
+main section + .section,
+.footer {
+  border-block-start: 1px solid transparent;
+  border-image: var(--gold-fade) 1;
+}
+
+/* Filet autonome ; avec data-reveal, il se trace depuis le centre. */
+.hairline {
+  display: block;
+  inline-size: 100%;
+  block-size: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--gold-fade);
+}
+
+.hairline--solid {
+  background: var(--gold-solid);
+}
+
+@include motion-ok {
+  html.js .hairline[data-reveal] {
+    opacity: 1;
+    transform: scaleX(0);
+    transition: transform 1400ms var(--ease-out);
+  }
+
+  html.js .hairline[data-reveal].is-revealed {
+    transform: scaleX(1);
+  }
+}
+
+/* Ornement : filet — losange — filet. */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  inline-size: min(14rem, 60%);
+  margin-inline: auto;
+  color: var(--pt-gold);
+}
+
+.ornament::before,
+.ornament::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--pt-gold));
+}
+
+.ornament::after {
+  background: linear-gradient(90deg, var(--pt-gold), transparent);
+}
+
+.ornament > span {
+  inline-size: 7px;
+  block-size: 7px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* Surtitre centré : un trait de chaque côté. */
+.kicker--center {
+  justify-content: center;
+}
+
+.kicker--center::after {
+  content: '';
+  inline-size: 1.75rem;
+  block-size: 1px;
+  background: currentColor;
+  opacity: 0.6;
+  flex: none;
+}
+
+/* Liste « en lignes » : numéro | titre | texte, séparés par des filets. */
+.rows {
+  border-block-start: 1px solid transparent;
+  border-image: var(--gold-solid) 1;
+}
+
+.rows > li {
+  display: grid;
+  gap: 0.5rem 2rem;
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+  border-block-end: 1px solid var(--rule);
+}
+
+@include from($bp-md) {
+  .rows > li {
+    grid-template-columns: 4rem minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: baseline;
+  }
+}
+
+.rows__num {
+  color: var(--pt-gold);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.rows h3 {
+  font-size: clamp(1.35rem, 2.16vw, 1.8rem);
+}
+
+.rows p {
+  color: var(--on-surface-muted);
+  font-size: 1rem;
+  max-width: 34rem;
+}
+
+/* Étiquette encadrée d'or. */
+.tag-frame {
+  display: inline-flex;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgb(201 168 92 / 35%);
+  color: var(--pt-sand);
+  font-size: 0.875rem;
+}
+
+/* Lien souligné d'or, en capitales espacées. */
+.link-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  color: var(--pt-cream);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.link-gold > span:first-child {
+  padding-block-end: 0.35rem;
+  background: linear-gradient(var(--pt-gold), var(--pt-gold)) left bottom / 100% 1px no-repeat;
+  transition: background-size var(--t-slow) var(--ease-out);
+}
+
+@include hover-ok {
+  .link-gold:hover {
+    color: var(--pt-gold);
+  }
+
+  .link-gold:hover > span:first-child {
+    background-size: 40% 1px;
+  }
+}
+
+/* Photo encadrée : filet doré extérieur et liseré intérieur (passe-partout). */
+.framed-photo {
+  position: relative;
+  margin: 0;
+  border: 1px solid rgb(201 168 92 / 35%);
+  overflow: hidden;
+}
+
+.framed-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.framed-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0.75rem;
+  border: 1px solid rgb(201 168 92 / 45%);
+  pointer-events: none;
 }

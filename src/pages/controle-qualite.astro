@@ -1,5 +1,10 @@
 ---
+import { Picture } from 'astro:assets';
 import ContentPage from '../layouts/ContentPage.astro';
+import PhotoBand from '../components/PhotoBand.astro';
+import introImage from '../assets/sprinter-vip-jour.jpg';
+import proImage from '../assets/berline-facade-palace.jpg';
+import bandImage from '../assets/berline-nuit-paris.jpg';
 import Button from '../components/Button.astro';
 import { requestPath } from '../lib/site';
 
@@ -19,6 +24,8 @@ const checks = [
 <ContentPage
   title="Contrôle qualité"
   kicker="Contrôle qualité"
+  image={introImage}
+  imageAlt="Sprinter VIP noir stationné de jour dans une rue de Paris"
   description="Une exigence constante, vérifiée sur le terrain : des collaborateurs mobilisables à Paris contrôlent présentation, ponctualité, véhicules et respect des consignes chez nos partenaires."
 >
   <h1 slot="intro">Une exigence constante,<br /><em>vérifiée sur le terrain.</em></h1>
@@ -33,10 +40,10 @@ const checks = [
         <p class="kicker">Ce qui est vérifié</p>
         <h2>Quatre points,<br /><em>à chaque contrôle.</em></h2>
       </div>
-      <ol class="steps-list steps-list--4">
+      <ol class="steps-list steps-list--4" data-timeline>
         {
           checks.map((c, i) => (
-            <li data-reveal data-reveal-delay={i * 60}>
+            <li>
               <span class="steps-list__num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{c.title}</h3>
               <p>{c.body}</p>
@@ -74,8 +81,11 @@ const checks = [
     </div>
   </section>
 
+  <PhotoBand image={bandImage} kicker="Notre exigence" quote="L’exigence, jusque dans le détail." position="center 60%" />
+
   <section class="section band-tint">
-    <div class="container">
+    <div class="container cq-pro">
+      <div>
       <div class="block-head" data-reveal>
         <p class="kicker">Pour les professionnels</p>
         <h2>Votre niveau de service,<br /><em>préservé.</em></h2>
@@ -85,6 +95,10 @@ const checks = [
         </p>
       </div>
       <Button href="/professionnels" variant="navy" arrow>Espace professionnels</Button>
+      </div>
+      <figure class="framed-photo" data-reveal>
+        <Picture src={proImage} alt="Berline de prestige devant la façade d’un palace parisien" widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+      </figure>
     </div>
   </section>
 
@@ -97,3 +111,18 @@ const checks = [
     </div>
   </section>
 </ContentPage>
+
+<style lang="scss">
+  .cq-pro {
+    display: grid;
+    gap: var(--s-4);
+    align-items: center;
+  }
+
+  @include from($bp-lg) {
+    .cq-pro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+  }
+</style>

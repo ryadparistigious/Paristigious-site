@@ -54,6 +54,11 @@ const jsonLd = {
   areaServed: [
     { '@type': 'City', name: 'Paris' },
     { '@type': 'AdministrativeArea', name: 'Île-de-France' },
+    { '@type': 'Country', name: 'France' },
+    { '@type': 'City', name: 'Cannes' },
+    { '@type': 'City', name: 'Saint-Tropez' },
+    { '@type': 'Country', name: 'Monaco' },
+    { '@type': 'City', name: 'Marbella' },
   ],
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
@@ -72,7 +77,7 @@ const jsonLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    <meta name="theme-color" content="#0d2025" />
+    <meta name="theme-color" content="#0b1426" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -92,7 +97,6 @@ const jsonLd = {
         Seuls les deux fichiers réellement critiques sont préchargés. */}
     <Font cssVariable="--font-serif" preload />
     <Font cssVariable="--font-sans" preload />
-    <Font cssVariable="--font-display" />
 
     {/* Bloquant et minuscule : pose le drapeau « JS actif » avant le premier
         rendu, pour que les états initiaux d'animation n'apparaissent jamais

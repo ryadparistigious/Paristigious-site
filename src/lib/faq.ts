@@ -37,7 +37,7 @@ export const generalFaq: FaqItem[] = [
   },
   {
     q: 'Intervenez-vous en dehors de Paris ?',
-    a: 'Nous intervenons à Paris et en Île-de-France. D’autres destinations en France peuvent être étudiées sur demande, selon disponibilité de nos partenaires.',
+    a: 'Oui. Au-delà de Paris et de l’Île-de-France, nous intervenons partout en France, sur la Côte d’Azur (Cannes, Saint-Tropez), à Monaco et à Marbella.',
   },
   {
     q: 'Quelles sont les conditions de paiement et d’annulation ?',

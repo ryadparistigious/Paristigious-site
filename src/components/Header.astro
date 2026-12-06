@@ -110,7 +110,7 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
     z-index: 90;
     view-transition-name: site-header;
     color: var(--ivory-100);
-    background: linear-gradient(180deg, rgb(8 19 22 / 45%), transparent);
+    background: linear-gradient(180deg, rgb(5 10 21 / 55%), transparent);
     /* Au-dessus d'un hero photographique, le header EST une surface sombre :
        il doit le déclarer, sinon les composants qui lisent --on-surface
        (le bouton « outline ») se peignent en encre noire sur la photo. */
@@ -118,7 +118,9 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
     --on-surface-muted: color-mix(in srgb, var(--ivory-100) 70%, transparent);
     --accent: var(--brass-400);
     --border: var(--rule-light);
-    border-block-end: 1px solid rgb(255 255 255 / 14%);
+    /* Filet doré qui s'estompe aux deux extrémités. */
+    border-block-end: 1px solid transparent;
+    border-image: var(--gold-fade) 1;
     transition:
       background-color var(--t-base) var(--ease),
       border-color var(--t-base) var(--ease),
@@ -166,7 +168,7 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
     /* Le logo est un lien vers l'accueil : il doit se taper comme tel. */
     min-block-size: 2.75rem;
     font-family: var(--display);
-    font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+    font-size: clamp(0.99rem, 2.16vw, 1.26rem);
     letter-spacing: 0.09em;
     white-space: nowrap;
     flex: none;
@@ -194,7 +196,7 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
   .nav__list {
     display: flex;
     align-items: center;
-    gap: clamp(0.5rem, 1.6vw, 1.6rem);
+    gap: clamp(0.8125rem, 1.6vw, 1.6rem);
   }
 
   .nav__item {
@@ -207,7 +209,7 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
     position: relative;
     white-space: nowrap;
     padding-block: 0.55rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 500;
     letter-spacing: 0.055em;
   }
@@ -311,26 +313,26 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
 
   @include hover-ok {
     .mega__link:hover {
-      background: var(--ivory-200);
+      background: var(--navy-700);
     }
 
     .mega__link:hover .mega__label {
-      color: var(--brass-700);
+      color: var(--brass-400);
     }
   }
 
   .mega__link[aria-current='page'] .mega__label {
-    color: var(--brass-700);
+    color: var(--brass-400);
   }
 
   .mega__label {
-    font-size: 0.92rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     transition: color var(--t-fast) var(--ease);
   }
 
   .mega__desc {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: 1.45;
     color: var(--ink-muted);
   }
@@ -351,6 +353,28 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
 
   .header :global(.header__cta) {
     min-block-size: 2.75rem;
+    white-space: nowrap;
+  }
+
+  /* Montserrat est plus large que l'ancienne police : entre 1280 et 1440 px,
+     on resserre le menu et le bouton pour que tout tienne sur une ligne. */
+  @media (min-width: 80rem) and (max-width: 95.99rem) {
+    .header :global(.header__cta) {
+      padding-inline: 1rem;
+      letter-spacing: 0.06em;
+    }
+
+    .header :global(.header__cta .btn__arrow) {
+      display: none;
+    }
+
+    .nav__list {
+      gap: clamp(0.8125rem, 1.1vw, 1.1rem);
+    }
+
+    .nav__link {
+      letter-spacing: 0.01em;
+    }
   }
 
   /* Le bouton de demande reste visible à toutes les largeurs. Sur mobile il
@@ -358,8 +382,8 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
      menu sans descendre sous 13 px ni sous 44 px de haut. */
   @media (max-width: 39.99rem) {
     .header :global(.header__cta) {
-      padding-inline: 0.85rem;
-      letter-spacing: 0.01em;
+      padding-inline: 0.7rem;
+      letter-spacing: 0;
       text-transform: none;
       font-size: 0.875rem;
     }
@@ -383,12 +407,12 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
   @media (max-width: 23.4rem) {
     .header :global(.header__cta) {
       padding-inline: 0.6rem;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       white-space: nowrap;
     }
 
     .wordmark {
-      font-size: 0.92rem;
+      font-size: 0.9375rem;
       letter-spacing: 0.04em;
     }
 
@@ -408,7 +432,7 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
     overflow-x: auto;
     background: var(--navy-900);
     color: var(--ivory-100);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     white-space: nowrap;
     scrollbar-width: none;
   }

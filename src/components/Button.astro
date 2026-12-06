@@ -63,7 +63,7 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, full && 'btn--full', 
     border: 1px solid transparent;
     border-radius: var(--radius);
     background: none;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.11em;
     text-transform: uppercase;
@@ -78,7 +78,7 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, full && 'btn--full', 
   .btn--sm {
     min-block-size: 2.6rem;
     padding-inline: 1.1rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
 
   .btn--lg {
@@ -98,14 +98,15 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, full && 'btn--full', 
     color: var(--navy-950);
   }
 
+  /* Bouton « bleu nuit » de la grille tarifaire : fond nuit, cadre doré fin. */
   .btn--navy {
-    background: var(--navy-800);
-    border-color: var(--navy-800);
-    color: var(--ivory-100);
+    background: var(--pt-night);
+    border-color: var(--frame);
+    color: var(--pt-cream);
   }
 
   .btn--outline {
-    border-color: color-mix(in srgb, var(--on-surface) 32%, transparent);
+    border-color: var(--frame);
     color: var(--on-surface);
   }
 
@@ -126,7 +127,8 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, full && 'btn--full', 
 
     .btn--navy:hover {
       background: var(--navy-700);
-      border-color: var(--navy-700);
+      border-color: var(--pt-gold);
+      color: var(--pt-gold);
     }
 
     .btn--outline:hover {

@@ -38,31 +38,24 @@ export default defineConfig({
   // Fonts self-hosted + métriques de fallback générées : zéro CLS, zéro connexion tierce.
   fonts: [
     {
+      // Titres — même famille que royaltwins.fr.
       provider: fontProviders.google(),
-      name: 'Fraunces',
+      name: 'Bodoni Moda',
       cssVariable: '--font-serif',
-      weights: ['300 500'],
+      weights: ['400 700'],
       styles: ['normal', 'italic'],
       subsets: ['latin'],
-      fallbacks: ['Iowan Old Style', 'Palatino', 'Georgia', 'serif'],
+      fallbacks: ['Didot', 'Bodoni 72', 'Georgia', 'serif'],
     },
     {
+      // Texte courant — même famille que royaltwins.fr.
       provider: fontProviders.google(),
-      name: 'Inter',
+      name: 'Manrope',
       cssVariable: '--font-sans',
-      weights: ['400 600'],
+      weights: ['300 700'],
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['system-ui', 'Segoe UI', 'Helvetica Neue', 'sans-serif'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Italiana',
-      cssVariable: '--font-display',
-      weights: [400],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['Didot', 'Bodoni MT', 'Georgia', 'serif'],
     },
   ],
 

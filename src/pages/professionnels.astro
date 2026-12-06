@@ -5,7 +5,16 @@ import Button from '../components/Button.astro';
 import Faq from '../components/Faq.astro';
 import { site, phoneDisplay, whatsappHref, requestPath } from '../lib/site';
 import { responseProcess } from '../lib/process';
-import coverImage from '../assets/suv-avenue-haussmannienne.jpg';
+import coverImage from '../assets/van-porte-ouverte-arc-triomphe.jpg';
+import PhotoBand from '../components/PhotoBand.astro';
+import agencyImage from '../assets/van-sprinter-nuit.jpg';
+import hotelImage from '../assets/berline-facade-palace.jpg';
+import conciergeImage from '../assets/berline-hotel-particulier-nuit.jpg';
+import companyImage from '../assets/suv-avenue-haussmannienne.jpg';
+import eventImage from '../assets/minicar-interieur.jpg';
+import weddingImage from '../assets/photo-terrasse.jpg';
+import bandImage from '../assets/berline-nuit-paris.jpg';
+import faqImage from '../assets/sprinter-vip-jour.jpg';
 
 /*
  * Espace professionnels — textes issus des « Arguments B2B », du
@@ -19,31 +28,37 @@ const profiles = [
   {
     sector: 'Agences réceptives',
     title: 'Agences & DMC',
+    image: agencyImage,
     body: 'Transferts, mises à disposition et groupes pour vos clients : nous trouvons les transporteurs adaptés, vous gardez la relation.',
   },
   {
     sector: 'Hôtellerie',
     title: 'Hôtels & palaces',
+    image: hotelImage,
     body: 'Un relais pour les demandes de vos clients, avec le niveau de présentation et de discrétion attendu par votre établissement.',
   },
   {
     sector: 'Conciergeries',
     title: 'Conciergeries',
+    image: conciergeImage,
     body: 'Un seul interlocuteur pour toutes les gammes de véhicules, et pour les guides, visites et services complémentaires.',
   },
   {
     sector: 'Entreprises',
     title: 'Entreprises',
+    image: companyImage,
     body: 'Dirigeants, roadshows, séminaires, invités : des déplacements coordonnés auprès de transporteurs sélectionnés.',
   },
   {
     sector: 'Événementiel',
     title: 'Organisateurs d’événements',
+    image: eventImage,
     body: 'Rotations, accueils et navettes planifiés avec vous, du Sprinter VIP à l’autocar de luxe, selon disponibilité.',
   },
   {
     sector: 'Mariage',
     title: 'Wedding planners',
+    image: weddingImage,
     body: 'Véhicule des mariés et navettes des invités coordonnés avec votre planning, auprès de partenaires sélectionnés.',
   },
 ];
@@ -96,7 +111,7 @@ const proFaq = [
     <Picture
       class="hero__media"
       src={coverImage}
-      alt="SUV noir haut de gamme stationné dans une avenue haussmannienne bordée de marronniers à l’automne"
+      alt="Van haut de gamme, porte latérale ouverte sur des sièges en cuir, devant l’Arc de Triomphe illuminé"
       widths={[640, 960, 1280, 1600]}
       sizes="100vw"
       formats={['avif', 'webp']}
@@ -133,10 +148,13 @@ const proFaq = [
       <ul class="profiles__grid">
         {
           profiles.map((p, i) => (
-            <li data-reveal data-reveal-delay={i * 40}>
-              <span class="profiles__sector">{p.sector}</span>
-              <h3>{p.title}</h3>
-              <p class="muted">{p.body}</p>
+            <li data-reveal data-reveal-delay={i * 40} data-spotlight>
+              <Picture class="profiles__img" src={p.image} alt="" widths={[400, 640, 800]} sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" formats={['avif', 'webp']} />
+              <div class="profiles__body">
+                <span class="profiles__sector">{p.sector}</span>
+                <h3>{p.title}</h3>
+                <p class="muted">{p.body}</p>
+              </div>
             </li>
           ))
         }
@@ -144,7 +162,7 @@ const proFaq = [
     </div>
   </section>
 
-  <section class="section benefits on-dark">
+  <section class="section benefits band-night">
     <div class="container">
       <div class="section-head" data-reveal>
         <p class="kicker">Ce que vous y gagnez</p>
@@ -154,7 +172,7 @@ const proFaq = [
       <ol class="benefits__list">
         {
           benefits.map((b, i) => (
-            <li data-reveal data-reveal-delay={(i % 3) * 50}>
+            <li data-reveal data-reveal-delay={(i % 3) * 50} data-spotlight>
               <span class="numeral">{String(i + 1).padStart(2, '0')}</span>
               <h3>{b.title}</h3>
               <p class="muted">{b.body}</p>
@@ -166,6 +184,8 @@ const proFaq = [
     </div>
   </section>
 
+  <PhotoBand image={bandImage} kicker="Espace professionnels" quote="Vous gardez la relation client. Nous gérons tout le reste." position="center 60%" />
+
   <section class="section process" id="processus">
     <div class="container">
       <div class="section-head" data-reveal>
@@ -173,10 +193,10 @@ const proFaq = [
         <h2>De la demande<br />au <em>retour d’expérience.</em></h2>
       </div>
 
-      <ol class="process__list">
+      <ol class="process__list" data-timeline>
         {
           responseProcess.map((s, i) => (
-            <li data-reveal data-reveal-delay={i * 60}>
+            <li>
               <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{s.title}</h3>
               <p class="muted">{s.body}</p>
@@ -192,6 +212,9 @@ const proFaq = [
       <div class="section-head" data-reveal>
         <p class="kicker">Questions fréquentes</p>
         <h2>Avant de travailler<br /><em>ensemble.</em></h2>
+        <figure class="framed-photo faq-photo">
+          <Picture src={faqImage} alt="Sprinter VIP noir stationné de jour dans une rue de Paris" widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+        </figure>
       </div>
       <div data-reveal data-reveal-delay="60">
         <Faq items={proFaq} name="faq-pro" />
@@ -262,6 +285,8 @@ const proFaq = [
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    /* Photo verticale : on garde l'Arc et la porte ouverte dans le cadre. */
+    object-position: center 58%;
   }
 
   .hero__scrim {
@@ -286,7 +311,7 @@ const proFaq = [
   .hero h1 {
     margin-block: 1.25rem 1.25rem;
     max-width: 48rem;
-    font-size: clamp(2.6rem, 5vw, 4.8rem);
+    font-size: clamp(2.34rem, 4.5vw, 4.32rem);
   }
 
   .hero__tag {
@@ -301,14 +326,24 @@ const proFaq = [
     margin-block-start: 2rem;
   }
 
+  /* L'adresse e-mail en capitales espacées déborde sur téléphone. */
+  @media (max-width: 39.99rem) {
+    .hero__actions :global(.btn) {
+      inline-size: 100%;
+    }
+
+    .hero__actions :global(.btn[href^='mailto:']) {
+      padding-inline: 1rem;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      font-size: 0.875rem;
+    }
+  }
+
   /* ─── Profils ─────────────────────────────────────────── */
   .profiles__grid {
     display: grid;
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
+    gap: clamp(0.8125rem, 1.5vw, 1.25rem);
   }
 
   @include from($bp-sm) {
@@ -325,14 +360,32 @@ const proFaq = [
 
   .profiles__grid li {
     display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--pt-night);
+    border: 1px solid var(--frame);
+    overflow: hidden;
+  }
+
+  .profiles__grid :global(.profiles__img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-block-end: 1px solid var(--frame);
+  }
+
+  .profiles__body {
+    display: grid;
     align-content: start;
     gap: 0.5rem;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    background: var(--surface-raised);
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+  }
+
+  .faq-photo {
+    margin-block-start: var(--s-4);
   }
 
   .profiles__sector {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -344,13 +397,19 @@ const proFaq = [
   }
 
   .profiles__grid p {
-    font-size: 0.92rem;
+    font-size: 0.9375rem;
   }
 
   /* ─── Bénéfices ───────────────────────────────────────── */
   .benefits__list {
     display: grid;
-    gap: var(--s-4);
+    gap: clamp(0.8125rem, 1.5vw, 1.25rem);
+  }
+
+  .benefits__list li {
+    padding: clamp(1.5rem, 3vw, 2rem);
+    background: var(--pt-navy);
+    border: 1px solid var(--rule);
   }
 
   @include from($bp-sm) {
@@ -381,7 +440,7 @@ const proFaq = [
   }
 
   .benefits__list p {
-    font-size: 0.92rem;
+    font-size: 0.9375rem;
   }
 
   /* ─── Process ─────────────────────────────────────────── */
@@ -420,7 +479,7 @@ const proFaq = [
   }
 
   .process__list p {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   /* ─── FAQ ─────────────────────────────────────────────── */
@@ -481,13 +540,13 @@ const proFaq = [
     gap: 0.2rem;
     padding: 1.15rem 1.35rem;
     background: var(--surface);
-    font-size: 0.95rem;
+    font-size: 1rem;
     overflow-wrap: anywhere;
     transition: background-color var(--t-base) var(--ease);
   }
 
   .contact__channels span {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;

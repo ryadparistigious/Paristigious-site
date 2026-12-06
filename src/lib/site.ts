@@ -7,7 +7,7 @@ export const site = {
   name: 'Paristigious',
   url: 'https://paristigious.com',
   /** Label affiché en petites capitales au-dessus du titre de l'accueil. */
-  label: 'Conciergerie de mobilité privée · Paris',
+  label: 'Maison de transport privée · Paris',
   /** Signature de marque : pied de page, brochure, signature d'e-mail. */
   signature: 'L’élégance en mouvement.',
   description:
@@ -25,9 +25,18 @@ export const site = {
    * disponibilité de nos partenaires » (voir `availabilityNote`).
    */
   hours: '7j/7, 24h/24' as string | null,
-  availability: 'Joignable 7j/7, 24h/24 à Paris et en Île-de-France',
+  availability: 'Joignable 7j/7, 24h/24 — partout en France, à Monaco et à Marbella',
   availabilityNote: 'Les prestations sont confirmées selon la disponibilité de nos partenaires.',
-  areaServed: ['Paris', 'Île-de-France'],
+  areaServed: ['Paris', 'Île-de-France', 'France', 'Cannes', 'Saint-Tropez', 'Monaco', 'Marbella'],
+  /** Destinations mises en avant sur l'accueil (section « Présence »). */
+  destinations: [
+    { name: 'Paris & Île-de-France', detail: 'Roissy-CDG, Orly, Le Bourget, gares et adresses' },
+    { name: 'Cannes', detail: 'Croisette, palais des festivals, aéroports de la Côte d’Azur' },
+    { name: 'Monaco', detail: 'Principauté, grands prix, événements privés' },
+    { name: 'Saint-Tropez', detail: 'Villas, plages, transferts depuis la Côte d’Azur' },
+    { name: 'Marbella', detail: 'Costa del Sol, transferts depuis l’aéroport' },
+    { name: 'Partout en France', detail: 'Longues distances et destinations sur demande' },
+  ],
   /**
    * Informations société (source : registre national des entreprises).
    * Entreprise individuelle : la mention « EI » ou « entrepreneur
@@ -100,7 +109,7 @@ export type NavItem = {
 export const offerNav: NavItem[] = [
   { label: 'Transport', href: '/transport', description: 'Transferts, mises à disposition, de la berline à l’autocar' },
   { label: 'Groupes & événements', href: '/groupes-evenements', description: 'Séminaires, délégations, mariages, événements' },
-  { label: 'Guides & visites', href: '/guides-visites', description: 'Mise en relation avec des guides et des visites' },
+  { label: 'Guides & visites', href: '/guides-visites', description: 'Mise en relation avec des guides, avec ou sans transport' },
   { label: 'Conciergerie privée', href: '/conciergerie-privee', description: 'Mise en relation avec des services de conciergerie' },
 ];
 

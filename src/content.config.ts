@@ -31,10 +31,60 @@ const services = defineCollection({
       coverAlt: z.string().default(''),
       /** Cadrage de la photo dans le hero (object-position), selon le sujet. */
       coverPosition: z.string().default('center 55%'),
+      /**
+       * Ordre et libellés de la bande de navigation de la page. Absent : la
+       * bande liste toutes les sections dans l'ordre de la page.
+       */
+      navOrder: z.array(z.object({ id: z.string(), label: z.string() })).optional(),
+      /** Photo affichée sous le texte d'approche, pour équilibrer la colonne. */
+      approachImage: image().optional(),
+      approachImageAlt: z.string().default(''),
+      /**
+       * Véhicules proposés par les transporteurs partenaires (section « Flotte »).
+       * Ce ne sont jamais « nos véhicules » : la note le rappelle.
+       */
+      fleet: z
+        .object({
+          kicker: z.string(),
+          title: z.string(),
+          titleEm: z.string().optional(),
+          body: z.string(),
+          note: z.string().optional(),
+          items: z.array(
+            z.object({
+              name: z.string(),
+              range: z.string(),
+              text: z.string(),
+              capacity: z.string(),
+              image: image(),
+              alt: z.string(),
+            }),
+          ),
+          ranges: z.array(z.string()).default([]),
+        })
+        .optional(),
+      /** Photo de fond de l'appel final. */
+      ctaImage: image().optional(),
       /** Cahier des charges de la photo à demander quand `cover` est absente. */
       photoBrief: z.string().optional(),
       /** Type de demande présélectionné dans le formulaire depuis cette page. */
-      need: z.enum(['transport', 'groupe', 'visite', 'conciergerie']),
+      need: z.enum(['transport', 'groupe', 'visite', 'guide', 'conciergerie']),
+      /**
+       * Formules proposées sur la page (ex. « guide uniquement » / « guide et
+       * transport ») : chacune ouvre le formulaire sur son propre type de demande.
+       */
+      paths: z
+        .array(
+          z.object({
+            label: z.string(),
+            title: z.string(),
+            body: z.string(),
+            points: z.array(z.string()).default([]),
+            need: z.enum(['transport', 'groupe', 'visite', 'guide', 'conciergerie']),
+            cta: z.string(),
+          }),
+        )
+        .default([]),
       /** Fragment injecté dans le message WhatsApp. */
       whatsappContext: z.string(),
       highlights: z.array(z.object({ title: z.string(), body: z.string() })).min(2),
@@ -58,6 +108,8 @@ const services = defineCollection({
             points: z.array(z.string()).default([]),
             /** `chips` : liste en pastilles (gammes) ; `list` : puces. */
             style: z.enum(['list', 'chips']).default('list'),
+            image: image().optional(),
+            imageAlt: z.string().default(''),
           }),
         )
         .default([]),
