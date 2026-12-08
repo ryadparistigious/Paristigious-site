@@ -171,7 +171,7 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
         <ol class="cf__track">
           {peace.map((item, i) => (
             <li class="cf__card" data-cf-card>
-              <Picture class="cf__img" src={item.image} alt={item.alt} widths={[400, 640, 800]} sizes="(min-width: 40rem) 26rem, 80vw" formats={['avif', 'webp']} loading="eager" />
+              <Picture class="cf__img" src={item.image} alt={item.alt} widths={[400, 640, 800]} sizes="(min-width: 40rem) 26rem, 80vw" formats={['avif', 'webp']} loading="lazy" decoding="async" />
               <div class="cf__body">
                 <span class="cf__num">{String(i + 1).padStart(2, '0')} / {String(peace.length).padStart(2, '0')}</span>
                 <h3>{item.title}</h3>
@@ -209,7 +209,8 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
         {site.destinations.map((d, i) => (
           <li data-reveal data-reveal-delay={(i % 3) * 70} data-spotlight>
             <span class="presence__num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{d.name}</h3>
+            {/* Un nom composé ne se coupe jamais à son trait d'union. */}
+            <h3>{d.name.split(/(\S*-\S*)/).map((part) => (part.includes('-') ? <span class="nowrap">{part}</span> : part))}</h3>
             <p>{d.detail}</p>
           </li>
         ))}

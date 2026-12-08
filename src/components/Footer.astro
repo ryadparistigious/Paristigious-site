@@ -3,8 +3,9 @@ import { site, offerNav, maisonNav, legalNav, phoneDisplay, whatsappHref, public
 
 const year = new Date().getFullYear();
 const wa = whatsappHref();
-// Sur /contact, les coordonnées sont le contenu même de la page : pas de doublon.
-const showContact = publicPath(Astro.url.pathname) !== '/contact';
+// Sur /contact, les coordonnées sont le contenu même de la page ; sur la
+// demande sur-mesure, elles sont déjà sous le formulaire : pas de doublon.
+const showContact = !['/contact', '/demande-sur-mesure'].includes(publicPath(Astro.url.pathname));
 ---
 
 <footer class="footer on-dark">
@@ -92,6 +93,21 @@ const showContact = publicPath(Astro.url.pathname) !== '/contact';
     background: var(--pt-night);
     padding-block: var(--s-6) var(--s-4);
     padding-block-end: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Mobile : mêmes contenus, respirations resserrées. */
+  @media (max-width: 39.99rem) {
+    .footer {
+      padding-block-start: var(--s-5);
+    }
+
+    .footer__act {
+      padding-block-end: var(--s-4);
+    }
+
+    .footer__grid {
+      padding-block: var(--s-4);
+    }
   }
 
 

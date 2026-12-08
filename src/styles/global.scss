@@ -279,6 +279,11 @@ button {
   padding-block: clamp(3rem, 7vw, 5.5rem);
 }
 
+/* Garde un groupe de mots sur une seule ligne (noms composés…). */
+.nowrap {
+  white-space: nowrap;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
