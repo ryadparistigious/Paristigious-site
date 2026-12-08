@@ -7,13 +7,13 @@ import { site, offerNav, requestPath } from '../lib/site';
 import heroImage from '../assets/berline-nuit-paris.jpg';
 import transportImage from '../assets/berline-hotel-particulier-nuit.jpg';
 import groupsImage from '../assets/van-sprinter-nuit.jpg';
-import toursImage from '../assets/van-notre-dame.jpg';
+import toursImage from '../assets/photo-terrasse.jpg';
 import conciergeImage from '../assets/berline-facade-palace.jpg';
 import whyImage from '../assets/suv-avenue-haussmannienne.jpg';
 import qualityImage from '../assets/sprinter-vip-jour.jpg';
 import peaceSearch from '../assets/van-tour-eiffel-nuit.jpg';
 import peaceTrust from '../assets/van-porte-ouverte-arc-triomphe.jpg';
-import peaceLanguage from '../assets/photo-terrasse.jpg';
+import peaceLanguage from '../assets/berline-port-plaisance.jpg';
 import peaceMind from '../assets/minicar-interieur.jpg';
 import peaceChange from '../assets/berline-prestige-portiere-nuit.jpg';
 import peaceAlone from '../assets/berline-prestige-jardin.jpg';
@@ -48,7 +48,7 @@ type OfferItem = { label: string; href: string; text: string; image: ImageMetada
 const offer: OfferItem[] = [
   { ...offerNav[0]!, text: 'Transferts, mises à disposition, de la berline à l’autocar.', image: transportImage, alt: 'Berline noire devant un hôtel particulier éclairé, la nuit' },
   { ...offerNav[1]!, text: 'Séminaires, délégations, mariages : une seule coordination.', image: groupsImage, alt: 'Van haut de gamme stationné de nuit dans une rue de Paris' },
-  { ...offerNav[2]!, text: 'Un guide seul, ou la visite avec son transport.', image: toursImage, alt: 'Van haut de gamme devant Notre-Dame de Paris' },
+  { ...offerNav[2]!, text: 'Un guide seul, ou la visite avec son transport.', image: toursImage, alt: 'Terrasse parisienne avec vue sur la tour Eiffel' },
   { ...offerNav[3]!, text: 'Mise en relation avec des services de conciergerie privée.', image: conciergeImage, alt: 'Berline devant la façade d’un palace parisien' },
 ];
 
@@ -84,7 +84,7 @@ const publics = [
 const peace = [
   { title: 'Fini les heures de recherche.', body: 'Plus besoin de comparer des dizaines de sites, d’avis et de prix : nous avons déjà fait le tri pour vous.', image: peaceSearch, alt: 'Van haut de gamme face à la tour Eiffel illuminée' },
   { title: 'Fini la peur de tomber sur la mauvaise personne.', body: 'Un transporteur sélectionné et un prix fixé par écrit avant le départ : aucune mauvaise surprise à l’arrivée.', image: peaceTrust, alt: 'Van VIP porte ouverte devant l’Arc de Triomphe' },
-  { title: 'Fini la barrière de la langue.', body: 'Nous parlons français, anglais, espagnol et arabe, et faisons l’intermédiaire pour vous.', image: peaceLanguage, alt: 'Terrasse parisienne avec vue sur la tour Eiffel' },
+  { title: 'Fini la barrière de la langue.', body: 'Nous parlons français, anglais, espagnol et arabe, et faisons l’intermédiaire pour vous.', image: peaceLanguage, alt: 'Berline noire stationnée sur un quai, devant un grand yacht' },
   { title: 'Fini la charge mentale.', body: 'Rien à organiser, rien à suivre, rien à anticiper : c’est notre travail.', image: peaceMind, alt: 'Intérieur d’un minicar haut de gamme' },
   { title: 'Fini l’imprévu qui gâche tout.', body: 'Si quelque chose change, vous nous prévenez et nous trouvons la solution, sans tout refaire vous-même.', image: peaceChange, alt: 'Portière arrière d’une berline de prestige ouverte de nuit, éclairage d’ambiance à l’intérieur' },
   { title: 'Vous n’êtes jamais seul à Paris.', body: 'Une seule personne connaît votre séjour de A à Z et reste joignable pendant tout votre passage.', image: peaceAlone, alt: 'Berline de prestige dans la cour pavée d’un hôtel, devant une fontaine' },
@@ -100,7 +100,14 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
   <!-- 1. HERO plein écran, composition centrée : texte, boutons, puis accès rapides -->
   <section class="hero on-dark" aria-labelledby="hero-title">
     <Picture class="hero__media" src={heroImage} alt="Berline noire haut de gamme stationnée de nuit sous les platanes d’une avenue parisienne" widths={[640, 960, 1280, 1600, 2000]} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" decoding="sync" />
+    {/* Montage vidéo (scripts/hero-montage.py) : chargé seulement après la
+        page, jamais en mouvement réduit ni en mode économie de données. La
+        photo ci-dessus reste l'image affichée en premier. */}
+    <video class="hero__video" muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" data-hero-video data-landscape="/videos/accueil-paysage.mp4" data-portrait="/videos/accueil-portrait.mp4"></video>
     <div class="hero__scrim"></div>
+    <button type="button" class="hero__pause" data-hero-pause aria-label="Mettre la vidéo en pause" hidden>
+      <span aria-hidden="true"></span>
+    </button>
 
     <div class="container hero__inner">
       <div class="hero__text">
@@ -332,4 +339,5 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
 
 <script>
   import '../scripts/coverflow';
+  import '../scripts/hero-video';
 </script>

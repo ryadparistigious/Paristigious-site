@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import ContentPage from '../layouts/ContentPage.astro';
 import PhotoBand from '../components/PhotoBand.astro';
-import introImage from '../assets/van-notre-dame.jpg';
+import introImage from '../assets/berline-chemin-verdure.jpg';
 import bandImage from '../assets/van-tour-eiffel-nuit.jpg';
 import faqImage from '../assets/berline-prestige-portiere-nuit.jpg';
 import Button from '../components/Button.astro';
@@ -31,7 +31,8 @@ const faqJsonLd = {
   title="Comment ça marche"
   kicker="Comment ça marche"
   image={introImage}
-  imageAlt="Van haut de gamme devant Notre-Dame de Paris"
+  imageAlt="Berline noire haut de gamme sur un chemin bordé de verdure"
+  imagePosition="center 70%"
   description="Le modèle Paristigious en toute transparence : vous nous confiez la demande, nous sélectionnons le transporteur partenaire adapté et coordonnons la prestation, de la proposition au retour d’expérience."
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} slot="intro" />

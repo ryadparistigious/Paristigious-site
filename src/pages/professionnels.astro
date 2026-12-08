@@ -114,7 +114,7 @@ const proFaq = [
       src={coverImage}
       alt="Van haut de gamme, porte latérale ouverte sur des sièges en cuir, devant l’Arc de Triomphe illuminé"
       widths={[640, 960, 1280, 1600]}
-      sizes="100vw"
+      sizes="(min-width: 64rem) 50vw, 100vw"
       formats={['avif', 'webp']}
       loading="eager"
       fetchpriority="high"
@@ -307,6 +307,67 @@ const proFaq = [
 
   .hero__content {
     position: relative;
+  }
+
+  /* Mobile et tablette : la photo, nette et sans voile, en haut ; le texte
+     dessous, sur le bleu nuit. Le haut de la photo reste assez sombre pour
+     le menu, et son bas se fond dans le fond de la section. */
+  @media (max-width: 63.99rem) {
+    .hero {
+      display: block;
+      min-block-size: 0;
+      padding-block: 0 clamp(2.5rem, 7vh, 3.5rem);
+    }
+
+    .hero :global(.hero__media) {
+      position: relative;
+      display: block;
+      block-size: min(56svh, 30rem);
+    }
+
+    .hero__scrim {
+      inset: 0 0 auto;
+      block-size: min(56svh, 30rem);
+      background: linear-gradient(
+        180deg,
+        rgb(5 13 25 / 60%) 0%,
+        rgb(5 13 25 / 0%) 26%,
+        rgb(5 13 25 / 0%) 62%,
+        var(--navy-950) 100%
+      );
+    }
+
+    .hero__content {
+      margin-block-start: -2.5rem;
+    }
+  }
+
+  /* Ordinateur : texte sur le bleu nuit, photo dans un panneau à droite
+     (même principe que les pages de l'offre). */
+  @include from($bp-lg) {
+    .hero {
+      align-items: center;
+      min-block-size: min(82svh, 48rem);
+    }
+
+    .hero :global(.hero__media) {
+      inset-inline-start: auto;
+      inline-size: 50%;
+    }
+
+    .hero__scrim {
+      background:
+        linear-gradient(90deg, var(--navy-950) 0%, var(--navy-950) 50%, rgb(5 13 25 / 55%) 58%, rgb(5 13 25 / 0%) 72%),
+        linear-gradient(180deg, rgb(5 13 25 / 55%) 0%, rgb(5 13 25 / 0%) 22%, rgb(5 13 25 / 0%) 82%, rgb(5 13 25 / 45%) 100%);
+    }
+
+    .hero__content > * {
+      max-inline-size: min(44%, 36rem);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.34rem, 3.6vw, 3.6rem);
+    }
   }
 
   .hero h1 {

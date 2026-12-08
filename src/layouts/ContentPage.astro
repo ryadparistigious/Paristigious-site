@@ -18,9 +18,11 @@ interface Props {
   /** Photo encadrée à droite de l'introduction. */
   image?: ImageMetadata;
   imageAlt?: string;
+  /** Cadrage de la photo (object-position), selon le sujet. */
+  imagePosition?: string;
 }
 
-const { title, description, kicker, need, image, imageAlt = '' } = Astro.props;
+const { title, description, kicker, need, image, imageAlt = '', imagePosition = 'center 60%' } = Astro.props;
 ---
 
 <Base title={title} description={description} ctaNeed={need}>
@@ -32,7 +34,7 @@ const { title, description, kicker, need, image, imageAlt = '' } = Astro.props;
           <slot name="intro" />
         </div>
         {image && (
-          <figure class="framed-photo intro__photo">
+          <figure class="framed-photo intro__photo" style={`--photo-pos: ${imagePosition}`}>
             <Picture src={image} alt={imageAlt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} loading="eager" />
           </figure>
         )}
@@ -62,6 +64,24 @@ const { title, description, kicker, need, image, imageAlt = '' } = Astro.props;
       .intro__grid {
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
         gap: var(--s-6);
+      }
+    }
+
+    /* Photos du client en portrait : on garde le véhicule entier plutôt
+       qu'une bande au format paysage. */
+    .intro__photo img {
+      aspect-ratio: 5 / 4;
+      object-position: var(--photo-pos);
+    }
+
+    @include from($bp-lg) {
+      .intro__photo {
+        justify-self: end;
+        inline-size: min(100%, 26rem);
+      }
+
+      .intro__photo img {
+        aspect-ratio: 4 / 5;
       }
     }
 
