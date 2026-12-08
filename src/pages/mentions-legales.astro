@@ -1,6 +1,6 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { site, orTbc, phoneDisplay, addressLine } from '../lib/site';
+import { site, phoneDisplay, addressLine } from '../lib/site';
 
 /*
  * Informations éditeur : registre national des entreprises, via site.ts.
@@ -27,7 +27,7 @@ const c = site.company;
     SIREN : {c.siren}<br />
     SIRET (siège) : {c.siret}<br />
     Immatriculation : {c.registration}<br />
-    TVA : {orTbc(c.vat)}<br />
+    {c.vat && <>TVA : {c.vat}<br /></>}
     E-mail : <a href={`mailto:${site.email}`}>{site.email}</a><br />
     Téléphone : {site.phone ? <a href={`tel:${site.phone}`}>{phoneDisplay()}</a> : '[À CONFIRMER]'}
   </p>

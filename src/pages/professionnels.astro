@@ -8,13 +8,13 @@ import { responseProcess } from '../lib/process';
 import coverImage from '../assets/van-porte-ouverte-arc-triomphe.jpg';
 import PhotoBand from '../components/PhotoBand.astro';
 import agencyImage from '../assets/van-sprinter-nuit.jpg';
-import hotelImage from '../assets/berline-facade-palace.jpg';
+import hotelImage from '../assets/berline-prestige-jardin.jpg';
 import conciergeImage from '../assets/berline-hotel-particulier-nuit.jpg';
 import companyImage from '../assets/suv-avenue-haussmannienne.jpg';
-import eventImage from '../assets/minicar-interieur.jpg';
-import weddingImage from '../assets/photo-terrasse.jpg';
-import bandImage from '../assets/berline-nuit-paris.jpg';
-import faqImage from '../assets/sprinter-vip-jour.jpg';
+import eventImage from '../assets/convoi-minibus-esplanade.jpg';
+import weddingImage from '../assets/berline-prestige-allee-arboree.jpg';
+import bandImage from '../assets/berline-chemin-verdure.jpg';
+import faqImage from '../assets/van-portiere-ouverte-stade.jpg';
 
 /*
  * Espace professionnels — textes issus des « Arguments B2B », du
@@ -70,10 +70,10 @@ const benefits = [
   { title: 'Un réseau de partenaires sélectionnés', body: 'Des transporteurs choisis selon la gamme, le niveau de service et les exigences de votre clientèle.' },
   { title: 'Toutes les gammes', body: 'Économique, berline, premium, prestige, van, Sprinter ultra-VIP et autocars de luxe, selon disponibilité.' },
   { title: 'Contrôle qualité sur le terrain', body: 'Des collaborateurs mobilisables à Paris vérifient présentation, ponctualité, véhicules et respect des consignes.', link: '/controle-qualite' },
-  { title: 'Discrétion', body: 'Vos clients et leurs informations sont traités avec confidentialité. Engagement de confidentialité possible [À CONFIRMER].' },
+  { title: 'Discrétion', body: 'Vos clients et leurs informations sont traités avec confidentialité.' },
   { title: 'Coordination', body: 'Transmission des consignes, gestion des changements, planning des rotations pour les groupes.' },
   { title: 'Marque blanche', body: 'Intervention au nom de votre agence, uniquement si elle est prévue au contrat.' },
-  { title: 'Un coût clair', body: 'Une proposition détaillée et un modèle de rémunération défini par contrat [À CONFIRMER].' },
+  { title: 'Un coût clair', body: 'Une proposition détaillée, par écrit, avant tout engagement.' },
 ];
 
 const proFaq = [
@@ -87,7 +87,8 @@ const proFaq = [
   },
   {
     q: 'Comment êtes-vous rémunérés ?',
-    a: 'Chaque proposition est détaillée, et le modèle de rémunération est défini par contrat. <strong>[À CONFIRMER]</strong>',
+    // Modèle de rémunération à confirmer par le client avant de le détailler ici.
+    a: 'Chaque proposition est détaillée par écrit. Les conditions de notre collaboration sont convenues avec vous avant la première demande.',
   },
   {
     q: 'Comment la qualité des partenaires est-elle vérifiée ?',
@@ -184,7 +185,7 @@ const proFaq = [
     </div>
   </section>
 
-  <PhotoBand image={bandImage} kicker="Espace professionnels" quote="Vous gardez la relation client. Nous gérons tout le reste." position="center 60%" />
+  <PhotoBand image={bandImage} kicker="Espace professionnels" quote="Vous gardez la relation client. Nous gérons tout le reste." position="center 66%" />
 
   <section class="section process" id="processus">
     <div class="container">
@@ -213,7 +214,7 @@ const proFaq = [
         <p class="kicker">Questions fréquentes</p>
         <h2>Avant de travailler<br /><em>ensemble.</em></h2>
         <figure class="framed-photo faq-photo">
-          <Picture src={faqImage} alt="Sprinter VIP noir stationné de jour dans une rue de Paris" widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+          <Picture src={faqImage} alt="Van noir, porte latérale ouverte, devant l’entrée d’un grand stade en fin de journée" widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
         </figure>
       </div>
       <div data-reveal data-reveal-delay="60">

@@ -41,7 +41,8 @@ export const generalFaq: FaqItem[] = [
   },
   {
     q: 'Quelles sont les conditions de paiement et d’annulation ?',
-    a: 'Elles figurent dans la proposition envoyée avant toute confirmation. <strong>[À CONFIRMER]</strong>',
+    // Conditions précises à confirmer par le client : on n'affirme que le principe.
+    a: 'Elles figurent dans la proposition écrite envoyée avant toute confirmation : vous les connaissez avant de vous engager.',
   },
   {
     q: 'Mes déplacements restent-ils confidentiels ?',

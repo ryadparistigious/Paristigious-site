@@ -46,6 +46,17 @@
     Cache-Control = "public, max-age=604800"
 
 [[headers]]
+  for = "/og/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
   for = "/og-default.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Vidéos des pages de l'offre : noms fixes, cache d'une semaine.
+[[headers]]
+  for = "/videos/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"

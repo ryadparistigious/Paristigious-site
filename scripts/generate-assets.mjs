@@ -12,6 +12,7 @@
 import sharp from 'sharp';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { redirects, needsStub } from './redirects.mjs';
+import { ogPages } from './og-pages.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +22,24 @@ await sharp(path.join(root, 'src/assets/van-tour-eiffel-nuit.jpg'))
   .resize(1200, 630, { fit: 'cover', position: 'attention' })
   .jpeg({ quality: 82, mozjpeg: true })
   .toFile(path.join(root, 'public/og-default.jpg'));
+
+/* ─── Aperçus de lien par page (voir scripts/og-pages.mjs) ─── */
+await rm(path.join(root, 'public/og'), { recursive: true, force: true });
+await mkdir(path.join(root, 'public/og'), { recursive: true });
+for (const [slug, { src, focus }] of Object.entries(ogPages)) {
+  const file = path.join(root, 'src/assets', src);
+  const { width, height } = await sharp(file).metadata();
+  // Plus grand cadre 1,91:1 qui tient dans la photo, centré sur `focus`.
+  const w = Math.min(width, Math.floor((height * 1200) / 630));
+  const h = Math.round((w * 630) / 1200);
+  const top = Math.max(0, Math.min(height - h, Math.round(focus * height - h / 2)));
+  await sharp(file)
+    .extract({ left: Math.round((width - w) / 2), top, width: w, height: h })
+    .resize(1200, 630)
+    .jpeg({ quality: 80, mozjpeg: true })
+    .toFile(path.join(root, 'public/og', `${slug}.jpg`));
+}
+console.log('Aperçus de lien générés : %d pages.', Object.keys(ogPages).length);
 
 /* ─── Redirections ────────────────────────────────────────
    Source unique : scripts/redirects.mjs. On régénère `_redirects` et les

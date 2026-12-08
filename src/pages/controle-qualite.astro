@@ -4,14 +4,17 @@ import ContentPage from '../layouts/ContentPage.astro';
 import PhotoBand from '../components/PhotoBand.astro';
 import introImage from '../assets/sprinter-vip-jour.jpg';
 import proImage from '../assets/berline-facade-palace.jpg';
-import bandImage from '../assets/berline-nuit-paris.jpg';
+import bandImage from '../assets/berline-prestige-interieur.jpg';
 import Button from '../components/Button.astro';
 import { requestPath } from '../lib/site';
 
 /*
  * Preuve de sérieux du modèle. Seuls les éléments du brief sont affirmés ;
- * ce qui dépend des contrats et des documents des partenaires reste
- * marqué [À CONFIRMER] (points à vérifier avec l'avocat).
+ * ce qui dépend des contrats et des documents des partenaires n'est pas
+ * affiché tant que l'avocat ne l'a pas validé. À rétablir une fois confirmé :
+ *  - « Droit de contrôle qualité prévu au contrat avec chaque partenaire »
+ *  - « Vérification des documents des partenaires : licences, assurances,
+ *    cartes professionnelles »
  */
 const checks = [
   { title: 'Présentation', body: 'Tenue du chauffeur, accueil, discrétion attendue par votre clientèle.' },
@@ -72,8 +75,7 @@ const checks = [
         <div>
           <h3>Dans le cadre des partenariats</h3>
           <ul class="ticks">
-            <li>Droit de contrôle qualité prévu au contrat avec chaque partenaire [À CONFIRMER]</li>
-            <li>Vérification des documents des partenaires : licences, assurances, cartes professionnelles [À CONFIRMER]</li>
+            <li>Des transporteurs partenaires sélectionnés selon la gamme et le niveau de service attendu</li>
             <li>Les constats et vos retours nourrissent la sélection des partenaires</li>
           </ul>
         </div>
@@ -81,7 +83,7 @@ const checks = [
     </div>
   </section>
 
-  <PhotoBand image={bandImage} kicker="Notre exigence" quote="L’exigence, jusque dans le détail." position="center 60%" />
+  <PhotoBand image={bandImage} kicker="Notre exigence" quote="L’exigence, jusque dans le détail." position="center 50%" />
 
   <section class="section band-tint">
     <div class="container cq-pro">

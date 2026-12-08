@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import { ogPages, ogDefault } from '../../scripts/og-pages.mjs';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BackToTop from '../components/BackToTop.astro';
@@ -10,7 +11,11 @@ interface Props {
   /** Titre propre à la page, sans le nom du site : le suffixe est ajouté ici. */
   title: string;
   description: string;
-  /** Chemin d'une image absolue pour les partages sociaux. */
+  /**
+   * Image des partages sociaux (chemin public). Par défaut : l'aperçu propre
+   * à la page s'il est déclaré dans `scripts/og-pages.mjs`, sinon l'image
+   * générale du site.
+   */
   ogImage?: string;
   overHero?: boolean;
   noindex?: boolean;
@@ -21,7 +26,7 @@ interface Props {
 const {
   title,
   description,
-  ogImage = '/og-default.jpg',
+  ogImage,
   overHero = false,
   noindex = false,
   ctaNeed,
@@ -31,7 +36,11 @@ const {
 const fullTitle = `${title} | ${site.name}`;
 
 const canonical = new URL(publicPath(Astro.url.pathname), Astro.site);
-const ogUrl = new URL(ogImage, Astro.site);
+// Aperçu de lien (WhatsApp, LinkedIn, Facebook…) : 1200 × 630, généré au build.
+const pageSlug = Astro.url.pathname.replace(/^\/|\/$/g, '').replace(/\.html$/, '');
+const pageOg = ogPages[pageSlug];
+const og = pageOg ? { src: `/og/${pageSlug}.jpg`, alt: pageOg.alt } : { src: ogDefault.path, alt: ogDefault.alt };
+const ogUrl = new URL(ogImage ?? og.src, Astro.site);
 
 const c = site.company;
 const jsonLd = {
@@ -90,6 +99,9 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={ogUrl.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={og.alt} />
     <meta name="twitter:card" content="summary_large_image" />
 
     {/* Polices auto-hébergées, sous-ensemble latin, métriques de repli
