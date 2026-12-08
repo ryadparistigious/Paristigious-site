@@ -8,6 +8,11 @@ tagline: "Au-delà du transport, nous vous mettons en relation avec des guides e
 description: "Guides et visites à Paris : Paristigious vous met en relation avec des guides et des prestataires de visites, et coordonne si vous le souhaitez le transport associé auprès de ses partenaires."
 cover: "../../assets/photo-terrasse.jpg"
 coverAlt: "Terrasse parisienne avec vue sur la tour Eiffel"
+approachVideo:
+  src: "/videos/van-vip-arc-de-triomphe.mp4"
+  poster: "../../assets/video-van-vip-arc-de-triomphe.jpg"
+  label: "Van haut de gamme, porte latérale ouverte sur des sièges en cuir, au pied de l’Arc de Triomphe la nuit"
+ctaImage: "../../assets/suv-clair-rue-parisienne.jpg"
 need: "visite"
 whatsappContext: "organiser une visite"
 paths:

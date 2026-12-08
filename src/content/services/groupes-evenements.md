@@ -9,6 +9,9 @@ description: "Séminaires, délégations, mariages et événements à Paris : Pa
 cover: "../../assets/sprinter-vip-jour.jpg"
 coverAlt: "Minibus de type Sprinter VIP noir stationné le long d’un trottoir, un matin de ciel bleu"
 coverPosition: "center 62%"
+approachImage: "../../assets/convoi-minibus-esplanade.jpg"
+approachImageAlt: "Plusieurs minibus et vans noirs alignés sur une esplanade, devant un bâtiment d’accueil"
+ctaImage: "../../assets/autocar-interieur-toit-panoramique.jpg"
 need: "groupe"
 whatsappContext: "organiser les transports d’un groupe ou d’un événement"
 highlights:
@@ -36,6 +39,8 @@ sections:
     title: "Le jour où rien"
     titleEm: "ne doit attendre."
     body: "Véhicule des mariés, cortège, navettes des invités : nous trouvons les partenaires adaptés et coordonnons la journée avec vous ou votre wedding planner."
+    image: "../../assets/berline-prestige-allee-arboree.jpg"
+    imageAlt: "Berline de prestige bicolore, noir et champagne, sous les arbres d’une avenue à l’automne"
     points:
       - "Un plan de transport écrit, transmis à chaque partenaire."
       - "Une coordination directe avec votre wedding planner."

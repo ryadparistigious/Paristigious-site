@@ -10,6 +10,9 @@ description: "Transferts aéroport à Paris : Roissy-Charles de Gaulle, Orly, Le
 cover: "../../assets/van-porte-ouverte-arc-triomphe.jpg"
 coverAlt: "Van haut de gamme portière ouverte, banquettes en cuir prêtes à accueillir les passagers, devant l’Arc de Triomphe la nuit"
 coverPosition: "center 46%"
+approachImage: "../../assets/berline-prestige-jardin.jpg"
+approachImageAlt: "Berline de prestige noire dans la cour pavée d’un hôtel, devant une fontaine et un jardin"
+ctaImage: "../../assets/berline-chemin-verdure.jpg"
 need: "transport"
 whatsappContext: "organiser un transfert aéroport"
 highlights:
@@ -38,6 +41,8 @@ sections:
     title: "Aviation d’affaires,"
     titleEm: "même exigence."
     body: "Pour une arrivée au Bourget, nous coordonnons la prise en charge avec les informations que vous nous transmettez : FBO, horaire prévu, nombre de passagers et consignes de discrétion."
+    image: "../../assets/berline-port-plaisance.jpg"
+    imageAlt: "Berline noire stationnée sur un quai, devant un grand yacht et un port de plaisance"
     points:
       - "Le FBO et l’horaire sont transmis au partenaire avant l’arrivée."
       - "Une gamme de véhicule choisie selon le niveau d’exigence attendu."

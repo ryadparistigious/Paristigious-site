@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import Faq from '../components/Faq.astro';
 import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import VideoLoop from '../components/VideoLoop.astro';
 import { site, whatsappHref, requestPath } from '../lib/site';
 
 export const getStaticPaths = (async () => {
@@ -130,7 +131,9 @@ const sections = data.navOrder ?? [
       <div class="approach__intro" data-reveal>
         <p class="kicker">Notre approche</p>
         <div class="prose"><Content /></div>
-        {data.approachImage && (
+        {data.approachVideo ? (
+          <VideoLoop class="approach__video" {...data.approachVideo} />
+        ) : data.approachImage && (
           <figure class="approach__figure">
             <Picture src={data.approachImage} alt={data.approachImageAlt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
           </figure>
@@ -867,6 +870,11 @@ const sections = data.navOrder ?? [
   }
 
   /* ═══════════ IMAGES DE REMPLISSAGE ═══════════ */
+  .approach__intro :global(.approach__video) {
+    margin-block-start: var(--s-4);
+    max-inline-size: 26rem;
+  }
+
   .approach__figure,
   .extra__figure {
     position: relative;

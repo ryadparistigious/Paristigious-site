@@ -1,0 +1,184 @@
+---
+/**
+ * Courte vidéo muette en boucle, au format portrait (téléphone).
+ *
+ * Elle ne coûte rien tant qu'on ne la voit pas : `preload="none"`, et la
+ * lecture ne démarre qu'à l'entrée dans l'écran (elle s'arrête en sortant).
+ * Avec « mouvement réduit », ou sans JavaScript, on garde l'image fixe
+ * (poster). Un bouton permet toujours de mettre en pause (WCAG 2.2.2).
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  /** Chemin public de la vidéo MP4 (H.264, sans son). */
+  src: string;
+  /** Première image de la vidéo, affichée avant lecture. */
+  poster: ImageMetadata;
+  /** Ce que montre la vidéo, pour les lecteurs d'écran. */
+  label: string;
+  /** Légende facultative sous la vidéo. */
+  caption?: string;
+  class?: string;
+}
+
+const { src, poster, label, caption, class: className } = Astro.props;
+const posterImg = await getImage({ src: poster, width: 720, format: 'webp' });
+---
+
+<figure class:list={['video-loop', className]} data-video-loop>
+  <div class="video-loop__frame">
+    <video
+      muted
+      loop
+      playsinline
+      disablepictureinpicture
+      preload="none"
+      poster={posterImg.src}
+      width="540"
+      height="960"
+      aria-label={label}
+    >
+      <source src={src} type="video/mp4" />
+    </video>
+    <button type="button" class="video-loop__toggle" data-video-toggle aria-label="Mettre la vidéo en pause" hidden>
+      <span class="video-loop__icon" aria-hidden="true"></span>
+    </button>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-video-loop]').forEach((root) => {
+    const video = root.querySelector('video');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-video-toggle]');
+    if (!video || !toggle || !('IntersectionObserver' in window)) return;
+
+    // Pause choisie par le visiteur (ou mouvement réduit) : on ne relance plus seul.
+    let userPaused = reduced.matches;
+    let visible = false;
+
+    const sync = () => {
+      const playing = !video.paused;
+      root.classList.toggle('is-playing', playing);
+      toggle.setAttribute('aria-label', playing ? 'Mettre la vidéo en pause' : 'Lire la vidéo');
+    };
+
+    const play = () => {
+      video.play().catch(() => {
+        /* Lecture refusée (économie de données…) : le poster reste affiché. */
+      });
+    };
+
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      if (video.paused) {
+        userPaused = false;
+        play();
+      } else {
+        userPaused = true;
+        video.pause();
+      }
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = !!entry?.isIntersecting;
+        if (visible && !userPaused) play();
+        else if (!visible) video.pause();
+      },
+      { threshold: 0.35 },
+    ).observe(video);
+
+    reduced.addEventListener('change', () => {
+      userPaused = reduced.matches;
+      if (userPaused) video.pause();
+      else if (visible) play();
+    });
+  });
+</script>
+
+<style lang="scss">
+  .video-loop {
+    margin: 0;
+  }
+
+  .video-loop__frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    max-block-size: 34rem;
+    background: var(--navy-900);
+    border: 1px solid rgb(201 168 92 / 35%);
+  }
+
+  /* Liseré doré intérieur, comme les photos des pages de l'offre. */
+  .video-loop__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0.75rem;
+    border: 1px solid rgb(201 168 92 / 45%);
+    pointer-events: none;
+  }
+
+  video {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* Bouton lecture / pause : discret, mais toujours atteignable. */
+  .video-loop__toggle {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: 1.35rem;
+    inset-inline-end: 1.35rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+    border: 1px solid rgb(207 177 127 / 55%);
+    border-radius: 50%;
+    background: rgb(5 10 21 / 55%);
+    color: var(--pt-cream);
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: rgb(5 10 21 / 80%);
+      border-color: var(--brass-500);
+    }
+  }
+
+  /* Triangle « lecture » par défaut, deux barres « pause » en lecture. */
+  .video-loop__icon {
+    inline-size: 0;
+    block-size: 0;
+    margin-inline-start: 3px;
+    border-block: 6px solid transparent;
+    border-inline-start: 10px solid currentColor;
+  }
+
+  .is-playing .video-loop__icon {
+    inline-size: 10px;
+    block-size: 12px;
+    margin: 0;
+    border: 0;
+    border-inline: 3px solid currentColor;
+  }
+
+  figcaption {
+    margin-block-start: 0.7rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+</style>

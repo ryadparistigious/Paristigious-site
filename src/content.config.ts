@@ -40,6 +40,13 @@ const services = defineCollection({
       approachImage: image().optional(),
       approachImageAlt: z.string().default(''),
       /**
+       * Courte vidéo en boucle à la place de la photo d'approche : fichier
+       * MP4 dans `public/videos/`, première image en poster.
+       */
+      approachVideo: z
+        .object({ src: z.string(), poster: image(), label: z.string(), caption: z.string().optional() })
+        .optional(),
+      /**
        * Véhicules proposés par les transporteurs partenaires (section « Flotte »).
        * Ce ne sont jamais « nos véhicules » : la note le rappelle.
        */

@@ -107,6 +107,8 @@ sections:
     title: "Un chauffeur dédié."
     titleEm: "Votre rythme."
     body: "Un chauffeur dédié, mis à disposition par un transporteur partenaire, pendant quelques heures, une journée ou plusieurs jours. Votre programme reste fluide, même lorsqu’il change."
+    image: "../../assets/berline-prestige-interieur.jpg"
+    imageAlt: "Banquette arrière en cuir clair d’une berline de prestige, éclairage d’ambiance rose"
     points:
       - "Le programme est transmis au partenaire avant la journée : étapes, adresses, horaires."
       - "Nous demandons au partenaire de garder le même chauffeur sur la journée, lorsque c’est possible."

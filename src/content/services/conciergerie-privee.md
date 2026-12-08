@@ -9,6 +9,11 @@ description: "Conciergerie privée à Paris : Paristigious vous met en relation 
 cover: "../../assets/berline-facade-palace.jpg"
 coverAlt: "Berline noire devant la façade d’un palace, entre des haies taillées"
 coverPosition: "center 62%"
+approachVideo:
+  src: "/videos/berline-prestige-interieur.mp4"
+  poster: "../../assets/video-berline-prestige-interieur.jpg"
+  label: "Portière arrière d’une berline de prestige qui s’ouvre sur un salon en cuir clair, écrans et éclairage d’ambiance"
+ctaImage: "../../assets/berline-prestige-portiere-nuit.jpg"
 need: "conciergerie"
 whatsappContext: "formuler une demande de conciergerie"
 highlights:
