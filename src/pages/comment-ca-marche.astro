@@ -112,11 +112,11 @@ const faqJsonLd = {
           et au niveau d’exigence attendu, selon disponibilité de nos partenaires.
         </p>
       </div>
-      <ul class="chips" data-reveal>{vehicleRanges.map((r) => <li data-spotlight>{r}</li>)}</ul>
+      <ul class="chips" data-reveal>{vehicleRanges.map((r) => <li>{r}</li>)}</ul>
     </div>
   </section>
 
-  <PhotoBand image={bandImage} kicker="Notre promesse" quote="Une demande, un interlocuteur, et rien d’autre à gérer." position="center 62%" />
+  <PhotoBand image={bandImage} alt="Van noir haut de gamme stationné sur les quais, devant la tour Eiffel illuminée" kicker="Notre promesse" quote="Une demande, un interlocuteur, et rien d’autre à gérer." note="Vous exprimez votre besoin une seule fois : nous trouvons le bon partenaire et coordonnons chaque détail." />
 
   <section class="section band-ruled">
     <div class="container faq-grid">
@@ -142,3 +142,4 @@ const faqJsonLd = {
     </div>
   </section>
 </ContentPage>
+

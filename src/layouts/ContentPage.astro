@@ -49,7 +49,6 @@ const { title, description, kicker, need, image, imageAlt = '', imagePosition = 
     .intro {
       padding-block: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)) clamp(2.5rem, 6vw, 4.5rem);
       background:
-        radial-gradient(70% 120% at 85% 0%, rgb(201 168 92 / 9%), transparent 60%),
         var(--pt-night);
       border-block-end: 1px solid var(--rule);
     }
@@ -162,11 +161,12 @@ const { title, description, kicker, need, image, imageAlt = '', imagePosition = 
     }
 
     .ticks li::before {
-      content: '✦';
+      content: '';
       flex: none;
-      color: var(--accent);
-      font-size: 0.875rem;
-      line-height: 1.9;
+      inline-size: 0.75rem;
+      block-size: 1px;
+      margin-block-start: 0.8em;
+      background: var(--pt-gold);
     }
 
     /* Étapes numérotées */
@@ -196,10 +196,11 @@ const { title, description, kicker, need, image, imageAlt = '', imagePosition = 
       padding-block-end: 0.9rem;
       margin-block-end: 1rem;
       border-block-end: 1px solid var(--accent);
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: var(--step-2);
-      color: var(--accent);
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--text-accent);
     }
 
     .steps-list h3 {
@@ -219,9 +220,14 @@ const { title, description, kicker, need, image, imageAlt = '', imagePosition = 
     }
 
     .chips li {
-      padding: 0.55rem 1.1rem;
-      border: 1px solid rgb(201 168 92 / 35%);
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
+      color: var(--on-surface-muted);
+    }
+
+    .chips li:not(:last-child)::after {
+      content: '·';
+      margin-inline-start: 0.6rem;
+      color: var(--pt-taupe);
     }
 
     .note {
@@ -232,7 +238,7 @@ const { title, description, kicker, need, image, imageAlt = '', imagePosition = 
 
     .note a,
     .prose-link {
-      color: var(--accent);
+      color: var(--text-accent);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -257,7 +263,6 @@ const { title, description, kicker, need, image, imageAlt = '', imagePosition = 
 
     .final {
       background:
-        radial-gradient(60% 90% at 50% 0%, rgb(201 168 92 / 10%), transparent 70%),
         var(--pt-navy);
       border-block-start: 1px solid var(--rule);
     }

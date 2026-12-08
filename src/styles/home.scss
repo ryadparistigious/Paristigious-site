@@ -61,108 +61,49 @@
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(70% 60% at 50% 50%, rgb(5 10 21 / 72%), rgb(5 10 21 / 40%) 100%),
-      linear-gradient(0deg, rgb(5 10 21 / 95%) 0%, transparent 35%, transparent 75%, rgb(5 10 21 / 60%) 100%);
+      linear-gradient(90deg, rgb(5 10 21 / 82%) 0%, rgb(5 10 21 / 45%) 55%, rgb(5 10 21 / 15%) 100%),
+      linear-gradient(0deg, rgb(5 10 21 / 85%) 0%, transparent 30%);
   }
 
   .hero__inner {
     display: grid;
-    justify-items: center;
-    gap: clamp(2.5rem, 5vh, 3.5rem);
-    text-align: center;
+    justify-items: start;
+    gap: clamp(2.5rem, 6vh, 4rem);
   }
 
   .hero__inner > * { min-width: 0; max-width: 100%; }
-  .hero__text { display: grid; justify-items: center; max-width: 52rem; }
-  .hero .kicker { justify-content: center; }
-  .hero .kicker::after { content: ''; inline-size: 1.75rem; block-size: 1px; background: currentColor; opacity: 0.6; flex: none; }
+  .hero__text { display: grid; justify-items: start; max-width: 44rem; }
   .hero h1 { margin: 1.4rem 0 1.4rem; font-size: clamp(2.61rem, 5.58vw, 5.58rem); line-height: 1; letter-spacing: -0.02em; }
   .hero__copy { max-width: 36rem; color: var(--pt-sand); font-size: 1.05rem; }
-  .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.85rem; margin-top: 2rem; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 2rem; }
 
-  /* Accès rapides : une rangée centrée de tuiles encadrées d'or fin,
-     ouverte et fermée par un filet doré qui s'estompe. */
-  .quick { width: min(100%, 50rem); padding-block: 1.75rem; border-block: 1px solid transparent; border-image: var(--gold-fade) 1; }
-  .quick ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
-  .quick li { flex: 0 1 9rem; }
-  .quick a {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 0.75rem;
-    min-height: 7.25rem;
-    padding: 1rem 0.5rem;
-    border: 1px solid rgb(201 168 92 / 35%);
-    background: rgb(5 10 21 / 55%);
-    backdrop-filter: blur(8px);
-    color: var(--pt-gold);
-    transition: border-color var(--t-base) var(--ease), background-color var(--t-base) var(--ease), transform var(--t-base) var(--ease-out);
-  }
-  .quick span { max-width: 100%; color: var(--pt-cream); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  /* Accès rapides : une simple ligne de liens texte sous le hero. */
+  .quick { width: 100%; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 18%); }
+  .quick ul { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; }
+  .quick a { display: inline-block; padding-block: 0.4rem; color: var(--pt-cream); font-size: 0.9375rem; border-bottom: 1px solid transparent; transition: border-color var(--t-base) var(--ease); }
   @include hover-ok {
-    .quick a:hover { border-color: var(--pt-gold); background: rgb(11 20 38 / 85%); transform: translate3d(0, -3px, 0); }
-  }
-
-  /* Indicateur de défilement : un trait doré vertical qui s'estompe. */
-  .hero__scroll {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 1.5rem;
-    display: grid;
-    justify-items: center;
-    gap: 0.75rem;
-    width: max-content;
-    margin-inline: auto;
-    color: var(--pt-taupe);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-  }
-  .hero__scroll-line { width: 1px; height: 3.5rem; background: linear-gradient(transparent, var(--pt-gold)); }
-  @include motion-ok {
-    .hero__scroll-line { transform-origin: top; animation: scroll-line 2.4s var(--ease-out) infinite; }
-  }
-  @keyframes scroll-line {
-    0% { transform: scaleY(0); opacity: 1; }
-    60% { transform: scaleY(1); opacity: 1; }
-    100% { transform: scaleY(1); opacity: 0; }
+    .quick a:hover { border-bottom-color: var(--pt-gold); }
   }
 
   /* ═════ 2. Intro éditoriale centrée ═════ */
-  .intro__head { display: grid; justify-items: center; gap: 1.4rem; max-width: 46rem; margin: 0 auto clamp(3rem, 6vw, 4.5rem); text-align: center; }
+  .intro__head { display: grid; gap: 1.4rem 4rem; margin: 0 0 clamp(3rem, 6vw, 4.5rem); }
+  .intro__head .kicker { margin-bottom: 1rem; }
+  @media (min-width: 64rem) { .intro__head { grid-template-columns: 1fr 1fr; align-items: end; } }
   .intro h2 { font-size: clamp(2.16rem, 3.78vw, 3.42rem); }
   .intro__text { color: var(--pt-sand); font-size: 1.02rem; line-height: 1.8; }
 
-  /* Chiffres clés : grands numéraux dorés, séparés par des filets verticaux,
-     encadrés par deux filets qui s'estompent. */
-  .figures {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0;
-    border-block: 1px solid transparent;
-    border-image: var(--gold-fade) 1;
-  }
-  .figures__item { display: grid; justify-items: center; align-content: start; gap: 0.75rem; padding: clamp(1.75rem, 3.5vw, 2.75rem) 1rem; text-align: center; }
-  .figures__item:nth-child(odd) { border-right: 1px solid var(--rule); }
-  .figures__item:nth-child(-n + 2) { border-bottom: 1px solid var(--rule); }
-  .figures dt { display: flex; align-items: baseline; gap: 0.2rem; font-family: var(--serif); font-size: clamp(3.06rem, 5.4vw, 4.68rem); font-weight: 400; line-height: 1; color: var(--pt-gold); font-variant-numeric: lining-nums tabular-nums; }
-  .figures dt small { font-size: 0.42em; color: var(--pt-gold); }
-  .figures dd { display: grid; gap: 0.3rem; margin: 0; max-width: 15rem; color: var(--pt-sand); font-size: 0.875rem; line-height: 1.5; }
-  .figures dd strong { color: var(--pt-cream); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
-  @media (min-width: 64rem) {
-    .figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .figures__item:nth-child(-n + 2) { border-bottom: 0; }
-    .figures__item:nth-child(odd) { border-right: 0; }
-    .figures__item + .figures__item { border-left: 1px solid transparent; border-image: linear-gradient(180deg, transparent, rgb(201 168 92 / 55%), transparent) 1; }
-  }
+  /* Chiffres clés : trois faits, alignés à gauche, sans effet. */
+  .figures { display: grid; gap: 2rem; margin: 0; padding-top: 2rem; border-top: 1px solid var(--rule); }
+  .figures__item { display: grid; align-content: start; gap: 0.6rem; }
+  .figures dt { display: flex; align-items: baseline; gap: 0.15rem; font-family: var(--serif); font-size: clamp(2.4rem, 4vw, 3.2rem); font-weight: 400; line-height: 1; color: var(--text-accent); font-variant-numeric: lining-nums tabular-nums; }
+  .figures dt small { font-size: 0.45em; }
+  .figures dd { display: grid; gap: 0.25rem; margin: 0; max-width: 18rem; color: var(--pt-sand); font-size: 0.9375rem; line-height: 1.5; }
+  .figures dd strong { color: var(--pt-cream); font-weight: 500; }
+  @media (min-width: 48rem) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   /* ═════ Tranquillité d'esprit : 3 × 3 lignes compactes ═════ */
-  .peace__head { display: grid; justify-items: center; gap: 1.1rem; max-width: 50rem; margin: 0 auto clamp(2.25rem, 4vw, 3.25rem); text-align: center; }
+  .peace__head { display: grid; gap: 1rem; max-width: 46rem; margin: 0 0 clamp(2.25rem, 4vw, 3.25rem); }
   .peace h2 { font-size: clamp(1.8rem, 3.24vw, 2.88rem); line-height: 1.1; }
-  /* Une phrase par ligne dès que la largeur le permet. */
-  @media (min-width: 40rem) { .peace__line { display: block; } }
-  .peace__head > p:last-child { color: var(--pt-sand); font-family: var(--serif); font-style: italic; font-size: clamp(1.03rem, 1.44vw, 1.26rem); }
   /* Carrousel à la Four Seasons : carte centrale au premier plan (photo +
      texte), voisines en retrait, plus petites et plus basses (photo seule). */
   /* Les cartes en retrait débordent sur les côtés : jamais de défilement horizontal de la page. */
@@ -171,10 +112,8 @@
   .cf__track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; }
   .cf__card { flex: 0 0 min(80vw, 26rem); scroll-snap-align: center; background: var(--pt-night); border: 1px solid rgb(201 168 92 / 35%); }
   .cf__img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-  .cf__body { display: grid; justify-items: center; gap: 0.85rem; padding: clamp(1.5rem, 3vw, 2.25rem); text-align: center; border-top: 1px solid var(--frame); }
-  .cf__num { color: var(--pt-gold); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.2em; }
+  .cf__body { display: grid; gap: 0.75rem; padding: clamp(1.5rem, 3vw, 2.25rem); border-top: 1px solid var(--frame); }
   .cf__card h3 { font-size: clamp(1.35rem, 1.98vw, 1.71rem); line-height: 1.15; color: var(--pt-cream); }
-  .cf__rule { width: 2.5rem; height: 1px; background: var(--pt-gold); }
   .cf__card p { color: var(--pt-sand); font-size: 1rem; line-height: 1.6; }
 
   /* Avec le script : cartes empilées au centre, positionnées par --x/--y/--s. */
@@ -199,7 +138,7 @@
 
   .cf__controls { position: relative; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 1rem; max-width: 34rem; margin: 1.5rem auto 0; }
   .cf__controls[hidden] { display: none; }
-  .cf__arrow { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border: 1px solid rgb(201 168 92 / 40%); background: transparent; color: var(--pt-gold); transition: border-color var(--t-base) var(--ease), background-color var(--t-base) var(--ease); }
+  .cf__arrow { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border: 1px solid rgb(201 168 92 / 40%); background: transparent; color: var(--text-accent); transition: border-color var(--t-base) var(--ease), background-color var(--t-base) var(--ease); }
   .cf__dots { display: flex; flex: 1; gap: 0.4rem; }
   .cf__dot { flex: 1; height: 2.75rem; padding: 0; border: 0; background: none; display: grid; align-items: center; }
   .cf__dot span { display: block; position: relative; height: 2px; overflow: hidden; background: rgb(201 168 92 / 22%); }
@@ -211,8 +150,7 @@
   /* ═════ Présence : six destinations, filets dorés ═════ */
   .presence__lead { max-width: 28rem; color: var(--pt-sand); font-size: 1rem; }
   .presence__list { display: grid; border-top: 1px solid transparent; border-image: var(--gold-solid) 1; }
-  .presence__list li { display: grid; grid-template-columns: 2.75rem 1fr; column-gap: 1rem; row-gap: 0.35rem; align-content: start; padding: clamp(1.5rem, 2.5vw, 2rem) clamp(0.8125rem, 1.5vw, 1.5rem); border-bottom: 1px solid var(--rule); }
-  .presence__num { grid-row: span 2; padding-top: 0.55rem; color: var(--pt-gold); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.2em; }
+  .presence__list li { display: grid; row-gap: 0.35rem; align-content: start; padding: clamp(1.5rem, 2.5vw, 2rem) clamp(0.8125rem, 1.5vw, 1.5rem); border-bottom: 1px solid var(--rule); }
   .presence h3 { font-size: clamp(1.44rem, 2.16vw, 1.89rem); }
   .presence__list p { color: var(--pt-sand); font-size: 0.9375rem; }
   @media (min-width: 52rem) {
@@ -246,14 +184,12 @@
   .tile .tile__media { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
   .tile__scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(5 10 21 / 95%) 0%, rgb(5 10 21 / 45%) 50%, rgb(5 10 21 / 5%) 100%); }
   .tile__body { position: absolute; inset: auto 0 0; display: grid; gap: 0.5rem; padding: clamp(1.25rem, 2vw, 1.75rem); }
-  .tile__num { color: var(--pt-gold); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.2em; }
   .tile__title { font-family: var(--serif); font-size: clamp(1.44rem, 1.8vw, 1.71rem); line-height: 1.1; color: var(--pt-cream); }
   .tile__text { color: var(--pt-sand); font-size: 0.875rem; line-height: 1.55; }
-  .tile__cta { justify-self: start; margin-top: 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--pt-gold); color: var(--pt-cream); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+  .tile__cta { justify-self: start; margin-top: 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--pt-gold); color: var(--pt-cream); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
   @include hover-ok {
     .tile:hover { border-color: var(--pt-gold); }
     .tile:hover .tile__media { transform: scale(1.05); }
-    .tile:hover .tile__cta { color: var(--pt-gold); }
   }
 
   /* ═════ 4 et 6. Blocs image / texte alternés ═════ */
@@ -267,7 +203,6 @@
   .split__list li { display: flex; gap: 1.25rem; align-items: baseline; padding-block: 1rem; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: clamp(1.03rem, 1.35vw, 1.22rem); line-height: 1.35; color: var(--pt-cream); }
   .split__list--publics div { display: grid; gap: 0.3rem; }
   .split__list--publics small { font-family: var(--sans); font-size: 0.875rem; line-height: 1.55; color: var(--pt-sand); }
-  .split__list span { flex: none; color: var(--pt-gold); font-family: var(--sans); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.2em; }
   @media (min-width: 64rem) {
     .split { grid-template-columns: 1fr 1fr; min-height: 40rem; }
     .split__media { min-height: 0; }
@@ -280,33 +215,28 @@
   /* ═════ 5. Comment ça marche ═════ */
   .process__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 
-  /* ═════ 7. Citation ═════ */
-  .quote__inner { display: grid; justify-items: center; gap: 1.6rem; max-width: 60rem; text-align: center; }
-  .quote blockquote { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(1.71rem, 3.42vw, 3.06rem); line-height: 1.25; color: var(--pt-cream); text-wrap: balance; }
-  .quote__audiences { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  /* ═════ 7. Professionnels : une phrase, alignée à gauche ═════ */
+  .quote__inner { display: grid; justify-items: start; gap: 1.4rem; }
+  .quote__title { max-width: 52rem; font-size: clamp(1.7rem, 3vw, 2.6rem); line-height: 1.2; }
+  .quote__audiences { color: var(--pt-sand); }
 
   /* ═════ 9. Appel final ═════ */
-  .closing { background: radial-gradient(55% 80% at 50% 0%, rgb(201 168 92 / 11%), transparent 70%), var(--pt-navy); }
-  .closing__inner { display: grid; justify-items: center; text-align: center; gap: 1.4rem; }
+  .closing { background: var(--pt-navy); }
+  .closing__inner { display: grid; justify-items: start; gap: 1.4rem; }
+  .closing__inner > * { max-width: 46rem; }
   .closing h2 { font-size: clamp(2.34rem, 4.14vw, 3.96rem); }
   .closing__inner > p:not(.kicker) { color: var(--on-surface-muted); }
 
   /* ═════ Tablette et mobile ═════ */
   /* Tablette : texte puis rangée de cinq tuiles ; pas d'indicateur de défilement. */
-  @media (max-width: 79.99rem) {
-    .hero__scroll { display: none; }
-  }
   @media (max-width: 39.99rem) {
     .hero { min-height: 0; padding-top: calc(var(--header-h) + 3.5rem); padding-bottom: 3rem; }
     .hero h1 { font-size: clamp(2.43rem, 10.8vw, 3.24rem); }
-    .hero .kicker::before, .hero .kicker::after { display: none; }
+    /* Photo chargée derrière un texte sur toute la largeur : voile plus dense. */
+    .hero__scrim { background: linear-gradient(0deg, rgb(5 10 21 / 92%) 0%, rgb(5 10 21 / 70%) 45%, rgb(5 10 21 / 55%) 100%); }
     .hero__actions { flex-direction: column; align-items: stretch; }
-    /* Trois tuiles puis deux, toujours centrées. */
-    .quick { padding-block: 1.25rem; }
-    .quick ul { gap: 0.5rem; }
-    .quick li { flex: 0 0 calc((100% - 1rem) / 3); }
-    .quick a { min-height: 6rem; gap: 0.6rem; }
-    .hero__scroll { display: none; }
+    .quick ul { gap: 0.25rem 1.25rem; }
+    .quick a { font-size: 0.875rem; }
     .section { padding-block: 3.25rem; }
     .offer__head .link-gold { order: 2; }
 
@@ -330,9 +260,8 @@
 
     /* Présence : deux colonnes compactes, numéro au-dessus du nom. */
     .presence__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .presence__list li { grid-template-columns: 1fr; row-gap: 0.3rem; padding: 1.1rem 0.85rem 1.2rem; }
+    .presence__list li { row-gap: 0.3rem; padding: 1.1rem 0.85rem 1.2rem; }
     .presence__list li:nth-child(odd) { border-right: 1px solid var(--rule); }
-    .presence__num { grid-row: auto; padding-top: 0; }
     .presence h3 { font-size: 1.22rem; }
     .presence__list p { font-size: 0.8125rem; line-height: 1.5; }
 

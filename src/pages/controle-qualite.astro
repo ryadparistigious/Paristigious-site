@@ -1,10 +1,8 @@
 ---
 import { Picture } from 'astro:assets';
 import ContentPage from '../layouts/ContentPage.astro';
-import PhotoBand from '../components/PhotoBand.astro';
 import introImage from '../assets/sprinter-vip-jour.jpg';
 import proImage from '../assets/berline-facade-palace.jpg';
-import bandImage from '../assets/berline-prestige-interieur.jpg';
 import Button from '../components/Button.astro';
 import { requestPath } from '../lib/site';
 
@@ -84,7 +82,6 @@ const checks = [
     </div>
   </section>
 
-  <PhotoBand image={bandImage} kicker="Notre exigence" quote="L’exigence, jusque dans le détail." position="center 50%" />
 
   <section class="section band-tint">
     <div class="container cq-pro">

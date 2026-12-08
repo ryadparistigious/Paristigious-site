@@ -39,7 +39,6 @@ const figures: Array<{ value: number | string; suffix: string; label: string; de
   { value: 300, suffix: '+', label: 'clients internationaux servis', detail: 'venus du monde entier' },
   { value: 24, suffix: 'h/24', label: 'assistance 7 jours sur 7', detail: 'pendant tout votre passage' },
   { value: 4, suffix: '', label: 'langues parlées', detail: 'français, anglais, espagnol et arabe' },
-  { value: 'Tout', suffix: '', label: 'type de véhicule', detail: 'de la berline à l’autocar, selon votre besoin' },
 ];
 
 
@@ -54,11 +53,11 @@ const offer: OfferItem[] = [
 
 /* Accès rapides du hero : les portes d'entrée du site. */
 const quick = [
-  { label: 'Transport', href: '/transport', icon: 'car' },
-  { label: 'Groupes', href: '/groupes-evenements', icon: 'group' },
-  { label: 'Guides', href: '/guides-visites', icon: 'guide' },
-  { label: 'Conciergerie', href: '/conciergerie-privee', icon: 'key' },
-  { label: 'Espace pro', href: '/professionnels', icon: 'pro' },
+  { label: 'Transport', href: '/transport' },
+  { label: 'Groupes & événements', href: '/groupes-evenements' },
+  { label: 'Guides & visites', href: '/guides-visites' },
+  { label: 'Conciergerie', href: '/conciergerie-privee' },
+  { label: 'Espace professionnels', href: '/professionnels' },
 ];
 
 const process = [
@@ -91,8 +90,6 @@ const peace = [
   { title: 'L’expérience d’un local.', body: 'Notre connaissance de Paris et de ses alentours, plutôt que tout découvrir seul sur internet.', image: peaceLocal, alt: 'SUV de couleur claire stationné devant un immeuble haussmannien' },
 ];
 
-
-const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
 ---
 
 <Base title="Maison de transport privée à Paris" description={site.description} overHero>
@@ -112,44 +109,25 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
     <div class="container hero__inner">
       <div class="hero__text">
         <p class="kicker">{site.label}</p>
-        <h1 id="hero-title">Votre relais de confiance <em>à Paris.</em></h1>
+        <h1 id="hero-title">Votre relais de confiance à Paris.</h1>
         <p class="hero__copy">Pour chaque demande, nous sélectionnons le transporteur partenaire adapté et coordonnons votre prestation à&nbsp;Paris.</p>
         <div class="hero__actions"><Button href={requestPath} variant="brass" arrow>Faire une demande</Button><Button href="/professionnels" variant="outline" arrow>Espace professionnels</Button></div>
       </div>
 
       <nav class="quick" aria-label="Accès rapides">
         <ul>
-          {quick.map((q) => (
-            <li>
-              <a href={q.href}>
-                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-                  {q.icon === 'car' && <><path d="M3 15.5V12l2.2-4.4A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.1L21 12v3.5a1 1 0 0 1-1 1h-1" /><path d="M5 16.5H4a1 1 0 0 1-1-1M3 12h18M9 16.5h6" /><circle cx="7" cy="16.5" r="1.8" /><circle cx="17" cy="16.5" r="1.8" /></>}
-                  {q.icon === 'group' && <><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5" /><circle cx="17" cy="9" r="2.3" /><path d="M15.5 14.2c2.5-.3 4.4 1.5 5 4.3" /></>}
-                  {q.icon === 'guide' && <><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" /><path d="M9 4v14M15 6v14" /></>}
-                  {q.icon === 'key' && <><circle cx="8" cy="12" r="4" /><path d="M12 12h9M18 12v3M21 12v2" /></>}
-                  {q.icon === 'pro' && <><rect x="3" y="7.5" width="18" height="12" rx="1" /><path d="M9 7.5V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18" /></>}
-                </svg>
-                <span>{q.label}</span>
-              </a>
-            </li>
-          ))}
+          {quick.map((q) => <li><a href={q.href}>{q.label}</a></li>)}
         </ul>
       </nav>
     </div>
 
-    <a class="hero__scroll" href="#role">
-      <span class="hero__scroll-line" aria-hidden="true"></span>
-      <span>Faites défiler pour découvrir</span>
-    </a>
   </section>
 
   <!-- 2. NOTRE RÔLE : chiffres clés et avantages -->
   <section class="section intro" id="role">
     <div class="container">
       <div class="intro__head" data-reveal>
-        <div class="ornament" aria-hidden="true"><span></span></div>
-        <p class="kicker kicker--center">Notre rôle</p>
-        <h2>Une demande. <em>Nous gérons tout.</em></h2>
+        <div><p class="kicker">Notre rôle</p><h2>Une demande, et nous gérons le reste.</h2></div>
         <p class="intro__text">Vous exprimez un besoin, une seule fois. Nous trouvons rapidement le bon véhicule auprès de notre réseau de transporteurs partenaires, puis nous prenons en charge chaque détail de la prestation : de votre côté, il n’y a plus rien à gérer.</p>
       </div>
 
@@ -170,9 +148,8 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
   <section class="section peace" id="tranquillite">
     <div class="container">
       <div class="peace__head" data-reveal>
-        <p class="kicker kicker--center">L’esprit tranquille</p>
-        <h2><span class="peace__line">Vous n’avez plus à chercher.</span> <span class="peace__line">Vous n’avez plus à vous inquiéter.</span> <em class="peace__line">Vous avez Paristigious.</em></h2>
-        <p>Votre séjour à Paris, sans prise de tête.</p>
+        <p class="kicker">L’esprit tranquille</p>
+        <h2>Votre séjour à Paris, sans rien avoir à chercher ni à surveiller.</h2>
       </div>
       <div class="cf" data-coverflow tabindex="0" aria-roledescription="carrousel" aria-label="Pourquoi l’esprit tranquille">
         <ol class="cf__track">
@@ -180,9 +157,7 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
             <li class="cf__card" data-cf-card>
               <Picture class="cf__img" src={item.image} alt={item.alt} widths={[400, 640, 800]} sizes="(min-width: 40rem) 26rem, 80vw" formats={['avif', 'webp']} loading="lazy" decoding="async" />
               <div class="cf__body">
-                <span class="cf__num">{String(i + 1).padStart(2, '0')} / {String(peace.length).padStart(2, '0')}</span>
                 <h3>{item.title}</h3>
-                <span class="cf__rule" aria-hidden="true"></span>
                 <p>{item.body}</p>
               </div>
             </li>
@@ -209,13 +184,12 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
   <section class="section presence band-night" id="presence">
     <div class="container">
       <div class="offer__head" data-reveal>
-        <div><p class="kicker">Notre présence</p><h2>Partout en France, <em>jusqu’à Monaco et Marbella.</em></h2></div>
+        <div><p class="kicker">Notre présence</p><h2>Partout en France, jusqu’à Monaco et Marbella.</h2></div>
         <p class="presence__lead">Où que vous soyez attendu, nous trouvons le partenaire sur place et coordonnons la prestation avec la même exigence qu’à Paris.</p>
       </div>
       <ul class="presence__list">
         {site.destinations.map((d, i) => (
-          <li data-reveal data-reveal-delay={(i % 3) * 70} data-spotlight>
-            <span class="presence__num">{String(i + 1).padStart(2, '0')}</span>
+          <li data-reveal data-reveal-delay={(i % 3) * 70}>
             {/* Un nom composé ne se coupe jamais à son trait d'union. */}
             <h3>{d.name.split(/(\S*-\S*)/).map((part) => (part.includes('-') ? <span class="nowrap">{part}</span> : part))}</h3>
             <p>{d.detail}</p>
@@ -239,7 +213,6 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
               <Picture class="tile__media" src={item.image} alt={item.alt} widths={[400, 640, 800]} sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 90vw" formats={['avif', 'webp']} />
               <span class="tile__scrim"></span>
               <span class="tile__body">
-                <span class="tile__num">0{i + 1}</span>
                 <span class="tile__title">{item.label}</span>
                 <span class="tile__text">{item.text}</span>
                 <span class="tile__cta">Découvrir</span>
@@ -260,7 +233,7 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
       <p class="kicker">Pour qui</p>
       <h2>Un seul interlocuteur. Toutes les solutions.</h2>
       <ul class="split__list split__list--publics">
-        {publics.map((p, i) => <li><span>0{i + 1}</span><div><strong>{p.who}</strong><small>{p.what}</small></div></li>)}
+        {publics.map((p) => <li><div><strong>{p.who}</strong><small>{p.what}</small></div></li>)}
       </ul>
     </div>
   </section>
@@ -269,7 +242,7 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
   <section class="section process" id="comment">
     <div class="container">
       <div class="offer__head" data-reveal>
-        <div><p class="kicker">Comment ça marche</p><h2>Vous demandez. <em>Nous orchestrons.</em></h2></div>
+        <div><p class="kicker">Comment ça marche</p><h2>De la demande au jour&nbsp;J.</h2></div>
         <a class="link-gold" href="/comment-ca-marche"><span>Le détail du fonctionnement</span><span aria-hidden="true">→</span></a>
       </div>
       <ol class="rows">
@@ -303,10 +276,9 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
   <!-- 7. CITATION centrée : pour les professionnels -->
   <section class="section quote" id="professionnels">
     <div class="container quote__inner" data-reveal>
-      <div class="ornament" aria-hidden="true"><span></span></div>
-      <p class="kicker kicker--center">Pour les professionnels</p>
-      <blockquote>« Vous gardez la relation client. Nous trouvons les transporteurs adaptés et coordonnons vos déplacements à&nbsp;Paris. »</blockquote>
-      <ul class="quote__audiences">{audiences.map((a) => <li class="tag-frame">{a}</li>)}</ul>
+      <p class="kicker">Pour les professionnels</p>
+      <h2 class="quote__title">Vous gardez la relation client. Nous trouvons les transporteurs adaptés et coordonnons vos déplacements à&nbsp;Paris.</h2>
+      <p class="quote__audiences">Agences, DMC, hôtels, conciergeries et entreprises.</p>
       <Button href="/professionnels" variant="navy" arrow>Espace professionnels</Button>
     </div>
   </section>
@@ -327,9 +299,8 @@ const audiences = ['Agences', 'DMC', 'Hôtels', 'Conciergeries', 'Entreprises'];
   <!-- 9. APPEL FINAL -->
   <section class="section closing on-dark">
     <div class="container closing__inner" data-reveal>
-      <div class="ornament" aria-hidden="true"><span></span></div>
-      <p class="kicker kicker--center">Votre prochaine demande</p>
-      <h2>On s’occupe de tout, <em>vous profitez de Paris.</em></h2>
+      <p class="kicker">Votre prochaine demande</p>
+      <h2>On s’occupe de tout, vous profitez de Paris.</h2>
       <p>Décrivez votre besoin : nous revenons vers vous avec une proposition détaillée.</p>
       <Button href={requestPath} variant="brass" size="lg" arrow>Faire une demande</Button>
     </div>

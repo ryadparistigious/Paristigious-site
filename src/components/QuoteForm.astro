@@ -57,7 +57,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     <!-- ─── ÉTAPE 1 ─── -->
     <fieldset class="step" data-step="1">
       <legend class="step__legend">
-        <span class="step__num">01</span>
+        
         Quel est votre besoin ?
       </legend>
       <p class="step__hint">
@@ -90,7 +90,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     <!-- ─── ÉTAPE 2 ─── -->
     <fieldset class="step" data-step="2">
       <legend class="step__legend">
-        <span class="step__num">02</span>
+        
         Les détails
       </legend>
       <p class="step__hint">
@@ -114,7 +114,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     <!-- ─── ÉTAPE 3 ─── -->
     <fieldset class="step" data-step="3">
       <legend class="step__legend">
-        <span class="step__num">03</span>
+        
         Vos coordonnées
       </legend>
 
@@ -277,8 +277,8 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   }
 
   .progress li span {
-    font-family: var(--serif);
-    font-style: italic;
+    font-family: var(--sans);
+    font-weight: 500;
     font-size: 0.875rem;
     letter-spacing: 0;
     text-transform: none;
@@ -291,7 +291,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   }
 
   .progress li[data-state='current'] span {
-    color: var(--accent);
+    color: var(--text-accent);
   }
 
   /* Sur petit écran, seul le libellé de l'étape en cours est écrit ; les
@@ -340,8 +340,8 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     font-size: 0.875rem;
     font-family: var(--sans);
     font-weight: 600;
-    letter-spacing: 0.18em;
-    color: var(--accent);
+    letter-spacing: 0.08em;
+    color: var(--text-accent);
   }
 
   .step__hint {
@@ -497,9 +497,9 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     margin-block-end: 1rem;
     font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--text-accent);
   }
 
   .grid {
@@ -529,7 +529,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   }
 
   .consent a {
-    color: var(--accent);
+    color: var(--text-accent);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -560,9 +560,9 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
     margin-block-end: 0.85rem;
     font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--text-accent);
   }
 
   .recap :global(dl) {
@@ -649,7 +649,7 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   }
 
   .ns-note a {
-    color: var(--accent);
+    color: var(--text-accent);
     text-decoration: underline;
   }
 
@@ -716,9 +716,9 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   }
 
   .done__next span {
-    font-family: var(--serif);
-    font-style: italic;
-    color: var(--accent);
+    font-family: var(--sans);
+    font-weight: 500;
+    color: var(--text-accent);
     flex: none;
   }
 
@@ -765,9 +765,9 @@ const wa = whatsappHref('envoyer une demande sur-mesure');
   .send-fallback span {
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--text-accent);
   }
 
   .done__actions {

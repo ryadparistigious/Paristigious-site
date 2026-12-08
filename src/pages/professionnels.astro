@@ -174,7 +174,6 @@ const proFaq = [
         {
           benefits.map((b, i) => (
             <li data-reveal data-reveal-delay={(i % 3) * 50} data-spotlight>
-              <span class="numeral">{String(i + 1).padStart(2, '0')}</span>
               <h3>{b.title}</h3>
               <p class="muted">{b.body}</p>
               {b.link && <a class="benefits__link" href={b.link}>Nos contrôles qualité <span aria-hidden="true">→</span></a>}
@@ -185,7 +184,7 @@ const proFaq = [
     </div>
   </section>
 
-  <PhotoBand image={bandImage} kicker="Espace professionnels" quote="Vous gardez la relation client. Nous gérons tout le reste." position="center 66%" />
+  <PhotoBand image={bandImage} alt="Berline noire haut de gamme sur un chemin bordé de verdure" kicker="Espace professionnels" quote="Vous gardez la relation client. Nous gérons tout le reste." reverse />
 
   <section class="section process" id="processus">
     <div class="container">
@@ -449,9 +448,9 @@ const proFaq = [
   .profiles__sector {
     font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--text-accent);
   }
 
   .profiles__grid h3 {
@@ -493,7 +492,7 @@ const proFaq = [
     min-block-size: 2.75rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--text-accent);
   }
 
   .benefits__list h3 {
@@ -529,10 +528,11 @@ const proFaq = [
     padding-block-end: 1rem;
     margin-block-end: 1.1rem;
     border-block-end: 1px solid var(--accent);
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: var(--step-2);
-    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-accent);
   }
 
   .process__list h3 {
@@ -610,9 +610,9 @@ const proFaq = [
   .contact__channels span {
     font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--text-accent);
   }
 
   .contact__channels p {

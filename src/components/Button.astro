@@ -113,8 +113,8 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, full && 'btn--full', 
   .btn--ghost {
     padding-inline: 0;
     min-block-size: 2.25rem;
-    color: var(--accent);
-    letter-spacing: 0.14em;
+    color: var(--text-accent);
+    letter-spacing: 0.08em;
   }
 
   /* Le hover n'est appliqué que sur pointeur fin : sur mobile, un bouton
@@ -128,12 +128,12 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, full && 'btn--full', 
     .btn--navy:hover {
       background: var(--navy-700);
       border-color: var(--pt-gold);
-      color: var(--pt-gold);
+      color: var(--text-accent);
     }
 
     .btn--outline:hover {
       border-color: var(--accent);
-      color: var(--accent);
+      color: var(--text-accent);
     }
 
     .btn:hover .btn__arrow {

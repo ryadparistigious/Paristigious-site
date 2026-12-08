@@ -1,8 +1,8 @@
 ---
 /**
- * Bande photo pleine largeur, avec une phrase forte facultative au centre.
- * Elle aère les pages longues entre deux sections de texte ; le voile
- * bleu nuit garde la phrase lisible quelle que soit la photo.
+ * Photo + phrase forte, côte à côte. Les photos du site sont en portrait :
+ * elles sont toujours montrées entières, jamais recadrées en bandeau
+ * pleine largeur (où l'on ne reconnaissait plus le sujet).
  */
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -12,69 +12,86 @@ interface Props {
   alt?: string;
   kicker?: string;
   quote?: string;
-  /** Cadrage de la photo (object-position). */
-  position?: string;
+  /** Phrase d'appui facultative sous la phrase forte. */
+  note?: string;
+  /** Photo à droite plutôt qu'à gauche. */
+  reverse?: boolean;
 }
 
-const { image, alt = '', kicker, quote, position = 'center 55%' } = Astro.props;
+const { image, alt = '', kicker, quote, note, reverse = false } = Astro.props;
 ---
 
-<section class="photo-band" style={`--pos: ${position}`}>
-  <Picture class="photo-band__img" src={image} alt={alt} widths={[640, 1280, 1920]} sizes="100vw" formats={['avif', 'webp']} />
-  <span class="photo-band__scrim"></span>
-  {
-    (kicker || quote) && (
-      <div class="container photo-band__inner" data-reveal>
-        <div class="ornament" aria-hidden="true"><span></span></div>
-        {kicker && <p class="kicker kicker--center">{kicker}</p>}
-        {quote && <p class="photo-band__quote">{quote}</p>}
-      </div>
-    )
-  }
+<section class:list={['photo-band', 'band-night', reverse && 'photo-band--reverse']}>
+  <div class="container photo-band__inner">
+    <figure class="photo-band__media" data-reveal>
+      <Picture src={image} alt={alt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 36vw, 100vw" formats={['avif', 'webp']} />
+    </figure>
+    {
+      (kicker || quote) && (
+        <div class="photo-band__text" data-reveal data-reveal-delay="60">
+          {kicker && <p class="kicker">{kicker}</p>}
+          {quote && <p class="photo-band__quote">{quote}</p>}
+          {note && <p class="photo-band__note">{note}</p>}
+        </div>
+      )
+    }
+  </div>
 </section>
 
 <style lang="scss">
   .photo-band {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: clamp(20rem, 40vw, 30rem);
-    padding-block: 4rem;
-    isolation: isolate;
-    overflow: clip;
-  }
-
-  .photo-band :global(.photo-band__img) {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--pos);
-  }
-
-  .photo-band__scrim {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(60% 70% at 50% 50%, rgb(5 10 21 / 72%), rgb(5 10 21 / 42%));
+    padding-block: clamp(3.5rem, 8vw, 6rem);
   }
 
   .photo-band__inner {
     display: grid;
-    justify-items: center;
-    gap: 1.2rem;
-    max-width: 52rem;
-    text-align: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .photo-band__media {
+    margin: 0;
+    max-width: 30rem;
+  }
+
+  .photo-band__media :global(img) {
+    width: 100%;
+    height: auto;
+    max-height: 38rem;
+    object-fit: cover;
+  }
+
+  .photo-band__text {
+    display: grid;
+    gap: 1.25rem;
   }
 
   .photo-band__quote {
+    max-width: 32rem;
     font-family: var(--serif);
-    font-style: italic;
-    font-size: clamp(1.62rem, 3.06vw, 2.7rem);
-    line-height: 1.2;
+    font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+    line-height: 1.15;
     color: var(--pt-cream);
     text-wrap: balance;
+  }
+
+  .photo-band__note {
+    max-width: 28rem;
+    color: var(--on-surface-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .photo-band__inner {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+
+    .photo-band--reverse .photo-band__inner {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    }
+
+    .photo-band--reverse .photo-band__media {
+      order: 2;
+      justify-self: end;
+    }
   }
 </style>

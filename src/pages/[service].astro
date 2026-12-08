@@ -106,7 +106,7 @@ const sections = data.navOrder ?? [
         <span aria-current="page">{data.title}</span>
       </nav>
       <p class="kicker">
-        {parent ? `${parent.data.title} — ${data.title}` : `N° ${String(data.order).padStart(2, '0')} — ${data.title}`}
+        {parent ? `${parent.data.title} — ${data.title}` : data.title}
       </p>
       <h1>{data.headline}{data.headlineEm && <><br /><em>{data.headlineEm}</em></>}</h1>
       <p class="hero__tag">{data.tagline}</p>
@@ -144,7 +144,6 @@ const sections = data.navOrder ?? [
         {
           data.highlights.map((h, i) => (
             <li data-reveal data-reveal-delay={i * 60} data-spotlight>
-              <span class="numeral">{String(i + 1).padStart(2, '0')}</span>
               <h2>{h.title}</h2>
               <p class="muted">{h.body}</p>
             </li>
@@ -206,7 +205,6 @@ const sections = data.navOrder ?? [
                   <span class="car__range">{car.range}</span>
                 </div>
                 <div class="car__meta">
-                  <span class="car__num">{String(i + 1).padStart(2, '0')}</span>
                   <h3>{car.name}</h3>
                   <p>{car.text}</p>
                   <p class="car__capacity">{car.capacity}</p>
@@ -274,17 +272,19 @@ const sections = data.navOrder ?? [
               </h2>
               <p>{s.body}</p>
             </div>
+          </div>
+          <div class="extra__aside">
+            {s.points.length > 0 && (
+              <ul class:list={[s.style === 'chips' ? 'tags' : 'extra__points']} data-reveal data-reveal-delay="60">
+                {s.points.map((point) => <li>{point}</li>)}
+              </ul>
+            )}
             {s.image && (
               <figure class="extra__figure" data-reveal data-reveal-delay="120">
                 <Picture src={s.image} alt={s.imageAlt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 45vw, 100vw" formats={['avif', 'webp']} />
               </figure>
             )}
           </div>
-          {s.points.length > 0 && (
-            <ul class:list={[s.style === 'chips' ? 'tags' : 'extra__points']} data-reveal data-reveal-delay="60">
-              {s.points.map((point) => <li>{point}</li>)}
-            </ul>
-          )}
         </div>
       </section>
     ))
@@ -336,7 +336,6 @@ const sections = data.navOrder ?? [
       </>
     )}
     <div class="container cta__inner" data-reveal>
-      <div class="ornament" aria-hidden="true"><span></span></div>
       <p class="kicker kicker--plain">Passer à la suite</p>
       <h2>Parlons de<br /><em>votre demande.</em></h2>
       <p class="muted">
@@ -372,7 +371,6 @@ const sections = data.navOrder ?? [
     <span class="next__scrim"></span>
     <span class="container next__body">
       <span class="next__label">{parent ? 'Toute l’offre' : 'À découvrir aussi'}</span>
-      <span class="next__num">{String(next.data.order).padStart(2, '0')}</span>
       <span class="next__title">{next.data.title}</span>
       <span class="next__arrow" aria-hidden="true">→</span>
     </span>
@@ -505,12 +503,12 @@ const sections = data.navOrder ?? [
 
   @include hover-ok {
     .crumbs a:hover {
-      color: var(--brass-400);
+      color: var(--text-accent);
     }
   }
 
   .hero .kicker {
-    color: var(--brass-400);
+    color: var(--text-accent);
     text-shadow: 0 1px 10px rgb(5 13 25 / 85%);
   }
 
@@ -686,11 +684,16 @@ const sections = data.navOrder ?? [
     gap: 0.6rem;
   }
 
+  /* Lieux et cas d'usage : une énumération lisible, pas des pastilles. */
   .tags li {
-    padding: 0.6rem 1.15rem;
-    border: 1px solid rgb(201 168 92 / 35%);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     color: var(--on-surface-muted);
+  }
+
+  .tags li:not(:last-child)::after {
+    content: '·';
+    margin-inline-start: 0.6rem;
+    color: var(--pt-taupe);
   }
 
   .includes__note {
@@ -736,7 +739,7 @@ const sections = data.navOrder ?? [
   .usages__arrow {
     grid-column: 2;
     grid-row: 1 / span 2;
-    color: var(--brass-400);
+    color: var(--text-accent);
     transition: transform var(--t-base) var(--ease-out);
   }
 
@@ -780,17 +783,16 @@ const sections = data.navOrder ?? [
     display: flex;
     gap: 0.75rem;
     align-items: baseline;
-    color: var(--accent);
+    color: var(--text-accent);
     font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
   .paths__label span {
     font-family: var(--serif);
     font-size: 1.2rem;
-    font-style: italic;
     font-weight: 400;
     letter-spacing: 0;
   }
@@ -816,10 +818,12 @@ const sections = data.navOrder ?? [
   }
 
   .paths__points li::before {
-    content: '✦';
-    color: var(--accent);
-    font-size: 0.8125rem;
-    line-height: 1.9;
+    content: '';
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 1px;
+    margin-block-start: 0.8em;
+    background: var(--pt-gold);
   }
 
   /* ═══════════ SECTIONS ANCRÉES ═══════════ */
@@ -851,6 +855,11 @@ const sections = data.navOrder ?? [
     color: var(--on-surface-muted);
   }
 
+  .extra__aside {
+    display: grid;
+    gap: var(--s-4);
+  }
+
   .extra__points {
     display: grid;
   }
@@ -868,11 +877,12 @@ const sections = data.navOrder ?? [
   }
 
   .extra__points li::before {
-    content: '✦';
+    content: '';
     flex: none;
-    color: var(--accent);
-    font-size: 0.875rem;
-    line-height: 1.9;
+    inline-size: 0.75rem;
+    block-size: 1px;
+    margin-block-start: 0.8em;
+    background: var(--pt-gold);
   }
 
   /* ═══════════ ORGANISATION ═══════════ */
@@ -893,10 +903,11 @@ const sections = data.navOrder ?? [
     padding-block-end: 1rem;
     margin-block-end: 1.1rem;
     border-block-end: 1px solid var(--accent);
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: var(--step-2);
-    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-accent);
   }
 
   .steps__list h3 {
@@ -929,7 +940,7 @@ const sections = data.navOrder ?? [
   }
 
   .faq-block a {
-    color: var(--accent);
+    color: var(--text-accent);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -955,15 +966,6 @@ const sections = data.navOrder ?? [
     object-fit: cover;
   }
 
-  /* Liseré doré intérieur, à la manière d'un passe-partout. */
-  .approach__figure::after,
-  .extra__figure::after {
-    content: '';
-    position: absolute;
-    inset: 0.75rem;
-    border: 1px solid rgb(201 168 92 / 45%);
-    pointer-events: none;
-  }
 
   .extra__side {
     display: grid;
@@ -1053,10 +1055,10 @@ const sections = data.navOrder ?? [
     padding: 0.35rem 0.7rem;
     background: rgb(5 10 21 / 78%);
     border: 1px solid var(--frame);
-    color: var(--pt-gold);
+    color: var(--text-accent);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
@@ -1070,10 +1072,10 @@ const sections = data.navOrder ?? [
   }
 
   .car__num {
-    color: var(--pt-gold);
+    color: var(--text-accent);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.08em;
   }
 
   .car h3 {
@@ -1127,10 +1129,10 @@ const sections = data.navOrder ?? [
   }
 
   .fleet__ranges-label {
-    color: var(--pt-gold);
+    color: var(--text-accent);
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
@@ -1161,7 +1163,7 @@ const sections = data.navOrder ?? [
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(60% 70% at 50% 50%, rgb(5 10 21 / 82%), rgb(5 10 21 / 64%));
+    background: rgb(5 10 21 / 78%);
   }
 
   /* ─── Bloc d'appel ─── */
@@ -1228,19 +1230,13 @@ const sections = data.navOrder ?? [
 
   .next__label {
     grid-column: 1 / -1;
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.2em;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--brass-400);
+    color: var(--text-accent);
   }
 
-  .next__num {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: var(--step-2);
-    color: var(--brass-400);
-  }
 
   .next__title {
     font-family: var(--serif);
@@ -1251,7 +1247,7 @@ const sections = data.navOrder ?? [
 
   .next__arrow {
     font-size: 1.5rem;
-    color: var(--brass-400);
+    color: var(--text-accent);
     transition: transform var(--t-base) var(--ease-out);
   }
 

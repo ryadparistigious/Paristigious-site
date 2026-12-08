@@ -117,14 +117,6 @@ const posterImg = await getImage({ src: poster, width: 720, format: 'webp' });
     border: 1px solid rgb(201 168 92 / 35%);
   }
 
-  /* Liseré doré intérieur, comme les photos des pages de l'offre. */
-  .video-loop__frame::after {
-    content: '';
-    position: absolute;
-    inset: 0.75rem;
-    border: 1px solid rgb(201 168 92 / 45%);
-    pointer-events: none;
-  }
 
   video {
     display: block;
