@@ -17,7 +17,7 @@ export function initMobileMenu(): void {
   const open = () => {
     dialog.showModal();
     toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-label', 'Fermer le menu');
+    toggle.setAttribute('aria-label', toggle.dataset.labelClose ?? 'Close menu');
     // Compense la disparition de la scrollbar pour éviter tout décalage (CLS).
     const gap = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.paddingInlineEnd = gap > 0 ? `${gap}px` : '';
@@ -31,7 +31,7 @@ export function initMobileMenu(): void {
   // `close` est émis aussi bien par Escape que par dialog.close().
   dialog.addEventListener('close', () => {
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Ouvrir le menu');
+    toggle.setAttribute('aria-label', toggle.dataset.labelOpen ?? 'Open menu');
     document.body.style.overflow = '';
     document.body.style.paddingInlineEnd = '';
   });

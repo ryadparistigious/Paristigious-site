@@ -4,7 +4,8 @@ import { ogPages, ogDefault } from '../../scripts/og-pages.mjs';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BackToTop from '../components/BackToTop.astro';
-import { site, publicPath } from '../lib/site';
+import { site, siteText, publicPath } from '../lib/site';
+import { useLang, routeKey, alternate, routes } from '../lib/i18n';
 import '../styles/global.scss';
 
 interface Props {
@@ -32,14 +33,27 @@ const {
   ctaNeed,
 } = Astro.props;
 
+const { lang, t } = useLang(Astro.url);
+const text = siteText(lang);
+
 // Un seul format de titre sur tout le site : « Titre | Paristigious ».
 const fullTitle = `${title} | ${site.name}`;
 
 const canonical = new URL(publicPath(Astro.url.pathname), Astro.site);
 // Aperçu de lien (WhatsApp, LinkedIn, Facebook…) : 1200 × 630, généré au build.
-const pageSlug = Astro.url.pathname.replace(/^\/|\/$/g, '').replace(/\.html$/, '');
-const pageOg = ogPages[pageSlug];
-const og = pageOg ? { src: `/og/${pageSlug}.jpg`, alt: pageOg.alt } : { src: ogDefault.path, alt: ogDefault.alt };
+// Les aperçus sont rangés sous la clé française de la page, communs aux deux langues.
+const key = routeKey(Astro.url.pathname);
+const pageSlug = key.replace(/^\//, '');
+const pageOg = (ogPages as Record<string, { alt: string; altEn: string }>)[pageSlug];
+const og = pageOg
+  ? { src: `/og/${pageSlug}.jpg`, alt: t(pageOg.alt, pageOg.altEn) }
+  : { src: ogDefault.path, alt: t(ogDefault.alt, ogDefault.altEn) };
+
+// Versions linguistiques de la page, pour les moteurs (hreflang). La 404
+// n'en a pas : elle n'est pas indexée.
+const alternates = routes[key] && key !== '/404'
+  ? (['en', 'fr'] as const).map((l) => ({ lang: l, href: new URL(alternate(Astro.url.pathname, l), Astro.site).href }))
+  : [];
 const ogUrl = new URL(ogImage ?? og.src, Astro.site);
 
 const c = site.company;
@@ -49,7 +63,8 @@ const jsonLd = {
   name: site.name,
   legalName: c.legalName,
   url: site.url,
-  description: site.description,
+  description: text.description,
+  inLanguage: lang,
   email: site.email,
   ...(site.phone ? { telephone: site.phone } : {}),
   address: {
@@ -78,7 +93,7 @@ const jsonLd = {
 };---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -86,6 +101,8 @@ const jsonLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
     {noindex && <meta name="robots" content="noindex, follow" />}
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {!noindex && alternates[0] && <link rel="alternate" hreflang="x-default" href={alternates[0].href} />}
     <meta name="theme-color" content="#0b1426" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -93,7 +110,8 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={t('fr_FR', 'en_GB')} />
+    <meta property="og:locale:alternate" content={t('en_GB', 'fr_FR')} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -122,7 +140,7 @@ const jsonLd = {
   </head>
 
   <body>
-    <a class="skip-link" href="#main">Aller au contenu</a>
+    <a class="skip-link" href="#main">{t('Aller au contenu', 'Skip to content')}</a>
     <Header overHero={overHero} need={ctaNeed} />
 
     <main id="main" tabindex="-1">

@@ -1,0 +1,135 @@
+---
+import { Picture } from 'astro:assets';
+import ContentPage from '../../layouts/ContentPage.astro';
+import introImage from '../../assets/sprinter-vip-jour.jpg';
+import proImage from '../../assets/berline-facade-palace.jpg';
+import Button from '../../components/Button.astro';
+import { requestPath } from '../../lib/site';
+import { useLang } from '../../lib/i18n';
+
+/*
+ * Preuve de sérieux du modèle. Seuls les éléments du brief sont affirmés ;
+ * ce qui dépend des contrats et des documents des partenaires n'est pas
+ * affiché tant que l'avocat ne l'a pas validé. À rétablir une fois confirmé :
+ *  - « Droit de contrôle qualité prévu au contrat avec chaque partenaire »
+ *  - « Vérification des documents des partenaires : licences, assurances,
+ *    cartes professionnelles »
+ */
+const { t } = useLang(Astro.url);
+
+const checks = [
+  { title: t('Présentation', 'Presentation'), body: t('Tenue du chauffeur, accueil, discrétion attendue par votre clientèle.', 'Driver’s attire, welcome, the discretion your clients expect.') },
+  { title: t('Ponctualité', 'Punctuality'), body: t('Respect des horaires et des points de rendez-vous convenus.', 'Keeping to the agreed times and meeting points.') },
+  { title: t('Véhicules', 'Vehicles'), body: t('État et conformité du véhicule avec la gamme proposée.', 'Condition of the vehicle and its match with the range offered.') },
+  { title: t('Respect des consignes', 'Following instructions'), body: t('Application des consignes transmises par Paristigious au partenaire.', 'Application of the instructions passed on by Paristigious to the partner.') },
+];
+---
+
+<ContentPage
+  title={t('Contrôle qualité', 'Quality control')}
+  kicker={t('Contrôle qualité', 'Quality control')}
+  image={introImage}
+  imageAlt={t('Sprinter VIP noir stationné de jour dans une rue de Paris', 'Black Sprinter VIP parked in a Paris street by day')}
+  imagePosition="center 70%"
+  description={t('Une exigence constante, vérifiée sur le terrain : des collaborateurs mobilisables à Paris contrôlent présentation, ponctualité, véhicules et respect des consignes chez nos partenaires.', 'Consistently high standards, verified on site: team members available in Paris check presentation, punctuality, vehicles and adherence to instructions among our partners.')}
+>
+  <h1 slot="intro"><span class="ln"><span>{t('Une exigence constante,', 'Consistent standards,')}</span></span> <span class="ln"><span><em>{t('vérifiée sur le terrain.', 'verified on site.')}</em></span></span></h1>
+  <p class="lead" slot="intro">
+    {t(
+      'Des collaborateurs mobilisables à Paris réalisent des contrôles sur le terrain auprès de nos partenaires, pour préserver un niveau de service constant.',
+      'Team members available in Paris carry out on-site checks with our partners, to keep the level of service consistent.',
+    )}
+  </p>
+
+  <section class="section surface-light">
+    <div class="container">
+      <div class="block-head" data-reveal>
+        <p class="kicker">{t('Ce qui est vérifié', 'What is checked')}</p>
+        <h2>{t('Quatre points,', 'Four points,')}<br /><em>{t('à chaque contrôle.', 'at every check.')}</em></h2>
+      </div>
+      <ol class="steps-list steps-list--4" data-timeline>
+        {
+          checks.map((c, i) => (
+            <li>
+              <span class="steps-list__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-dark band-dark">
+    <div class="container">
+      <div class="block-head" data-reveal>
+        <p class="kicker">{t('Comment', 'How')}</p>
+        <h2>{t('Le contrôle fait partie', 'Checks are part')}<br /><em>{t('de la coordination.', 'of the coordination.')}</em></h2>
+      </div>
+      <div class="duo" data-reveal>
+        <div>
+          <h3>{t('Sur le terrain', 'On site')}</h3>
+          <ul class="ticks">
+            <li>{t('Des collaborateurs mobilisables à Paris, présents lors de prestations de nos partenaires', 'Team members available in Paris, present during our partners’ services')}</li>
+            <li>{t('Un contrôle éventuel prévu dans le suivi de la prestation', 'A possible check built into the service follow-up')}</li>
+            <li>{t('Un retour d’expérience après la prestation', 'Feedback after the service')}</li>
+          </ul>
+        </div>
+        <div>
+          <h3>{t('Dans le cadre des partenariats', 'Within our partnerships')}</h3>
+          <ul class="ticks">
+            <li>{t('Des transporteurs partenaires sélectionnés selon la gamme et le niveau de service attendu', 'Partner transport companies selected for their range and the expected level of service')}</li>
+            <li>{t('Les constats et vos retours nourrissent la sélection des partenaires', 'Findings and your feedback inform how partners are selected')}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section band-tint surface-ivory">
+    <div class="container cq-pro">
+      <div>
+      <div class="block-head" data-reveal>
+        <p class="kicker">{t('Pour les professionnels', 'For professionals')}</p>
+        <h2>{t('Votre niveau de service,', 'Your level of service,')}<br /><em>{t('préservé.', 'preserved.')}</em></h2>
+        <p>
+          {t(
+            'Vos clients restent les vôtres : le contrôle sur le terrain aide à préserver auprès d’eux la constance que vous leur promettez, quel que soit le partenaire retenu.',
+            'Your clients remain yours: on-site checks help maintain the consistency you promise them, whichever partner is chosen.',
+          )}
+        </p>
+      </div>
+      <Button href="/professionnels" variant="navy" arrow>{t('Espace professionnels', 'For businesses')}</Button>
+      </div>
+      <figure class="framed-photo" data-reveal>
+        <Picture src={proImage} alt={t('Berline de prestige devant la façade d’un palace parisien', 'Prestige sedan in front of the façade of a Parisian palace hotel')} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section final on-dark">
+    <div class="container final__inner" data-reveal>
+      <p class="kicker kicker--plain">{t('Votre demande', 'Your request')}</p>
+      <h2>{t('L’exigence,', 'High standards,')}<br /><em>{t('jusque dans le détail.', 'down to the last detail.')}</em></h2>
+      <p>{t('Décrivez votre besoin : nous revenons vers vous avec une proposition détaillée.', 'Tell us what you need: we will come back to you with a detailed proposal.')}</p>
+      <Button href={requestPath} variant="brass" size="lg" arrow>{t('Faire une demande', 'Make a request')}</Button>
+    </div>
+  </section>
+</ContentPage>
+
+<style lang="scss">
+  .cq-pro {
+    display: grid;
+    gap: var(--s-4);
+    align-items: center;
+  }
+
+  @include from($bp-lg) {
+    .cq-pro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+  }
+</style>

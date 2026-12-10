@@ -164,7 +164,10 @@ class AddressAutocomplete extends HTMLElement {
 
     this.#list.hidden = false;
     this.#input.setAttribute('aria-expanded', 'true');
-    this.#status.textContent = `${items.length} proposition${items.length > 1 ? 's' : ''}`;
+    this.#status.textContent =
+      document.documentElement.lang === 'fr'
+        ? `${items.length} proposition${items.length > 1 ? 's' : ''}`
+        : `${items.length} suggestion${items.length > 1 ? 's' : ''}`;
   }
 
   #close(): void {

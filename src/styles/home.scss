@@ -3,9 +3,10 @@
   .hero {
     position: relative;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: flex-end;
     min-height: max(44rem, 100svh);
-    padding: calc(var(--header-h) + 3rem) 0 clamp(7rem, 13vh, 9rem);
+    padding: calc(var(--header-h) + 3rem) 0 clamp(2rem, 5vh, 3.5rem);
     background: var(--pt-night);
     isolation: isolate;
     overflow: clip;
@@ -18,8 +19,11 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 58%;
+    object-position: 50% 42%;
   }
+  /* Cadrage identique au premier plan de la vidéo (scripts/hero-montage.py),
+     sans zoom propre : la vidéo prend le relais sans saut visible. */
+  @media (orientation: portrait) { .hero .hero__media { object-position: 50% 50%; } }
 
   /* La vidéo apparaît en fondu par-dessus la photo, une fois lancée. */
   .hero__video {
@@ -55,35 +59,54 @@
   .hero__pause span { width: 10px; height: 12px; border-inline: 3px solid currentColor; }
   .hero__pause[aria-pressed='true'] span { width: 0; height: 0; margin-left: 3px; border-inline: 0; border-block: 6px solid transparent; border-left: 10px solid currentColor; }
 
-  /* Voile plus dense au centre, là où se lit le texte. */
+  /* Voile : haut sombre pour le header, bas sombre pour le texte. */
   .hero__scrim {
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(90deg, rgb(5 10 21 / 82%) 0%, rgb(5 10 21 / 45%) 55%, rgb(5 10 21 / 15%) 100%),
-      linear-gradient(0deg, rgb(5 10 21 / 85%) 0%, transparent 30%);
+      linear-gradient(180deg, rgb(5 10 21 / 70%) 0%, rgb(5 10 21 / 12%) 30%, rgb(5 10 21 / 35%) 60%, rgb(5 10 21 / 95%) 100%),
+      radial-gradient(ellipse at 20% 70%, rgb(5 10 21 / 67%), transparent 60%);
   }
 
-  .hero__inner {
-    display: grid;
-    justify-items: start;
-    gap: clamp(2.5rem, 6vh, 4rem);
-  }
-
+  .hero__inner { display: grid; justify-items: start; }
   .hero__inner > * { min-width: 0; max-width: 100%; }
-  .hero__text { display: grid; justify-items: start; max-width: 44rem; }
-  .hero h1 { margin: 1.4rem 0 1.4rem; font-size: clamp(2.61rem, 5.58vw, 5.58rem); line-height: 1; letter-spacing: -0.02em; }
-  .hero__copy { max-width: 36rem; color: var(--pt-sand); font-size: 1.05rem; }
-  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 2rem; }
+  .hero__text { display: grid; justify-items: start; }
+  .hero h1 { margin: 1.4rem 0 1.8rem; max-width: 12ch; font-size: clamp(2.6rem, 6.4vw, 5.8rem); line-height: 0.98; letter-spacing: -0.02em; color: var(--pt-cream); }
+  .hero h1 em { color: #e2c787; }
+  .hero__copy { max-width: 34rem; color: var(--pt-ivory); font-size: clamp(1rem, 1.4vw, 1.2rem); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.2rem; }
 
-  /* Accès rapides : une simple ligne de liens texte sous le hero. */
-  .quick { width: 100%; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 18%); }
-  .quick ul { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; }
-  .quick a { display: inline-block; padding-block: 0.4rem; color: var(--pt-cream); font-size: 0.9375rem; border-bottom: 1px solid transparent; transition: border-color var(--t-base) var(--ease); }
-  @include hover-ok {
-    .quick a:hover { border-bottom-color: var(--pt-gold); }
+  /* Apparition en fondu, décalée, après les lignes du titre. */
+  @include motion-ok {
+    html.js & .fade-in { opacity: 0; animation: hero-fade 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    html.js & .d1 { animation-delay: 0.55s; }
+    html.js & .d2 { animation-delay: 0.75s; }
+    html.js & .d3 { animation-delay: 1s; }
   }
+  @keyframes hero-fade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* Accès rapides : cinq colonnes sous un filet, flèche au survol. */
+  .quick { width: 100%; margin-top: clamp(2.5rem, 7vh, 4.5rem); border-top: 1px solid rgb(243 236 220 / 18%); }
+  .quick ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .quick a { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 1.2rem 1rem 0.4rem 0; color: rgb(233 228 216 / 80%); font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; transition: color var(--t-base) var(--ease); }
+  .quick a span { color: var(--pt-gold); opacity: 0; transform: translateX(-6px); transition: opacity 0.4s, transform 0.4s; }
+  @include hover-ok {
+    .quick a:hover { color: #e2c787; }
+    .quick a:hover span { opacity: 1; transform: none; }
+  }
+
+  /* Indicateur de défilement vertical, à droite. */
+  .scrollcue { position: absolute; right: var(--gutter); bottom: 6.5rem; display: flex; align-items: center; gap: 1rem; writing-mode: vertical-rl; color: rgb(233 228 216 / 60%); font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; }
+  .scrollcue::after { content: ''; width: 1px; height: 4rem; background: linear-gradient(var(--pt-gold), transparent); }
+  @include motion-ok { .scrollcue::after { animation: cue 2.4s ease-in-out infinite; } }
+  @keyframes cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  /* Titres de section à l'échelle du brouillon. */
+  .section h2, .split h2 { font-size: clamp(2.1rem, 4.4vw, 3.7rem); line-height: 1.08; }
+  .quote .quote__title { font-size: clamp(1.8rem, 3.4vw, 3rem); }
+  .closing h2 { font-size: clamp(2.6rem, 6vw, 5.2rem); }
+  .closing h2 em { color: #e2c787; }
 
   /* ═════ 2. Intro éditoriale centrée ═════ */
   .intro__head { display: grid; gap: 1.4rem 4rem; margin: 0 0 clamp(3rem, 6vw, 4.5rem); }
@@ -149,19 +172,58 @@
 
   /* ═════ Présence : six destinations, filets dorés ═════ */
   .presence__lead { max-width: 28rem; color: var(--pt-sand); font-size: 1rem; }
-  .presence__list { display: grid; border-top: 1px solid transparent; border-image: var(--gold-solid) 1; }
-  .presence__list li { display: grid; row-gap: 0.35rem; align-content: start; padding: clamp(1.5rem, 2.5vw, 2rem) clamp(0.8125rem, 1.5vw, 1.5rem); border-bottom: 1px solid var(--rule); }
-  .presence h3 { font-size: clamp(1.44rem, 2.16vw, 1.89rem); }
-  .presence__list p { color: var(--pt-sand); font-size: 0.9375rem; }
-  @media (min-width: 52rem) {
-    .presence__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .presence__list li:nth-child(odd) { border-right: 1px solid var(--rule); }
+  /* Cartes photo : le nom et le détail posés sur l'image, sous un voile. */
+  .presence__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.625rem, 1.4vw, 1.25rem); }
+  .dcard { position: relative; isolation: isolate; display: grid; align-content: end; row-gap: 0.35rem; aspect-ratio: 3 / 4; padding: clamp(1rem, 2vw, 1.75rem); overflow: hidden; border: 1px solid var(--rule); }
+  .dcard .dcard__media { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 1200ms var(--ease-out); }
+  .dcard::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(5 10 21 / 92%) 0%, rgb(5 10 21 / 40%) 45%, rgb(5 10 21 / 0%) 75%); }
+  .dcard::after { content: ''; height: 1px; margin-top: 0.6rem; background: var(--pt-gold); transform: scaleX(0.18); transform-origin: left; transition: transform 700ms var(--ease-out); }
+  .dcard__idx { position: absolute; top: clamp(0.875rem, 1.6vw, 1.25rem); left: clamp(1rem, 2vw, 1.75rem); color: var(--pt-cream); font-size: 0.75rem; letter-spacing: 0.14em; }
+  .presence h3 { font-size: clamp(1.22rem, 2.16vw, 1.89rem); color: var(--pt-cream); }
+  .presence__list p { color: var(--pt-sand); font-size: 0.9375rem; line-height: 1.5; }
+  @include hover-ok {
+    .dcard:hover .dcard__media { transform: scale(1.05); }
+    .dcard:hover::after { transform: scaleX(1); }
   }
   @media (min-width: 64rem) {
     .presence__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .presence__list li:nth-child(odd) { border-right: 0; }
-    .presence__list li:not(:nth-child(3n)) { border-right: 1px solid var(--rule); }
+    .dcard { aspect-ratio: 4 / 4.6; }
   }
+
+  /* ═════ Flotte : six gammes, photos studio homogènes ═════ */
+  .vgrid { display: grid; gap: clamp(1.75rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.75rem); }
+  .vcard { display: grid; align-content: start; row-gap: 0.35rem; }
+  .vcard__fig { position: relative; margin: 0 0 0.9rem; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--rule); background: var(--pt-night); }
+  .vcard__fig img { width: 100%; height: 100%; object-fit: cover; transition: transform 1200ms var(--ease-out); }
+  .vcard__tag { position: absolute; top: 0.875rem; left: 0.875rem; padding: 0.3rem 0.65rem; border: 1px solid var(--pt-frame); background: rgb(5 10 21 / 70%); color: var(--pt-cream); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .vcard h3 { font-size: clamp(1.35rem, 1.9vw, 1.62rem); color: var(--pt-cream); }
+  .vcard__pax { color: var(--text-accent); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .vcard p:not(.vcard__pax) { color: var(--pt-sand); font-size: 0.9375rem; }
+  @include hover-ok { .vcard:hover .vcard__fig img { transform: scale(1.04); } }
+  .fleet-home__more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: clamp(2rem, 4vw, 3rem); padding-top: 1.5rem; border-top: 1px solid var(--rule); color: var(--pt-sand); }
+  .fleet-home__more b { color: var(--pt-cream); font-weight: 600; }
+  .fleet-home__photos { margin-top: 1.5rem; color: var(--pt-sand); }
+  .fleet-home__photos a { color: var(--pt-cream); font-weight: 600; border-bottom: 1px solid var(--pt-gold); }
+  .fleet-home__fine { margin-top: 1rem; color: var(--pt-taupe); font-size: 0.8125rem; }
+  @media (min-width: 40rem) { .vgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .vgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .vcard { display: flex; flex-direction: column; }
+  .vcard__book {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 0.65rem 1.05rem;
+    background: var(--pt-gold);
+    color: #14161c;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color var(--t-base) var(--ease);
+    &:hover { background: #d8bb7c; }
+    &:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 3px; }
+  }
+  .vcard > p:last-of-type { margin-bottom: 1rem; }
 
   /* ═════ En-tête de section : titre à gauche, lien à droite ═════ */
   .offer__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; flex-wrap: wrap; margin-bottom: clamp(2.25rem, 4vw, 3.25rem); }
@@ -194,6 +256,7 @@
 
   /* ═════ 4 et 6. Blocs image / texte alternés ═════ */
   .split { display: grid; background: var(--pt-night); }
+  .split--navy { background: var(--pt-navy); }
   .split__media { position: relative; min-height: 20rem; overflow: hidden; }
   .split__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .split__panel { display: grid; align-content: center; justify-items: start; gap: 1.4rem; padding: clamp(3rem, 7vw, 6.5rem) var(--gutter); }
@@ -221,7 +284,9 @@
   .quote__audiences { color: var(--pt-sand); }
 
   /* ═════ 9. Appel final ═════ */
-  .closing { background: var(--pt-navy); }
+  .closing { position: relative; isolation: isolate; overflow: hidden; background: var(--pt-navy); }
+  .closing .closing__media { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .closing::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(5 10 21 / 92%) 0%, rgb(5 10 21 / 72%) 55%, rgb(5 10 21 / 45%) 100%); }
   .closing__inner { display: grid; justify-items: start; gap: 1.4rem; }
   .closing__inner > * { max-width: 46rem; }
   .closing h2 { font-size: clamp(2.34rem, 4.14vw, 3.96rem); }
@@ -231,12 +296,14 @@
   /* Tablette : texte puis rangée de cinq tuiles ; pas d'indicateur de défilement. */
   @media (max-width: 39.99rem) {
     .hero { min-height: 0; padding-top: calc(var(--header-h) + 3.5rem); padding-bottom: 3rem; }
-    .hero h1 { font-size: clamp(2.43rem, 10.8vw, 3.24rem); }
+    .hero h1 { font-size: clamp(2.4rem, 11vw, 3.1rem); max-width: none; }
+    .scrollcue { display: none; }
     /* Photo chargée derrière un texte sur toute la largeur : voile plus dense. */
     .hero__scrim { background: linear-gradient(0deg, rgb(5 10 21 / 92%) 0%, rgb(5 10 21 / 70%) 45%, rgb(5 10 21 / 55%) 100%); }
     .hero__actions { flex-direction: column; align-items: stretch; }
-    .quick ul { gap: 0.25rem 1.25rem; }
-    .quick a { font-size: 0.875rem; }
+    .quick ul { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+    .quick li:last-child { grid-column: span 2; }
+    .quick a { font-size: 0.66rem; padding-top: 0.9rem; }
     .section { padding-block: 3.25rem; }
     .offer__head .link-gold { order: 2; }
 
@@ -258,12 +325,15 @@
     .offer__grid > li { scroll-snap-align: start; }
     .tile { aspect-ratio: 4 / 5.2; }
 
-    /* Présence : deux colonnes compactes, numéro au-dessus du nom. */
-    .presence__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .presence__list li { row-gap: 0.3rem; padding: 1.1rem 0.85rem 1.2rem; }
-    .presence__list li:nth-child(odd) { border-right: 1px solid var(--rule); }
-    .presence h3 { font-size: 1.22rem; }
-    .presence__list p { font-size: 0.8125rem; line-height: 1.5; }
+    /* Présence : deux colonnes de cartes compactes. */
+    .dcard { aspect-ratio: 3 / 4.2; padding: 0.85rem; }
+    .presence h3 { font-size: 1.12rem; }
+    .presence__list p { font-size: 0.8125rem; }
+
+    /* Flotte : une rangée qui défile au doigt, comme l'offre. */
+    .vgrid { grid-auto-flow: column; grid-auto-columns: 78%; gap: 0.75rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .vgrid::-webkit-scrollbar { display: none; }
+    .vcard { scroll-snap-align: start; }
 
     /* Blocs image / texte : la photo accompagne, elle ne prend plus un écran. */
     .split__media { min-height: 13.5rem; }

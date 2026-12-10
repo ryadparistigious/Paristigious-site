@@ -1,0 +1,60 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { site, phoneDisplay, addressLine } from '../../lib/site';
+import { useLang } from '../../lib/i18n';
+
+/*
+ * Informations éditeur : registre national des entreprises, via site.ts.
+ * Les parties juridiques restent à rédiger et à valider par l'avocat.
+ */
+const { lang, t } = useLang(Astro.url);
+const c = site.company;
+---
+
+<Legal
+  title={t('Mentions légales', 'Legal notice')}
+  kicker={t('Informations légales', 'Legal information')}
+  description={t('Mentions légales du site Paristigious, édité par Ryad MIR, entrepreneur individuel : éditeur, directeur de la publication, hébergement.', 'Legal notice for the Paristigious website, published by Ryad MIR, sole trader: publisher, publication director, hosting.')}
+>
+  <h2>{t('Éditeur du site', 'Website publisher')}</h2>
+  <p>
+    {t(
+      `Le site ${site.url.replace('https://', '')} est édité par ${c.legalNameLong}, sous le nom commercial ${c.tradeName}.`,
+      `The website ${site.url.replace('https://', '')} is published by Ryad MIR, sole trader (entrepreneur individuel), under the trade name ${c.tradeName}.`,
+    )}
+  </p>
+  <p>
+    {t('Éditeur : ', 'Publisher: ')}{c.legalName}<br />
+    {t('Nom commercial : ', 'Trade name: ')}{c.tradeName}<br />
+    {t('Forme : ', 'Legal form: ')}{t(c.legalForm, 'Sole trader (entrepreneur individuel, EI), micro-enterprise scheme')}<br />
+    {t('Siège : ', 'Registered office: ')}{addressLine()}<br />
+    SIREN{t(' : ', ': ')}{c.siren}<br />
+    {t('SIRET (siège) : ', 'SIRET (head office): ')}{c.siret}<br />
+    {t('Immatriculation : ', 'Registration: ')}{t(c.registration, 'Registered with the French National Business Register (RNE)')}<br />
+    {c.vat && <>{t('TVA : ', 'VAT: ')}{c.vat}<br /></>}
+    {t('E-mail : ', 'Email: ')}<a href={`mailto:${site.email}`}>{site.email}</a><br />
+    {t('Téléphone : ', 'Phone: ')}{site.phone ? <a href={`tel:${site.phone}`}>{phoneDisplay(lang)}</a> : t('[À CONFIRMER]', '[TO BE CONFIRMED]')}
+  </p>
+
+  <h2>{t('Directeur de la publication', 'Publication director')}</h2>
+  <p>{c.publicationDirector}</p>
+
+  <h2>{t('Hébergement', 'Hosting')}</h2>
+  {
+    c.host ? (
+      <p>
+        {t('Le site est hébergé par ', 'The website is hosted by ')}{c.host.name}<br />
+        {t('Adresse : ', 'Address: ')}{t(c.host.address, c.host.address.replace('États-Unis', 'United States'))}<br />
+        {t('Contact : ', 'Contact: ')}<a href={c.host.contact} rel="noopener">{c.host.contact.replace(/^https:\/\//, '').replace(/\/$/, '')}</a>
+      </p>
+    ) : (
+      <p>{t('[À CONFIRMER]', '[TO BE CONFIRMED]')}</p>
+    )
+  }
+
+  <h2>{t('Rôle d’intermédiaire', 'Role as intermediary')}</h2>
+  <p><strong>{t('[À VALIDER PAR L’AVOCAT]', '[PENDING LEGAL REVIEW]')}</strong></p>
+
+  <h2>{t('Propriété intellectuelle', 'Intellectual property')}</h2>
+  <p><strong>{t('[À VALIDER PAR L’AVOCAT]', '[PENDING LEGAL REVIEW]')}</strong></p>
+</Legal>

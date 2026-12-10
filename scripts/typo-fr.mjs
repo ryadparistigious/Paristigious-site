@@ -35,8 +35,16 @@ async function* htmlFiles(dir) {
   }
 }
 
+// Seules les pages françaises (sous /fr) suivent la typographie française :
+// en anglais, pas d'espace avant ? ! : ;
+// (`build.format: 'file'` range l'accueil français dans dist/fr.html.)
+async function* frenchFiles() {
+  yield path.join(dist, 'fr.html');
+  yield* htmlFiles(path.join(dist, 'fr'));
+}
+
 let changed = 0;
-for await (const file of htmlFiles(dist)) {
+for await (const file of frenchFiles()) {
   const html = await readFile(file, 'utf8');
   if (html.includes('paristigious-redirect')) continue;
   const out = fixHtml(html);

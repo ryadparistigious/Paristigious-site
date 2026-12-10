@@ -1,11 +1,16 @@
 ---
-import { mainNav, offerNav, site, phoneDisplay, whatsappHref, publicPath, requestPath } from '../lib/site';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-paristigious.png';
+import { mainNav, offerNav as offerNavFor, site, siteText, phoneDisplay, whatsappHref, requestPath } from '../lib/site';
+import { useLang, routeKey } from '../lib/i18n';
 
-const wa = whatsappHref();
-const onRequestPage = publicPath(Astro.url.pathname) === requestPath;
+const { lang, t } = useLang(Astro.url);
+const wa = whatsappHref(undefined, lang);
+const onRequestPage = routeKey(Astro.url.pathname) === requestPath;
+const offerNav = offerNavFor(lang);
 
 // Sur mobile, l'offre complète est listée à plat : pas de sous-menu à ouvrir.
-const items = [...offerNav, ...mainNav.filter((item) => !item.submenu && !offerNav.some((o) => o.href === item.href))];
+const items = [...offerNav, ...mainNav(lang).filter((item) => !item.submenu && !offerNav.some((o) => o.href === item.href))];
 ---
 
 <button
@@ -14,7 +19,9 @@ const items = [...offerNav, ...mainNav.filter((item) => !item.submenu && !offerN
   id="menu-toggle"
   aria-expanded="false"
   aria-controls="mobile-menu"
-  aria-label="Ouvrir le menu"
+  aria-label={t('Ouvrir le menu', 'Open menu')}
+  data-label-open={t('Ouvrir le menu', 'Open menu')}
+  data-label-close={t('Fermer le menu', 'Close menu')}
 >
   <span class="burger__bar"></span>
   <span class="burger__bar"></span>
@@ -22,17 +29,17 @@ const items = [...offerNav, ...mainNav.filter((item) => !item.submenu && !offerN
 
 {/* <dialog> natif : focus trap, Escape et top-layer sont gérés par le
     navigateur. Rien à réimplémenter, rien à casser. (règles 10 et 24) */}
-<dialog class="menu" id="mobile-menu" aria-label="Menu principal">
+<dialog class="menu" id="mobile-menu" aria-label={t('Menu principal', 'Main menu')}>
   <div class="menu__bar">
-    <span class="wordmark">PARISTIGIOUS<span>.</span></span>
-    <button class="menu__close" type="button" data-menu-close aria-label="Fermer le menu">
+    <span class="wordmark"><Image class="wordmark__logo" src={logo} alt="Paristigious" width={120} densities={[1, 2]} format="webp" loading="lazy" /></span>
+    <button class="menu__close" type="button" data-menu-close aria-label={t('Fermer le menu', 'Close menu')}>
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
         <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.4" fill="none"></path>
       </svg>
     </button>
   </div>
 
-  <nav class="menu__nav" aria-label="Navigation mobile">
+  <nav class="menu__nav" aria-label={t('Navigation mobile', 'Mobile navigation')}>
     <ul class="menu__list">
       {
         items.map((item, i) => (
@@ -50,7 +57,7 @@ const items = [...offerNav, ...mainNav.filter((item) => !item.submenu && !offerN
     {
       !onRequestPage && (
         <a class="menu__cta" href={requestPath}>
-          Faire une demande <span aria-hidden="true">→</span>
+          {t('Faire une demande', 'Make a request')} <span aria-hidden="true">→</span>
         </a>
       )
     }
@@ -60,22 +67,22 @@ const items = [...offerNav, ...mainNav.filter((item) => !item.submenu && !offerN
     {
       site.phone ? (
         <a href={`tel:${site.phone}`}>
-          <span>Téléphone</span>
-          {phoneDisplay()}
+          <span>{t('Téléphone', 'Phone')}</span>
+          {phoneDisplay(lang)}
         </a>
       ) : null
     }
     {
       wa && (
         <a href={wa} target="_blank" rel="noopener">
-          <span>WhatsApp</span>Écrire maintenant
+          <span>WhatsApp</span>{t('Écrire maintenant', 'Message us now')}
         </a>
       )
     }
     <a href={`mailto:${site.email}`}>
       <span>Email</span>{site.email}
     </a>
-    <p class="menu__availability">{site.availability}.</p>
+    <p class="menu__availability">{siteText(lang).availability}.</p>
   </div>
 </dialog>
 
@@ -187,8 +194,10 @@ const items = [...offerNav, ...mainNav.filter((item) => !item.submenu && !offerN
     letter-spacing: 0.09em;
   }
 
-  .wordmark span {
-    color: var(--text-accent);
+  .wordmark :global(.wordmark__logo) {
+    display: block;
+    block-size: 2.75rem;
+    inline-size: auto;
   }
 
   .menu__close {

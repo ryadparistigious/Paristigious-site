@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'zod';
 
@@ -7,9 +7,7 @@ import { z } from 'zod';
  * Conciergerie privée) sont pilotées par le contenu : un fichier Markdown
  * par page, rendu par `src/pages/[service].astro` à la racine du site.
  */
-const services = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/services' }),
-  schema: ({ image }) =>
+const serviceSchema = ({ image }: SchemaContext) =>
     z.object({
       order: z.number(),
       /**
@@ -39,6 +37,8 @@ const services = defineCollection({
       /** Photo affichée sous le texte d'approche, pour équilibrer la colonne. */
       approachImage: image().optional(),
       approachImageAlt: z.string().default(''),
+      /** Cadrage de l'image d'approche (object-position). */
+      approachPosition: z.string().default('center 50%'),
       /**
        * Courte vidéo en boucle à la place de la photo d'approche : fichier
        * MP4 dans `public/videos/`, première image en poster.
@@ -72,6 +72,8 @@ const services = defineCollection({
         .optional(),
       /** Photo de fond de l'appel final. */
       ctaImage: image().optional(),
+      /** Cadrage de l'image d'appel final (object-position). */
+      ctaPosition: z.string().default('center 50%'),
       /** Cahier des charges de la photo à demander quand `cover` est absente. */
       photoBrief: z.string().optional(),
       /** Type de demande présélectionné dans le formulaire depuis cette page. */
@@ -122,7 +124,17 @@ const services = defineCollection({
         .default([]),
       steps: z.array(z.object({ title: z.string(), body: z.string() })).min(2),
       faq: z.array(z.object({ q: z.string(), a: z.string() })).min(2),
-    }),
+    });
+
+const services = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/services' }),
+  schema: serviceSchema,
 });
 
-export const collections = { services };
+/** Mêmes pages en anglais, mêmes noms de fichier (voir `src/lib/services.ts`). */
+const servicesEn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/services-en' }),
+  schema: serviceSchema,
+});
+
+export const collections = { services, servicesEn };

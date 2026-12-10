@@ -11,3 +11,7 @@
 
 # En-têtes HTTP (sécurité, cache) : dans public/_headers, copié dans dist/.
 # Netlify le lit aussi quand on glisse-dépose dist/ (ce fichier-ci est alors ignoré).
+
+# Fonctions : netlify/functions/ (dossier par défaut). submission-created.mjs
+# envoie la grille tarifaire par e-mail ; voir ses variables d'environnement.
+# Les fonctions ne sont déployées qu'en déploiement Git ou Netlify CLI.

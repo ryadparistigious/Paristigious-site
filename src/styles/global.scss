@@ -19,7 +19,9 @@
   --pt-taupe: #a9a392; /* gris beige foncé : petites mentions */
   --pt-frame: rgb(201 168 92 / 55%); /* cadres dorés fins */
   --pt-white: #ffffff; /* blanc : surtitres, numéros, liens mis en avant */
-  --text-accent: var(--pt-white); /* l’or ne sert plus au texte : filets, cadres, boutons, logo */
+  --text-accent: var(--pt-white);
+  --kicker: var(--pt-gold); /* surtitres : or, précédés d'un filet */
+  --title-em: var(--pt-gold); /* fin de titre en italique */ /* l’or ne sert plus au texte : filets, cadres, boutons, logo */
 
   --navy-950: var(--pt-night);
   --navy-900: var(--pt-navy);
@@ -68,8 +70,8 @@
   --step-1: clamp(1.125rem, 1.06rem + 0.3vw, 1.3rem);
   --step-2: clamp(1.35rem, 1.2rem + 0.7vw, 1.8rem);
   --step-3: clamp(1.7rem, 1.4rem + 1.5vw, 2.7rem);
-  --step-4: clamp(2rem, 1.55rem + 2.3vw, 3.6rem);
-  --step-5: clamp(2.5rem, 1.6rem + 4.5vw, 5.6rem);
+  --step-4: clamp(2.1rem, 1.5rem + 2.9vw, 3.9rem);
+  --step-5: clamp(2.75rem, 1.5rem + 5.6vw, 6.6rem);
 
   /* Rythme */
   --container: 78rem;
@@ -110,6 +112,71 @@
   background: var(--surface);
   color: var(--on-surface);
 }
+
+/* Surfaces claires (alternance reprise du brouillon) : crème et ivoire.
+   On redéfinit localement les jetons de couleur, si bien que les composants
+   suivent sans rien savoir de leur fond. Les éléments posés sur une photo
+   (.on-photo) reprennent les jetons sombres. */
+.surface-light,
+.surface-ivory {
+  --pt-cream: #121826;
+  --pt-ivory: #3d4250;
+  --pt-sand: #4a4f5c;
+  --pt-taupe: #6b6556;
+  --pt-white: #121826;
+  --text-accent: #7d6227;
+  --kicker: #7d6227;
+  --title-em: #8f6f2c;
+  --rule: rgb(18 24 38 / 14%);
+  --frame: rgb(125 98 39 / 45%);
+  /* Les fonds « nuit » des cartes deviennent des cartes claires. */
+  --pt-night: #fbf8f1;
+  --pt-navy: #efe8d8;
+  --navy-950: #fbf8f1;
+  --navy-900: #efe8d8;
+  --navy-800: #f6f1e6;
+  --navy-700: #ebe3d1;
+  --surface-raised: #fbf8f1;
+  --ivory-50: #fbf8f1;
+  --ivory-200: #fbf8f1;
+  --surface: #f3ecdc;
+  --on-surface: #3d4250;
+  --on-surface-muted: #4a4f5c;
+  --on-surface-fine: #6b6556;
+  --heading: #121826;
+  --border: var(--rule);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+.surface-ivory { --surface: #f8f4ea; }
+.surface-light .on-photo,
+.surface-ivory .on-photo,
+.surface-light .btn--navy,
+.surface-ivory .btn--navy,
+.surface-light .btn--brass,
+.surface-ivory .btn--brass {
+  --pt-night: #050a15;
+  --pt-navy: #0b1426;
+  --navy-950: #050a15;
+  --navy-900: #0b1426;
+  --navy-800: #0f1a30;
+  --navy-700: #16223b;
+  --surface-raised: #050a15;
+  --ivory-50: #050a15;
+  --ivory-200: #050a15;
+  --pt-cream: #f3ecdc;
+  --pt-ivory: #e9e4d8;
+  --pt-sand: #d9d3c4;
+  --pt-taupe: #a9a392;
+  --pt-white: #ffffff;
+  --text-accent: #ffffff;
+  --kicker: var(--pt-gold);
+  --title-em: var(--pt-gold);
+  --rule: rgb(201 168 92 / 20%);
+  --frame: rgb(201 168 92 / 55%);
+}
+.surface-light .btn--navy,
+.surface-ivory .btn--navy { color: #f3ecdc; }
 
 /* Bande « encadré » : bleu nuit, bordée d'un filet doré. */
 .band-night {
@@ -206,13 +273,135 @@ h4 {
   font-size: var(--step-2);
 }
 
-/* Pas de seconde moitié de titre en italique colorée : le titre se lit d'un bloc. */
+/* Seconde moitié du titre en italique dorée (reprise du brouillon). */
 h1 em,
 h2 em,
 h3 em {
-  font-style: normal;
-  color: inherit;
+  font-style: italic;
+  color: var(--title-em);
 }
+
+/* Titre qui apparaît ligne par ligne : <span class="ln"><span>…</span></span>.
+   Sans JS ou en mouvement réduit, le texte est simplement là. */
+.ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.ln > span { display: inline-block; }
+@include motion-ok {
+  html.js .ln > span {
+    transform: translateY(110%);
+    animation: ln-up 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  html.js .ln:nth-child(2) > span { animation-delay: 0.15s; }
+  html.js .ln:nth-child(3) > span { animation-delay: 0.3s; }
+}
+@keyframes ln-up { to { transform: none; } }
+
+/* Hero de page (hors accueil) : texte à gauche sur le bleu nuit, photo à
+   droite, fondu entre les deux. Plus bas que le hero d'accueil, et la photo
+   n'occupe que sa moitié : elle reste nette, même en portrait. */
+.phero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(32rem, 72svh, 44rem);
+  padding: calc(var(--header-h) + 2.5rem) 0 clamp(2.5rem, 6vh, 4rem);
+  background: var(--pt-night);
+  color: var(--pt-cream);
+  isolation: isolate;
+  overflow: clip;
+}
+.phero .phero__media,
+.phero .hero__media {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -2;
+  width: 58%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--cover-pos, center 55%);
+}
+@include motion-ok {
+  .phero .phero__media,
+  .phero .hero__media { animation: phero-kb 18s ease-out both; }
+}
+@keyframes phero-kb { from { transform: scale(1.06); } to { transform: scale(1); } }
+/* Sans zoom d'animation : la photo reste au plus large dans son cadre. */
+.phero--still .phero__media { animation: none !important; }
+.phero__scrim,
+.phero .hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--pt-night) 0%, var(--pt-night) 42%, rgb(5 10 21 / 78%) 50%, rgb(5 10 21 / 25%) 66%, rgb(5 10 21 / 0%) 82%),
+    linear-gradient(180deg, rgb(5 10 21 / 60%) 0%, rgb(5 10 21 / 0%) 24%, rgb(5 10 21 / 0%) 80%, rgb(5 10 21 / 55%) 100%);
+}
+.phero > .container > * { max-width: min(46%, 38rem); }
+.phero h1 {
+  margin: 1.1rem 0 1.4rem;
+  font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--pt-cream);
+}
+.phero h1 em { color: #e2c787; }
+.phero .kicker { color: var(--pt-gold); }
+.phero__lead {
+  max-width: 32rem;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--pt-ivory);
+}
+.phero__actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+
+/* Tablette et mobile : la photo en haut, qui se fond dans le bleu nuit ;
+   le texte dessous. */
+@media (max-width: 63.99rem) {
+  .phero { display: block; min-height: 0; padding: 0 0 clamp(2.5rem, 7vh, 3.5rem); }
+  .phero .phero__media,
+  .phero .hero__media { position: relative; inset: auto; display: block; width: 100%; height: min(48svh, 24rem); animation: none; }
+  .phero__scrim,
+  .phero .hero__scrim {
+    inset: 0 0 auto;
+    height: min(48svh, 24rem);
+    background: linear-gradient(180deg, rgb(5 10 21 / 65%) 0%, rgb(5 10 21 / 0%) 30%, rgb(5 10 21 / 0%) 60%, var(--pt-night) 100%);
+  }
+  .phero > .container { margin-top: -2.5rem; position: relative; }
+  .phero > .container > * { max-width: 40rem; }
+  .phero h1 { font-size: clamp(2.3rem, 9vw, 3.2rem); }
+}
+@media (max-width: 39.99rem) {
+  .phero__actions { flex-direction: column; align-items: stretch; }
+}
+
+/* Fondus décalés et indicateur de défilement (hero d'accueil et de page). */
+@include motion-ok {
+  html.js .fade-in { opacity: 0; animation: fade-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  html.js .d1 { animation-delay: 0.55s; }
+  html.js .d2 { animation-delay: 0.75s; }
+  html.js .d3 { animation-delay: 1s; }
+}
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.scrollcue { position: absolute; right: var(--gutter); bottom: 6.5rem; display: flex; align-items: center; gap: 1rem; writing-mode: vertical-rl; color: rgb(233 228 216 / 60%); font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; }
+.scrollcue::after { content: ''; width: 1px; height: 4rem; background: linear-gradient(var(--pt-gold), transparent); }
+@include motion-ok { .scrollcue::after { animation: cue 2.4s ease-in-out infinite; } }
+@keyframes cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@media (max-width: 39.99rem) { .scrollcue { display: none; } }
+
+/* Banderole : lieux et prestations qui défilent sous le hero. */
+.ticker { overflow: hidden; padding-block: 1.15rem; background: var(--pt-night); border-block: 1px solid rgb(201 168 92 / 16%); }
+.ticker__track { display: flex; width: max-content; }
+.ticker__track span { display: flex; align-items: center; gap: 3.2rem; padding-inline: 1.6rem; font-family: var(--serif); font-size: 1.25rem; font-style: italic; color: var(--pt-cream); white-space: nowrap; }
+.ticker__track span::after { content: ''; width: 6px; height: 6px; background: var(--pt-gold); transform: rotate(45deg); }
+@include motion-ok {
+  .ticker__track { animation: ticker 48s linear infinite; }
+  .ticker:hover .ticker__track { animation-play-state: paused; }
+}
+@keyframes ticker { to { transform: translateX(-50%); } }
 
 p {
   text-wrap: pretty;
@@ -320,13 +509,21 @@ button {
    4. TYPOGRAPHIE UTILITAIRE
    ═══════════════════════════════════════════════════════════ */
 .kicker {
-  display: block;
-  color: var(--text-accent);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--kicker);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  opacity: 0.8;
+}
+.kicker::before {
+  content: '';
+  flex: none;
+  width: 2.2rem;
+  height: 1px;
+  background: currentColor;
 }
 
 .lead {

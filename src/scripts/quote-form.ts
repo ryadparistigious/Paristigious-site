@@ -15,10 +15,15 @@
 
 // Clé renouvelée avec les types de demande : une saisie de l'ancien
 // formulaire ne peut pas être restaurée dans des champs qui n'existent plus.
-const STORAGE_KEY = 'paristigious:demande';
+// Une clé par langue : les options des listes ne sont pas les mêmes.
+const STORAGE_KEY = `paristigious:demande${document.documentElement.lang === 'en' ? ':en' : ''}`;
 const TIMEOUT_MS = 12_000;
 
 import { legacyNeedAliases } from '../lib/quote-aliases';
+import { pageLang, translator } from '../lib/i18n';
+
+const lang = pageLang();
+const t = translator(lang);
 
 type Validator = typeof import('../lib/quote').validateQuote;
 let validate: Validator | null = null;
@@ -51,7 +56,7 @@ export function initQuoteForm(): void {
   const sendFallbackMail = form.querySelector<HTMLAnchorElement>('[data-send-fallback-mail]');
   const endpoint = form.dataset.endpoint;
   /** Champs techniques Netlify : envoyés, mais ni validés, ni résumés, ni conservés. */
-  const TECHNICAL = new Set(['form-name', 'bot-field']);
+  const TECHNICAL = new Set(['form-name', 'bot-field', 'lang']);
 
   if (!steps.length || !prevButton || !nextButton || !submitButton) return;
 
@@ -178,7 +183,7 @@ export function initQuoteForm(): void {
 
   const runValidation = async (): Promise<Record<string, string>> => {
     const validator = await getValidator();
-    const result = validator(collect());
+    const result = validator(collect(), lang);
     return result.ok ? {} : result.errors;
   };
 
@@ -202,14 +207,24 @@ export function initQuoteForm(): void {
 
     if (need) {
       const label = need.closest('label')?.querySelector('.need__label')?.textContent?.trim();
-      if (label) rows.push(['Prestation', label]);
+      if (label) rows.push([t('Prestation', 'Service'), label]);
     }
 
     const activePanel = panels.find((p) => !p.hidden);
     activePanel?.querySelectorAll<HTMLInputElement>('input, select, textarea').forEach((field) => {
       if (!field.value.trim()) return;
-      const label = activePanel.querySelector(`label[for="${field.id}"]`)?.textContent?.replace('*', '').trim();
-      if (label) rows.push([label, field.value.trim()]);
+      const label = activePanel
+        .querySelector(`label[for="${field.id}"]`)
+        ?.textContent?.replace('*', '')
+        .replace(t('(obligatoire)', '(required)'), '')
+        .trim();
+      // Dates et heures lisibles : 10/12/2026 plutôt que 2026-12-10.
+      let value = field.value.trim();
+      if (field.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        const [y, m, d] = value.split('-');
+        value = t(`${d}/${m}/${y}`, `${d}/${m}/${y}`);
+      }
+      if (label) rows.push([label, value]);
     });
 
     recapList.innerHTML = '';
@@ -267,19 +282,19 @@ export function initQuoteForm(): void {
 
   const needLabel = (): string => {
     const need = form.querySelector<HTMLInputElement>('input[name="need"]:checked');
-    return need?.closest('label')?.querySelector('.need__label')?.textContent?.trim() ?? 'Demande';
+    return need?.closest('label')?.querySelector('.need__label')?.textContent?.trim() ?? t('Demande', 'Request');
   };
 
   /** Récapitulatif texte de la demande, avec les libellés affichés. */
   const summaryText = (data: Record<string, string>): string => {
-    const lines = [`Type de demande : ${needLabel()}`];
+    const lines = [t(`Type de demande : ${needLabel()}`, `Type of request: ${needLabel()}`)];
     for (const [key, value] of Object.entries(data)) {
       if (key === 'need' || key === 'consent' || !value.trim()) continue;
       const field = fieldElement(key);
       const label =
-        (field?.id && form.querySelector(`label[for="${field.id}"]`)?.textContent?.replace('*', '').replace('(obligatoire)', '').trim()) ||
+        (field?.id && form.querySelector(`label[for="${field.id}"]`)?.textContent?.replace('*', '').replace(t('(obligatoire)', '(required)'), '').trim()) ||
         key;
-      lines.push(`${label} : ${value.trim()}`);
+      lines.push(t(`${label} : ${value.trim()}`, `${label}: ${value.trim()}`));
     }
     return lines.join('\n');
   };
@@ -305,18 +320,28 @@ export function initQuoteForm(): void {
    * Requête d'envoi : point d'envoi dédié (JSON) s'il est configuré, sinon
    * Netlify Forms (urlencoded vers « / », avec form-name et le piège à robots).
    */
-  const request = (data: Record<string, string>): Promise<Response> => {
+  const request = async (data: Record<string, string>): Promise<Response> => {
     const signal = AbortSignal.timeout(TIMEOUT_MS);
+    const all = new FormData(form);
+    const field = (k: string) => (typeof all.get(k) === 'string' ? (all.get(k) as string) : '');
     if (endpoint) {
-      return fetch(endpoint, {
+      // Hébergement OVH : script PHP. Absent (aperçu Netlify) : 404/405, repli ci-dessous.
+      const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          ...data,
+          'form-name': field('form-name'),
+          'bot-field': field('bot-field'),
+          lang,
+          _summary: summaryText(data),
+        }),
         signal,
       });
+      if (response.status !== 404 && response.status !== 405) return response;
     }
     const body = new URLSearchParams();
-    for (const [key, value] of new FormData(form).entries()) {
+    for (const [key, value] of all.entries()) {
       if (typeof value === 'string') body.append(key, value);
     }
     if (!body.has('consent')) body.append('consent', '');
@@ -336,12 +361,12 @@ export function initQuoteForm(): void {
       // encodeURIComponent (%20) et non URLSearchParams (+) : WhatsApp
       // n'interprète pas toujours « + » comme une espace.
       const base = sendFallbackWa.href.split('?')[0];
-      const text = `Bonjour Paristigious, voici ma demande :\n\n${summary}`;
+      const text = t(`Bonjour Paristigious, voici ma demande :\n\n${summary}`, `Hello Paristigious, here is my request:\n\n${summary}`);
       sendFallbackWa.href = `${base}?text=${encodeURIComponent(text)}`;
     }
     if (sendFallbackMail) {
       const address = sendFallbackMail.href.replace(/^mailto:/, '').split('?')[0];
-      sendFallbackMail.href = `mailto:${address}?subject=${encodeURIComponent(`Demande sur-mesure — ${needLabel()}`)}&body=${encodeURIComponent(summary)}`;
+      sendFallbackMail.href = `mailto:${address}?subject=${encodeURIComponent(t(`Demande sur-mesure — ${needLabel()}`, `Tailor-made request — ${needLabel()}`))}&body=${encodeURIComponent(summary)}`;
     }
     sendFallback.hidden = false;
   };
@@ -356,7 +381,7 @@ export function initQuoteForm(): void {
       if (!response.ok) throw new Error(String(response.status));
 
       submitButton.dataset.state = 'success';
-      showSuccess('Nous revenons vers vous avec une proposition adaptée à votre demande.');
+      showSuccess(t('Nous revenons vers vous avec une proposition adaptée à votre demande.', 'We will get back to you with a proposal tailored to your request.'));
     } catch (error) {
       // Aucun champ n'est vidé : le visiteur peut réessayer ou nous joindre
       // directement, sa demande déjà rédigée. (règle 33)
@@ -365,10 +390,10 @@ export function initQuoteForm(): void {
       const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
       if (formError) {
         formError.textContent = offline
-          ? 'Vous semblez hors connexion. Votre demande est conservée : réessayez une fois le réseau revenu.'
+          ? t('Vous semblez hors connexion. Votre demande est conservée : réessayez une fois le réseau revenu.', 'You seem to be offline. Your request has been kept: try again once you are back online.')
           : timedOut
-            ? 'Le serveur met trop de temps à répondre. Votre demande est conservée : réessayez dans un instant.'
-            : 'Impossible d’envoyer la demande pour le moment. Votre demande est conservée : réessayez, ou contactez-nous directement.';
+            ? t('Le serveur met trop de temps à répondre. Votre demande est conservée : réessayez dans un instant.', 'The server is taking too long to respond. Your request has been kept: try again in a moment.')
+            : t('Impossible d’envoyer la demande pour le moment. Votre demande est conservée : réessayez, ou contactez-nous directement.', 'Your request could not be sent right now. It has been kept: try again, or contact us directly.');
       }
       showSendFallback(data);
       formError?.scrollIntoView({ block: 'nearest' });
@@ -431,7 +456,7 @@ export function initQuoteForm(): void {
     const scoped = errorsForStep(errors, current);
     // L'étape 1 n'a pas de champ rattaché : on vérifie la sélection à la main.
     if (current === 1 && !selectedNeed()) {
-      scoped.need = 'Choisissez le type de demande.';
+      scoped.need = t('Choisissez le type de demande.', 'Choose the type of request.');
     }
 
     if (Object.keys(scoped).length) {
@@ -459,8 +484,8 @@ export function initQuoteForm(): void {
         const count = Object.keys(errors).length;
         formError.textContent =
           count === 1
-            ? 'Une information est encore nécessaire pour préparer votre devis.'
-            : `${count} informations sont encore nécessaires pour préparer votre devis.`;
+            ? t('Une information est encore nécessaire pour préparer votre devis.', 'One more piece of information is needed to prepare your quote.')
+            : t(`${count} informations sont encore nécessaires pour préparer votre devis.`, `${count} more pieces of information are needed to prepare your quote.`);
       }
       return;
     }
@@ -488,6 +513,16 @@ export function initQuoteForm(): void {
   }
 
   syncPanels();
+
+  // « Réserver » depuis une carte de la flotte : ?vehicule=<nom> présélectionne
+  // le véhicule dans le panneau ouvert (noms identiques à quote.ts).
+  const vehicle = new URLSearchParams(window.location.search).get('vehicule');
+  if (vehicle) {
+    const select = panels.find((p) => !p.hidden)?.querySelector<HTMLSelectElement>('select[name="range"]');
+    const match = select && Array.from(select.options).find((o) => o.value === vehicle);
+    if (select && match) select.value = match.value;
+  }
+
   // Le besoin est déjà connu : on ouvre directement sur l'étape utile.
   showStep(selectedNeed() ? 2 : 1, false);
 }

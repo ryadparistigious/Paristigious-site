@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 // Pages en noindex, donc hors sitemap : pages légales et confirmation d'envoi.
-const LEGAL_PATHS = ['/mentions-legales', '/confidentialite', '/conditions-generales', '/cookies', '/merci'];
+const LEGAL_PATHS = [
+  '/fr/mentions-legales', '/fr/confidentialite', '/fr/conditions-generales', '/fr/cookies', '/fr/merci', '/fr/404',
+  '/legal-notice', '/privacy', '/terms', '/cookies', '/thank-you',
+];
 
 export default defineConfig({
   site: 'https://paristigious.com',
@@ -19,7 +22,7 @@ export default defineConfig({
     sitemap({
       // Les pages légales sont en noindex : elles n'ont rien à faire dans le
       // sitemap, qui ne doit lister que des pages à indexer.
-      filter: (page) => !LEGAL_PATHS.some((path) => page.replace(/\/$/, '').endsWith(path)),
+      filter: (page) => !LEGAL_PATHS.some((path) => new URL(page).pathname.replace(/\/$/, '') === path),
     }),
   ],
 

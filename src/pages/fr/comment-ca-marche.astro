@@ -1,0 +1,159 @@
+---
+import { Picture } from 'astro:assets';
+import ContentPage from '../../layouts/ContentPage.astro';
+import PhotoBand from '../../components/PhotoBand.astro';
+import introImage from '../../assets/maybach-portiere-ouverte.jpg';
+import bandImage from '../../assets/cabine-prestige-tour-eiffel.jpg';
+import faqImage from '../../assets/berline-prestige-portiere-nuit.jpg';
+import Button from '../../components/Button.astro';
+import Faq from '../../components/Faq.astro';
+import { requestPath } from '../../lib/site';
+import { responseProcess, vehicleRanges } from '../../lib/process';
+import { generalFaq } from '../../lib/faq';
+import { useLang } from '../../lib/i18n';
+
+/*
+ * Transparence du modèle : Paristigious s'appuie sur un réseau de transporteurs partenaires. La page
+ * dit qui fait quoi, dans quel ordre, et renvoie aux conditions générales
+ * pour le cadre juridique (à valider par l'avocat).
+ */
+const { lang, t } = useLang(Astro.url);
+const faq = generalFaq(lang);
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+---
+
+<ContentPage
+  title={t('Comment ça marche', 'How it works')}
+  kicker={t('Comment ça marche', 'How it works')}
+  image={introImage}
+  imageAlt={t('Maybach portière arrière ouverte, intérieur éclairé de rose', 'Maybach with its rear door open, interior lit in pink')}
+  imagePosition="center 30%"
+  imageStill
+  description={t('Le modèle Paristigious en toute transparence : vous nous confiez la demande, nous sélectionnons le transporteur partenaire adapté et coordonnons la prestation, de la proposition au retour d’expérience.', 'The Paristigious model, fully transparent: you hand us your request, we select the right partner transport company and coordinate the service, from proposal to feedback.')}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} slot="intro" />
+  <h1 slot="intro"><span class="ln"><span>{t('Une demande.', 'One request.')}</span></span> <span class="ln"><span><em>{t('Le bon partenaire.', 'The right partner.')}</em></span></span></h1>
+  <p class="lead" slot="intro">
+    {t('Vous nous confiez la demande, nous trouvons le bon partenaire et veillons au bon déroulement.', 'You hand us the request, we find the right partner and make sure everything runs smoothly.')}
+  </p>
+
+  <section class="section surface-light">
+    <div class="container">
+      <div class="block-head" data-reveal>
+        <p class="kicker">{t('Notre modèle', 'Our model')}</p>
+        <h2>{t('Nous trouvons.', 'We find.')}<br /><em>{t('Nous coordonnons.', 'We coordinate.')}</em></h2>
+        <p>
+          {t(
+            'Paristigious s’appuie sur l’un des plus grands réseaux de transporteurs partenaires, tous assurés et qualifiés. Pour chaque demande, nous sélectionnons la solution adaptée, de l’économique à l’autocar de luxe, nous gérons l’organisation et les formalités, et nous en coordonnons le déroulement.',
+            'Paristigious relies on one of the largest networks of partner transport companies, all insured and qualified. For every request, we select the right solution, from economy to luxury coach, handle the organisation and paperwork, and coordinate how it unfolds.',
+          )}
+        </p>
+      </div>
+
+      <div class="duo" data-reveal>
+        <div>
+          <p class="kicker kicker--plain">Paristigious</p>
+          <h3>{t('Votre interlocuteur unique', 'Your single point of contact')}</h3>
+          <ul class="ticks">
+            <li>{t('Recueille et qualifie votre demande', 'Takes and qualifies your request')}</li>
+            <li>{t('Sélectionne le partenaire adapté à la demande et au budget', 'Selects the partner that suits the request and the budget')}</li>
+            <li>{t('Vous adresse une proposition détaillée', 'Sends you a detailed proposal')}</li>
+            <li>{t('Transmet les consignes au partenaire et gère les changements', 'Passes instructions on to the partner and manages changes')}</li>
+            <li>{t('Suit la prestation et réalise des contrôles sur le terrain', 'Monitors the service and carries out on-site checks')}</li>
+          </ul>
+        </div>
+        <div>
+          <p class="kicker kicker--plain">{t('Le transporteur partenaire', 'The partner transport company')}</p>
+          <h3>{t('Réalise la prestation', 'Provides the service')}</h3>
+          <ul class="ticks">
+            <li>{t('Assure le transport avec ses chauffeurs et ses véhicules', 'Carries out the transport with its own drivers and vehicles')}</li>
+            <li>{t('Applique les consignes transmises par Paristigious', 'Follows the instructions passed on by Paristigious')}</li>
+            <li>{t('Est sélectionné selon la gamme, le niveau de service et les exigences de la demande', 'Is selected for its range, level of service and the requirements of the request')}</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">
+        {t('Le rôle de chacun, les responsabilités et les conditions d’annulation sont précisés dans nos', 'Each party’s role, responsibilities and cancellation terms are set out in our')}{' '}
+        <a href="/conditions-generales">{t('conditions générales', 'terms and conditions')}</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section on-dark band-dark">
+    <div class="container">
+      <div class="block-head" data-reveal>
+        <p class="kicker">{t('Les étapes', 'The steps')}</p>
+        <h2>{t('De la demande', 'From request')}<br />{t('au ', 'to ')}<em>{t('retour d’expérience.', 'feedback.')}</em></h2>
+      </div>
+      <ol class="steps-list steps-list--5" data-timeline>
+        {
+          responseProcess(lang).map((step, i) => (
+            <li>
+              <span class="steps-list__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section surface-light">
+    <div class="container">
+      <div class="block-head" data-reveal>
+        <p class="kicker">{t('Les gammes', 'The ranges')}</p>
+        <h2>{t('De la berline', 'From sedan')}<br />{t('à ', 'to ')}<em>{t('l’autocar de luxe.', 'luxury coach.')}</em></h2>
+        <p>
+          {t(
+            'Nous recherchons pour chaque demande la solution adaptée au budget, au nombre de passagers et au niveau d’exigence attendu, selon disponibilité de nos partenaires.',
+            'For every request, we look for the solution that suits the budget, the number of passengers and the expected standard, subject to our partners’ availability.',
+          )}
+        </p>
+      </div>
+      <ul class="chips" data-reveal>{vehicleRanges(lang).map((r) => <li>{r}</li>)}</ul>
+    </div>
+  </section>
+
+  <PhotoBand
+    image={bandImage}
+    alt={t('Banquette arrière en cuir d’une berline de prestige, la tour Eiffel illuminée par la vitre', 'Leather rear seat of a prestige sedan, the illuminated Eiffel Tower through the window')}
+    kicker={t('Notre promesse', 'Our promise')}
+    quote={t('Une demande, un interlocuteur, et rien d’autre à gérer.', 'One request, one point of contact, and nothing else to manage.')}
+    note={t('Vous exprimez votre besoin une seule fois : nous trouvons le bon partenaire et coordonnons chaque détail.', 'You tell us what you need just once: we find the right partner and coordinate every detail.')}
+  />
+
+  <section class="section band-ruled">
+    <div class="container faq-grid">
+      <div class="block-head" data-reveal>
+        <p class="kicker">{t('Questions fréquentes', 'Frequently asked questions')}</p>
+        <h2>{t('Ce que l’on', 'What people')}<br /><em>{t('nous demande.', 'ask us.')}</em></h2>
+        <figure class="framed-photo side-photo">
+          <Picture src={faqImage} alt={t('Portière arrière d’une berline de prestige ouverte de nuit, éclairage d’ambiance à l’intérieur', 'Rear door of a prestige sedan open at night, ambient lighting inside')} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+        </figure>
+      </div>
+      <div data-reveal data-reveal-delay="60">
+        <Faq items={faq} name="faq-modele" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section final on-dark">
+    <div class="container final__inner" data-reveal>
+      <p class="kicker kicker--plain">{t('Votre demande', 'Your request')}</p>
+      <h2>{t('Un seul interlocuteur.', 'One point of contact.')}<br /><em>{t('Toutes les solutions.', 'Every solution.')}</em></h2>
+      <p>{t('Décrivez votre besoin : nous revenons vers vous avec une proposition détaillée.', 'Tell us what you need: we will come back to you with a detailed proposal.')}</p>
+      <Button href={requestPath} variant="brass" size="lg" arrow>{t('Faire une demande', 'Make a request')}</Button>
+    </div>
+  </section>
+</ContentPage>
+

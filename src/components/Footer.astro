@@ -1,11 +1,16 @@
 ---
-import { site, offerNav, maisonNav, legalNav, phoneDisplay, whatsappHref, publicPath } from '../lib/site';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-paristigious.png';
+import { site, siteText, offerNav, maisonNav, legalNav, phoneDisplay, whatsappHref } from '../lib/site';
+import { useLang, routeKey } from '../lib/i18n';
 
+const { lang, t } = useLang(Astro.url);
+const text = siteText(lang);
 const year = new Date().getFullYear();
-const wa = whatsappHref();
+const wa = whatsappHref(undefined, lang);
 // Sur /contact, les coordonnées sont le contenu même de la page ; sur la
 // demande sur-mesure, elles sont déjà sous le formulaire : pas de doublon.
-const showContact = !['/contact', '/demande-sur-mesure'].includes(publicPath(Astro.url.pathname));
+const showContact = !['/contact', '/demande-sur-mesure'].includes(routeKey(Astro.url.pathname));
 ---
 
 <footer class="footer on-dark">
@@ -16,20 +21,20 @@ const showContact = !['/contact', '/demande-sur-mesure'].includes(publicPath(Ast
     {showContact && (
     <div class="footer__act">
       <div>
-        <p class="kicker">Nous joindre</p>
+        <p class="kicker">{t('Nous joindre', 'Get in touch')}</p>
         <p class="footer__pitch">
-          Une question sur un programme, un transport à coordonner ?<br />
-          Chaque demande est étudiée individuellement.
+          {t('Une question sur un programme, un transport à coordonner ?', 'A question about an itinerary, or transport to coordinate?')}<br />
+          {t('Chaque demande est étudiée individuellement.', 'Every request is reviewed individually.')}
         </p>
-        <p class="footer__availability">{site.availability}.</p>
+        <p class="footer__availability">{text.availability}.</p>
       </div>
       <ul class="footer__channels">
         {
           site.phone ? (
             <li>
               <a class="channel" href={`tel:${site.phone}`}>
-                <span class="channel__label">Téléphone</span>
-                <span class="channel__value">{phoneDisplay()}</span>
+                <span class="channel__label">{t('Téléphone', 'Phone')}</span>
+                <span class="channel__value">{phoneDisplay(lang)}</span>
                 <span class="channel__arrow" aria-hidden="true">→</span>
               </a>
             </li>
@@ -40,7 +45,7 @@ const showContact = !['/contact', '/demande-sur-mesure'].includes(publicPath(Ast
             <li>
               <a class="channel" href={wa} target="_blank" rel="noopener">
                 <span class="channel__label">WhatsApp</span>
-                <span class="channel__value">Démarrer la conversation</span>
+                <span class="channel__value">{t('Démarrer la conversation', 'Start a conversation')}</span>
                 <span class="channel__arrow" aria-hidden="true">→</span>
               </a>
             </li>
@@ -48,7 +53,7 @@ const showContact = !['/contact', '/demande-sur-mesure'].includes(publicPath(Ast
         }
         <li>
           <a class="channel" href={`mailto:${site.email}`}>
-            <span class="channel__label">E-mail</span>
+            <span class="channel__label">{t('E-mail', 'Email')}</span>
             <span class="channel__value">{site.email}</span>
             <span class="channel__arrow" aria-hidden="true">→</span>
           </a>
@@ -59,30 +64,30 @@ const showContact = !['/contact', '/demande-sur-mesure'].includes(publicPath(Ast
 
     <div class="footer__grid">
       <div class="footer__brand">
-        <a class="wordmark" href="/">PARISTIGIOUS<span>.</span></a>
-        <p>Maison de transport privée à Paris, partout en France, à Monaco et à Marbella.</p>
-        <p class="footer__signature">{site.signature}</p>
+        <a class="wordmark" href="/" aria-label="Paristigious"><Image class="wordmark__logo" src={logo} alt="Paristigious" width={200} densities={[1, 2]} format="webp" loading="lazy" /></a>
+        <p>{t('Maison de transport privée à Paris, partout en France, à Monaco et à Marbella.', 'Private transport house in Paris, anywhere in France, in Monaco and in Marbella.')}</p>
+        <p class="footer__signature">{text.signature}</p>
       </div>
 
       <nav class="footer__col" aria-labelledby="f-offre">
-        <h2 id="f-offre">Ce que nous organisons</h2>
+        <h2 id="f-offre">{t('Ce que nous organisons', 'What we arrange')}</h2>
         <ul>
-          {offerNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {offerNav(lang).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
 
       <nav class="footer__col" aria-labelledby="f-maison">
         <h2 id="f-maison">Paristigious</h2>
         <ul>
-          {maisonNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {maisonNav(lang).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
     </div>
 
     <div class="footer__bottom">
       <span>© {year} {site.name}</span>
-      <nav aria-label="Liens légaux">
-        {legalNav.map((item) => <a href={item.href}>{item.label}</a>)}
+      <nav aria-label={t('Liens légaux', 'Legal links')}>
+        {legalNav(lang).map((item) => <a href={item.href}>{item.label}</a>)}
       </nav>
     </div>
   </div>
@@ -290,8 +295,10 @@ const showContact = !['/contact', '/demande-sur-mesure'].includes(publicPath(Ast
     letter-spacing: 0.09em;
   }
 
-  .wordmark span {
-    color: var(--brass-500);
+  .wordmark :global(.wordmark__logo) {
+    display: block;
+    block-size: 5.5rem;
+    inline-size: auto;
   }
 
   .footer__col h2 {

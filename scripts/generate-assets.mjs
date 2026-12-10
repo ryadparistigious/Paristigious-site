@@ -85,7 +85,75 @@ await writeFile(
   [
     '# Fichier généré par scripts/generate-assets.mjs depuis scripts/redirects.mjs : ne pas modifier à la main.',
     '# Anciennes URL -> nouvelles pages (301, chaîne de requête conservée, jamais de redirection en chaîne).',
-    ...redirects.map(([from, to]) => `${from.padEnd(width)}${to.padEnd(width)}301`),
+    // « 301! » : la règle s'applique même si une page de secours existe au
+    // même chemin (sinon Netlify servirait la page au lieu de rediriger).
+    ...redirects.map(([from, to]) => `${from.padEnd(width)}${to.padEnd(width)}301!`),
+    '',
+    '# Accueil français : build.format « file » le range dans fr.html, à côté du dossier fr/.',
+    `${'/fr'.padEnd(width)}${'/fr.html'.padEnd(width)}200`,
+    '# Page introuvable en français ; la racine utilise /404.html (anglais) par défaut.',
+    `${'/fr/*'.padEnd(width)}${'/fr/404'.padEnd(width)}404`,
+    '',
+  ].join('\n'),
+  'utf8',
+);
+
+/* .htaccess : équivalent Apache (hébergement OVH) de _redirects et _headers.
+   Mêmes redirections, même source (scripts/redirects.mjs). */
+const rx = (p) => p.replace(/^\//, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+await writeFile(
+  path.join(root, 'public/.htaccess'),
+  [
+    '# Fichier généré par scripts/generate-assets.mjs : ne pas modifier à la main.',
+    '# Hébergement OVH (Apache) : HTTPS, URL sans .html, redirections, en-têtes.',
+    'Options -Indexes',
+    'DirectoryIndex index.html',
+    'ErrorDocument 404 /404.html',
+    'AddDefaultCharset utf-8',
+    '',
+    'RewriteEngine On',
+    '# Toujours en HTTPS.',
+    'RewriteCond %{HTTPS} off',
+    'RewriteCond %{HTTP:X-Forwarded-Proto} !https',
+    'RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]',
+    '',
+    '# Anciennes URL -> nouvelles pages (301, chaîne de requête conservée).',
+    // THE_REQUEST : seulement les requêtes des visiteurs, jamais les sous-requêtes
+    // internes (sinon /index.html, servi pour « / », bouclerait).
+    ...redirects.flatMap(([from, to]) => [`RewriteCond %{THE_REQUEST} \\s${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s?]`, `RewriteRule ^${rx(from)}$ ${to} [R=301,L]`]),
+    '',
+    '# Accueil français : dist/fr.html (et sa copie fr/index.html).',
+    'RewriteRule ^fr/?$ /fr.html [L]',
+    '# URL propres : /fr/transport sert fr/transport.html.',
+    'RewriteCond %{REQUEST_FILENAME} !-f',
+    'RewriteCond %{REQUEST_FILENAME}.html -f',
+    'RewriteRule ^(.+?)/?$ /$1.html [L]',
+    '# Page introuvable en français.',
+    '<If "%{REQUEST_URI} =~ m#^/fr/#">',
+    '  ErrorDocument 404 /fr/404.html',
+    '</If>',
+    '',
+    '<IfModule mod_headers.c>',
+    '  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"',
+    '  Header always set X-Content-Type-Options "nosniff"',
+    '  Header always set X-Frame-Options "DENY"',
+    '  Header always set Referrer-Policy "strict-origin-when-cross-origin"',
+    '  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"',
+    `  Header always set Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"`,
+    '  <If "%{REQUEST_URI} =~ m#^/_astro/#">',
+    '    Header set Cache-Control "public, max-age=31536000, immutable"',
+    '  </If>',
+    '  <If "%{REQUEST_URI} =~ m#^/(videos|og)/|^/(favicon\\.(svg|ico)|apple-touch-icon\\.png|og-default\\.jpg)$#">',
+    '    Header set Cache-Control "public, max-age=604800"',
+    '  </If>',
+    '  <If "%{REQUEST_URI} =~ m#^/docs/#">',
+    '    Header set X-Robots-Tag "noindex, nofollow"',
+    '  </If>',
+    '</IfModule>',
+    '',
+    '<IfModule mod_deflate.c>',
+    '  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json',
+    '</IfModule>',
     '',
   ].join('\n'),
   'utf8',
@@ -94,24 +162,24 @@ await writeFile(
 console.log('Assets générés : og-default.jpg, _redirects (%d règles), %d pages de secours.', redirects.length, stubs.length);
 
 /* ─── Favicons ─────────────────────────────────────────────
-   Monogramme laiton sur navy. Le SVG couvre les navigateurs modernes ;
-   le PNG servi sous le nom favicon.ico couvre les plus anciens et évite
-   la requête 404 automatique vers /favicon.ico. */
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="10" fill="#081526"/>
-  <path d="M22 46V18h11.5c5.8 0 9.5 3.4 9.5 8.6s-3.7 8.8-9.5 8.8H27.6V46H22zm5.6-15.3h5.2c2.7 0 4.4-1.6 4.4-4.1s-1.7-4-4.4-4h-5.2v8.1z" fill="#c2a06a"/>
-</svg>
-`;
+   Le « P » à l'avion du logo des brochures, en or sur le bleu nuit. Le SVG
+   embarque un PNG (navigateurs modernes) ; le PNG servi sous le nom
+   favicon.ico couvre les plus anciens et évite la requête 404 automatique. */
+const NAVY = { r: 8, g: 21, b: 38, alpha: 1 };
+const iconAt = async (size) => {
+  const inner = Math.round(size * 0.78);
+  const mark = await sharp(path.join(root, 'src/assets/logo-monogramme.png'))
+    .resize(inner, inner, { fit: 'inside' })
+    .toBuffer();
+  return sharp({ create: { width: size, height: size, channels: 4, background: NAVY } })
+    .composite([{ input: mark, gravity: 'center' }])
+    .png()
+    .toBuffer();
+};
+const icon128 = await iconAt(128);
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><image width="128" height="128" href="data:image/png;base64,${icon128.toString('base64')}"/></svg>\n`;
 await writeFile(path.join(root, 'public/favicon.svg'), favicon, 'utf8');
-
-const iconBuffer = Buffer.from(favicon, 'utf8');
-await sharp(iconBuffer, { density: 384 })
-  .resize(32, 32)
-  .png()
-  .toFile(path.join(root, 'public/favicon.ico'));
-await sharp(iconBuffer, { density: 384 })
-  .resize(180, 180)
-  .png()
-  .toFile(path.join(root, 'public/apple-touch-icon.png'));
+await writeFile(path.join(root, 'public/favicon.ico'), await iconAt(32));
+await writeFile(path.join(root, 'public/apple-touch-icon.png'), await iconAt(180));
 
 console.log('Favicons générés (SVG + ICO + apple-touch-icon).');

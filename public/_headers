@@ -29,3 +29,7 @@
   Cache-Control: public, max-age=604800
 /videos/*
   Cache-Control: public, max-age=604800
+
+# Grille tarifaire : envoyée sur demande, pas indexée par les moteurs.
+/docs/*
+  X-Robots-Tag: noindex, nofollow

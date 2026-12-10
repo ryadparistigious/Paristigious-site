@@ -28,18 +28,20 @@ const {
   class: className,
 } = Astro.props;
 
+import { useLang } from '../lib/i18n';
+const { t } = useLang(Astro.url);
 const id = `carousel-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <section
   class:list={['carousel', className]}
   data-carousel
-  aria-roledescription="carrousel"
+  aria-roledescription={t('carrousel', 'carousel')}
   aria-label={label}
   style={`--item-w:${itemWidth};${gridFrom ? `--grid-from:${gridFrom};--grid-cols:${gridColumns};` : ''}`}
   data-grid-from={gridFrom}
 >
-  <div class="carousel__viewport" data-viewport id={id} tabindex="0" role="group" aria-label={`${label} — piste défilante`}>
+  <div class="carousel__viewport" data-viewport id={id} tabindex="0" role="group" aria-label={`${label} — ${t('piste défilante', 'scrolling track')}`}>
     <ul class="carousel__track" data-track>
       <slot />
     </ul>
@@ -49,12 +51,12 @@ const id = `carousel-${Math.random().toString(36).slice(2, 8)}`;
   <div class="carousel__controls" data-controls hidden>
     <p class="carousel__progress" data-progress aria-live="polite"></p>
     <div class="carousel__buttons">
-      <button type="button" data-prev aria-controls={id} aria-label="Élément précédent">
+      <button type="button" data-prev aria-controls={id} aria-label={t('Élément précédent', 'Previous item')}>
         <svg viewBox="0 0 14 12" width="14" height="12" aria-hidden="true">
           <path d="M13 6H1m5-5L1 6l5 5" fill="none" stroke="currentColor" stroke-width="1.4"></path>
         </svg>
       </button>
-      <button type="button" data-next aria-controls={id} aria-label="Élément suivant">
+      <button type="button" data-next aria-controls={id} aria-label={t('Élément suivant', 'Next item')}>
         <svg viewBox="0 0 14 12" width="14" height="12" aria-hidden="true">
           <path d="M1 6h12M8 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"></path>
         </svg>

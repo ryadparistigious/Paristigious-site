@@ -1,0 +1,1058 @@
+---
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import Faq from '../../components/Faq.astro';
+import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
+import VideoLoop from '../../components/VideoLoop.astro';
+import { site, whatsappHref, requestPath } from '../../lib/site';
+import { servicePaths } from '../../lib/services';
+import { useLang } from '../../lib/i18n';
+
+export const getStaticPaths = (() => servicePaths('fr')) satisfies GetStaticPaths;
+
+const { service, parent, children, next } = Astro.props;
+const { lang, t } = useLang(Astro.url);
+const { data } = service;
+const { Content } = await render(service);
+
+const wa = whatsappHref(data.whatsappContext, lang);
+const quoteHref = `${requestPath}?besoin=${data.need}`;
+
+// FAQ de la page exposée aux moteurs, avec le même contenu que celui affiché.
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: data.faq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+
+const sections = data.navOrder ?? [
+  { id: 'approche', label: t('Approche', 'Approach') },
+  ...(data.paths.length ? [{ id: 'formules', label: t('Formules', 'Options') }] : []),
+  ...(data.fleet ? [{ id: 'flotte', label: t('Flotte', 'Fleet') }] : []),
+  { id: 'prestations', label: t('Prestations', 'Services') },
+  ...data.sections.map((s) => ({ id: s.id, label: s.label })),
+  { id: 'organisation', label: t('Organisation', 'Process') },
+  { id: 'questions', label: 'Questions' },
+  { id: 'demande', label: t('Demande', 'Request') },
+];
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  overHero
+  ctaNeed={data.need}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} />
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="hero phero on-dark" style={`--cover-pos: ${data.coverPosition}`}>
+    {
+      data.cover ? (
+        <Picture
+          class="hero__media"
+          src={data.cover}
+          alt={data.coverAlt}
+          widths={[640, 960, 1280, 1600]}
+          sizes="(min-width: 64rem) 58vw, 100vw"
+          formats={['avif', 'webp']}
+          loading="eager"
+          fetchpriority="high"
+          decoding="sync"
+        />
+      ) : (
+        <div class="hero__media hero__media--placeholder">
+          <PhotoPlaceholder description={data.photoBrief ?? data.title} />
+        </div>
+      )
+    }
+    <div class="hero__scrim"></div>
+
+    <div class="container hero__content">
+      <nav class="crumbs fade-in" aria-label={t('Fil d’Ariane', 'Breadcrumb')}>
+        <a href="/">{t('Accueil', 'Home')}</a>
+        <span aria-hidden="true">/</span>
+        {parent && <><a href={`/${parent.id}`}>{parent.data.title}</a><span aria-hidden="true">/</span></>}
+        <span aria-current="page">{data.title}</span>
+      </nav>
+      <p class="kicker fade-in">
+        {parent ? `${parent.data.title} — ${data.title}` : data.title}
+      </p>
+      <h1><span class="ln"><span>{data.headline}</span></span>{data.headlineEm && <> <span class="ln"><span><em>{data.headlineEm}</em></span></span></>}</h1>
+      <p class="phero__lead fade-in d1">{data.tagline}</p>
+      <div class="phero__actions fade-in d2">
+        <Button href={quoteHref} variant="brass" size="lg" arrow>{t('Faire une demande', 'Make a request')}</Button>
+        {wa && <Button href={wa} variant="outline" size="lg" target="_blank" rel="noopener">WhatsApp</Button>}
+      </div>
+    </div>
+  </section>
+
+  {/* Navigation secondaire : utile parce que la page est longue et
+      réellement segmentée. Elle reste un simple jeu d'ancres. (règle 29) */}
+  <nav class="subnav" aria-label={t('Sections de la page', 'Page sections')} data-scrollspy>
+    <ul class="container">
+      {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+    </ul>
+  </nav>
+
+  <!-- ═══════════ APPROCHE ═══════════ -->
+  <section class="section approach surface-light" id="approche">
+    <div class="container approach__grid">
+      <div class="approach__intro" data-reveal>
+        <p class="kicker">{t('Notre approche', 'Our approach')}</p>
+        <div class="prose"><Content /></div>
+        {data.approachVideo ? (
+          <VideoLoop class="approach__video" {...data.approachVideo} />
+        ) : data.approachImage && (
+          <figure class="approach__figure">
+            <Picture src={data.approachImage} style={`object-position: ${data.approachPosition}`} alt={data.approachImageAlt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+          </figure>
+        )}
+      </div>
+
+      <ul class="highlights">
+        {
+          data.highlights.map((h, i) => (
+            <li data-reveal data-reveal-delay={i * 60} data-spotlight>
+              <h2>{h.title}</h2>
+              <p class="muted">{h.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════ FORMULES (ex. guide seul / guide et transport) ═══════════ -->
+  {
+    data.paths.length > 0 && (
+      <section class="section paths band-night" id="formules">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="kicker">{t('Deux façons de faire', 'Two ways to go')}</p>
+            <h2>{t('À vous de choisir', 'The choice')}<br /><em>{t('la formule.', 'is yours.')}</em></h2>
+          </div>
+          <ul class="paths__grid">
+            {data.paths.map((path, i) => (
+              <li class="paths__card" data-reveal data-reveal-delay={i * 80} data-spotlight>
+                <p class="paths__label"><span>{String(i + 1).padStart(2, '0')}</span>{path.label}</p>
+                <h3>{path.title}</h3>
+                <p class="paths__body">{path.body}</p>
+                {path.points.length > 0 && (
+                  <ul class="paths__points">{path.points.map((pt) => <li>{pt}</li>)}</ul>
+                )}
+                <Button href={`${requestPath}?besoin=${path.need}`} variant={i === 0 ? 'brass' : 'navy'} arrow>
+                  {path.cta}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ═══════════ FLOTTE (véhicules des partenaires) ═══════════ -->
+  {
+    data.fleet && (
+      <section class="section fleet surface-ivory" id="flotte">
+        <div class="container">
+          <div class="fleet__head" data-reveal>
+            <div>
+              <p class="kicker">{data.fleet.kicker}</p>
+              <h2>
+                {data.fleet.title}
+                {data.fleet.titleEm && <> <em>{data.fleet.titleEm}</em></>}
+              </h2>
+            </div>
+            <p>{data.fleet.body}</p>
+          </div>
+          <ul class="fleet__grid">
+            {data.fleet.items.map((car, i) => (
+              <li class="car" data-reveal data-reveal-delay={(i % 4) * 70}>
+                <div class="car__media">
+                  <Picture src={car.image} alt={car.alt} widths={[400, 640, 800, 1100]} sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw" formats={['avif', 'webp']} />
+                  <span class="car__range">{car.range}</span>
+                </div>
+                <div class="car__meta">
+                  <h3>{car.name}</h3>
+                  <p>{car.text}</p>
+                  <p class="car__capacity">{car.capacity}</p>
+                  <a class="car__book" href={`${quoteHref}&vehicule=${encodeURIComponent(car.name)}`}>
+                    {t('Réserver', 'Book')}<span class="visually-hidden"> : {car.name}</span> <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {data.fleet.ranges.length > 0 && (
+            <div class="fleet__ranges" data-reveal>
+              <p class="fleet__ranges-label">{t('Toutes les gammes', 'All ranges')}</p>
+              <ul>{data.fleet.ranges.map((r) => <li class="tag-frame">{r}</li>)}</ul>
+            </div>
+          )}
+          <div class="fleet__photos" data-reveal>
+            <p>{t('Pour plus de photos de l’intérieur des véhicules, contactez-nous : nous vous les envoyons.', 'For more photos of the vehicle interiors, contact us and we will send them to you.')}</p>
+            <div class="fleet__photos-actions">
+              {wa && <a class="link-gold" href={wa} target="_blank" rel="noopener"><span>WhatsApp</span><span aria-hidden="true">→</span></a>}
+              <a class="link-gold" href="/contact"><span>{t('Nous contacter', 'Contact us')}</span><span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          {data.fleet.note && <p class="fleet__note">{data.fleet.note}</p>}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ═══════════ PRESTATIONS ═══════════ -->
+  <section class="section includes band-night" id="prestations">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">{t('Ce que cela couvre', 'What it covers')}</p>
+        <h2>{t('Les cas les plus', 'The most')}<br /><em>{t('fréquents.', 'common cases.')}</em></h2>
+      </div>
+      <ul class="tags" data-reveal data-reveal-delay="60">
+        {data.includes.map((item) => <li>{item}</li>)}
+      </ul>
+      {data.includesNote && <p class="includes__note">{data.includesNote}</p>}
+      {
+        children.length > 0 && (
+          <ul class="usages" data-reveal data-reveal-delay="90">
+            {children.map((child) => (
+              <li>
+                <a href={`/${child.id}`} data-astro-prefetch>
+                  <span class="usages__title">{child.data.title}</span>
+                  <span class="usages__text">{child.data.tagline}</span>
+                  <span class="usages__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- ═══════════ SECTIONS ANCRÉES (mise à disposition, mariages, gammes…) ═══════════ -->
+  {
+    data.sections.map((s, i) => (
+      <section class:list={['section', 'extra', i % 2 === 0 ? 'extra--tint surface-light' : 'on-dark extra--dark']} id={s.id}>
+        <div class="container extra__grid">
+          <div class="extra__side">
+            <div class="section-head" data-reveal>
+              <p class="kicker">{s.kicker}</p>
+              <h2>
+                {s.title}
+                {s.titleEm && (
+                  <>
+                    <br />
+                    <em>{s.titleEm}</em>
+                  </>
+                )}
+              </h2>
+              <p>{s.body}</p>
+            </div>
+          </div>
+          <div class="extra__aside">
+            {s.points.length > 0 && (
+              <ul class:list={[s.style === 'chips' ? 'tags' : 'extra__points']} data-reveal data-reveal-delay="60">
+                {s.points.map((point) => <li>{point}</li>)}
+              </ul>
+            )}
+            {s.image && (
+              <figure class="extra__figure" data-reveal data-reveal-delay="120">
+                <Picture src={s.image} alt={s.imageAlt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 45vw, 100vw" formats={['avif', 'webp']} />
+              </figure>
+            )}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <!-- ═══════════ ORGANISATION ═══════════ -->
+  <section class="section steps surface-light" id="organisation">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">{t('Comment cela s’organise', 'How it is organised')}</p>
+        <h2>{t('De la demande', 'From request')}<br />{t('à la ', 'to ')}<em>{t('prise en charge.', 'pick-up.')}</em></h2>
+      </div>
+      <ol class="steps__list" data-timeline>
+        {
+          data.steps.map((step, i) => (
+            <li>
+              <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{step.title}</h3>
+              <p class="muted">{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═══════════ QUESTIONS ═══════════ -->
+  <section class="section faq-block" id="questions">
+    <div class="container faq-block__grid">
+      <div class="section-head" data-reveal>
+        <p class="kicker">{t('Questions fréquentes', 'Frequently asked questions')}</p>
+        <h2>{t('Sur cette', 'About this')}<br /><em>{t('prestation.', 'service.')}</em></h2>
+        <p>
+          {t('Une question qui n’est pas ici ? Écrivez-nous à ', 'A question that isn’t answered here? Write to us at ')}<a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </div>
+      <div data-reveal data-reveal-delay="60">
+        <Faq items={data.faq} name={`faq-${service.id}`} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ DEVIS ═══════════ -->
+  <!-- ═══════════ DEMANDE + SERVICE SUIVANT : deux cartes côte à côte ═══════════ -->
+  <section class="section ends on-dark" id="demande">
+    <div class="container ends__grid">
+      <div class="endcard endcard--cta" data-reveal>
+        {data.ctaImage && <Picture class="endcard__media" style={`object-position: ${data.ctaPosition}`} src={data.ctaImage} alt="" widths={[480, 800, 1100]} sizes="(min-width: 64rem) 55vw, 100vw" formats={['avif', 'webp']} loading="lazy" />}
+        <span class="endcard__scrim"></span>
+        <div class="endcard__body">
+          <p class="kicker">{t('Passer à la suite', 'Next step')}</p>
+          <h2>{t('Parlons de ', 'Let’s talk about ')}<em>{t('votre demande.', 'your request.')}</em></h2>
+          <p class="endcard__text">{t('Le formulaire s’ouvrira déjà positionné sur ce type de demande : vous ne recommencez rien.', 'The form will open already set to this type of request: you won’t have to start over.')}</p>
+          <div class="endcard__actions">
+            <Button href={quoteHref} variant="brass" size="lg" arrow>{t('Faire une demande', 'Make a request')}</Button>
+          </div>
+        </div>
+      </div>
+
+      <a class="endcard endcard--next" href={`/${next.id}`} style={`--cover-pos: ${next.data.coverPosition}`} data-reveal data-reveal-delay="80" data-astro-prefetch>
+        {next.data.cover && <Picture class="endcard__media" src={next.data.cover} alt="" widths={[480, 800, 1000]} sizes="(min-width: 64rem) 45vw, 100vw" formats={['avif', 'webp']} loading="lazy" />}
+        <span class="endcard__scrim"></span>
+        <span class="endcard__body">
+          <span class="kicker">{parent ? t('Toute l’offre', 'The full offer') : t('À découvrir aussi', 'Also worth discovering')}</span>
+          <span class="endcard__title">{next.data.title}</span>
+          <span class="endcard__tag">{next.data.tagline}</span>
+          <span class="endcard__more">{t('Découvrir', 'Discover')} <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style lang="scss">
+  /* ═══════════ HERO : styles communs .phero (global.scss) ═══════════ */
+  .hero__content { position: relative; }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.6rem;
+    margin-block-end: 1.5rem;
+    font-size: 0.875rem;
+    color: color-mix(in srgb, var(--ivory-100) 76%, transparent);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    white-space: nowrap;
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  @include hover-ok {
+    .crumbs a:hover {
+      color: var(--text-accent);
+    }
+  }
+
+  /* ═══════════ SOUS-NAVIGATION ═══════════ */
+  .subnav {
+    position: sticky;
+    inset-block-start: var(--header-h);
+    z-index: 40;
+    background: color-mix(in srgb, var(--ivory-50) 92%, transparent);
+    border-block-end: 1px solid var(--border);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .subnav {
+      background: color-mix(in srgb, var(--ivory-50) 78%, transparent);
+      backdrop-filter: blur(12px);
+    }
+  }
+
+  :global(html.is-scrolled) .subnav {
+    inset-block-start: var(--header-compact-h);
+  }
+
+  .section[id] {
+    scroll-margin-top: 3.5rem;
+  }
+
+  .subnav ul {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2.25rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .subnav ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .subnav a {
+    position: relative;
+    display: inline-block;
+    padding-block: 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-surface-muted);
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .subnav a::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform var(--t-base) var(--ease-out);
+  }
+
+  .subnav a[data-current] {
+    color: var(--on-surface);
+  }
+
+  .subnav a[data-current]::after {
+    transform: scaleX(1);
+  }
+
+  @include hover-ok {
+    .subnav a:hover {
+      color: var(--on-surface);
+    }
+  }
+
+  /* ═══════════ APPROCHE ═══════════ */
+  .approach__grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  @include from($bp-lg) {
+    .approach__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: var(--s-6);
+      align-items: start;
+    }
+  }
+
+  .prose {
+    margin-block-start: var(--s-3);
+    display: grid;
+    gap: 1.1rem;
+    max-width: 34rem;
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .highlights {
+    display: grid;
+    gap: clamp(0.8125rem, 1.5vw, 1.25rem);
+  }
+
+  .highlights > li {
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+    background: var(--pt-night);
+    border: 1px solid var(--rule);
+  }
+
+  @include from($bp-md) {
+    .highlights {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .highlights h2 {
+    margin-block: 0.5rem 0.5rem;
+    font-size: var(--step-2);
+  }
+
+  .highlights p {
+    font-size: 1rem;
+  }
+
+  /* ═══════════ PRESTATIONS ═══════════ */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  /* Lieux et cas d'usage : une énumération lisible, pas des pastilles. */
+  .tags li {
+    font-size: 0.9375rem;
+    color: var(--on-surface-muted);
+  }
+
+  .tags li:not(:last-child)::after {
+    content: '·';
+    margin-inline-start: 0.6rem;
+    color: var(--pt-taupe);
+  }
+
+  .includes__note {
+    margin-block-start: var(--s-3);
+    font-size: 1rem;
+    color: var(--on-surface-muted);
+  }
+
+  /* Liens vers les pages par usage clé (aéroports, séminaires…). */
+  .usages {
+    display: grid;
+    gap: 0.75rem;
+    margin-block-start: var(--s-4);
+  }
+
+  @include from($bp-md) {
+    .usages {
+      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    }
+  }
+
+  .usages a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    transition: border-color var(--t-fast) var(--ease);
+  }
+
+  .usages__title {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+  }
+
+  .usages__text {
+    grid-column: 1;
+    font-size: 0.9375rem;
+    color: var(--on-surface-muted);
+  }
+
+  .usages__arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--text-accent);
+    transition: transform var(--t-base) var(--ease-out);
+  }
+
+  @include hover-ok {
+    .usages a:hover {
+      border-color: var(--brass-400);
+    }
+
+    .usages a:hover .usages__arrow {
+      transform: translate3d(4px, 0, 0);
+    }
+  }
+
+  /* ═══════════ FORMULES ═══════════ */
+  .paths__grid {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  @include from($bp-md) {
+    .paths__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .paths__card {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 1rem;
+    padding: clamp(1.75rem, 3.5vw, 3rem);
+    background: var(--pt-navy);
+    border: 1px solid var(--frame);
+  }
+
+  .paths__card :global(.btn) {
+    margin-block-start: auto;
+  }
+
+  .paths__label {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    color: var(--text-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .paths__label span {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .paths__card h3 {
+    font-size: var(--step-3);
+  }
+
+  .paths__body {
+    color: var(--on-surface-muted);
+  }
+
+  .paths__points {
+    display: grid;
+    gap: 0.5rem;
+    margin-block-end: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .paths__points li {
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  .paths__points li::before {
+    content: '';
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 1px;
+    margin-block-start: 0.8em;
+    background: var(--pt-gold);
+  }
+
+  /* ═══════════ SECTIONS ANCRÉES ═══════════ */
+  .extra--tint {
+    background: var(--pt-night);
+    border-block: 1px solid var(--rule);
+  }
+
+  .extra--dark {
+    background: var(--navy-900);
+  }
+
+  .extra__grid {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @include from($bp-lg) {
+    .extra__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-6);
+      align-items: start;
+    }
+  }
+
+  .extra .section-head p:not(.kicker) {
+    margin-block-start: 1.1rem;
+    max-width: 34rem;
+    color: var(--on-surface-muted);
+  }
+
+  .extra__aside {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .extra__points {
+    display: grid;
+  }
+
+  .extra__points li {
+    display: flex;
+    gap: 0.9rem;
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--border);
+    font-size: 0.9375rem;
+  }
+
+  .extra__points li:first-child {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .extra__points li::before {
+    content: '';
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 1px;
+    margin-block-start: 0.8em;
+    background: var(--pt-gold);
+  }
+
+  /* ═══════════ ORGANISATION ═══════════ */
+  .steps__list {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @include from($bp-md) {
+    .steps__list {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-5);
+    }
+  }
+
+  .steps__num {
+    display: block;
+    padding-block-end: 1rem;
+    margin-block-end: 1.1rem;
+    border-block-end: 1px solid var(--accent);
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-accent);
+  }
+
+  .steps__list h3 {
+    margin-block-end: 0.5rem;
+    font-size: var(--step-2);
+  }
+
+  .steps__list p {
+    font-size: 1rem;
+  }
+
+  /* ═══════════ FAQ ═══════════ */
+  .faq-block__grid {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @include from($bp-lg) {
+    .faq-block__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: var(--s-6);
+      align-items: start;
+    }
+
+    .faq-block .section-head {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + 5rem);
+      margin-bottom: 0;
+    }
+  }
+
+  .faq-block a {
+    color: var(--text-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ═══════════ IMAGES DE REMPLISSAGE ═══════════ */
+  .approach__intro :global(.approach__video) {
+    margin-block-start: var(--s-4);
+    max-inline-size: 26rem;
+  }
+
+  .approach__figure,
+  .extra__figure {
+    position: relative;
+    margin: var(--s-4) 0 0;
+    border: 1px solid rgb(201 168 92 / 35%);
+    overflow: hidden;
+  }
+
+  .approach__figure :global(img),
+  .extra__figure :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+
+  .extra__side {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .extra__figure {
+    margin: 0;
+  }
+
+  /* ═══════════ FLOTTE ═══════════ */
+  .fleet__head {
+    display: grid;
+    gap: 1.25rem 4rem;
+    margin-block-end: clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  .fleet__head h2 {
+    margin-block-start: 1.1rem;
+    font-size: var(--step-4);
+  }
+
+  .fleet__head > p {
+    max-width: 30rem;
+    color: var(--on-surface-muted);
+  }
+
+  @include from($bp-lg) {
+    .fleet__head {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      align-items: end;
+    }
+  }
+
+  /* Cases de taille égale, trois par ligne ; la dernière ligne incomplète
+     est centrée (3 · 3 · 2). */
+  .fleet__grid {
+    --cols: 1;
+    --gap: clamp(0.8125rem, 1.5vw, 1.25rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+  }
+
+  .fleet__grid > li {
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  }
+
+  @include from($bp-sm) {
+    .fleet__grid {
+      --cols: 2;
+    }
+  }
+
+  /* Sept gammes : quatre puis trois, centrées, plutôt qu'une carte seule. */
+  @include from($bp-lg) {
+    .fleet__grid {
+      --cols: 4;
+    }
+  }
+
+  .car {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--pt-night);
+    border: 1px solid rgb(201 168 92 / 30%);
+    transition: border-color var(--t-base) var(--ease);
+  }
+
+  .car__media {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Illustrations studio en 16:9 : véhicule entier, jamais coupé. */
+  .car__media :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 900ms var(--ease-out);
+  }
+
+
+  .car__range {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    padding: 0.35rem 0.7rem;
+    background: rgb(5 10 21 / 78%);
+    border: 1px solid var(--frame);
+    color: var(--text-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Filet doré entre la photo et la fiche. */
+  .car__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-block-start: 1px solid var(--frame);
+  }
+
+  .car__num {
+    color: var(--text-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .car h3 {
+    font-size: var(--step-2);
+  }
+
+  .car p {
+    color: var(--on-surface-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* Deux lignes réservées : toutes les cases ont la même hauteur, que la
+     description tienne sur une ligne ou deux. */
+  .car p:not(.car__capacity) {
+    min-height: calc(2 * 1.6em);
+  }
+
+  .car .car__capacity {
+    margin-block-start: auto; /* capacité et « Réserver » alignés en bas de carte */
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--rule);
+    color: var(--pt-sand);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .car__book {
+    align-self: flex-start;
+    margin-block-start: 0.6rem;
+    padding: 0.7rem 1.1rem;
+    background: var(--pt-gold);
+    color: #14161c;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color var(--t-base) var(--ease);
+    &:hover { background: #d8bb7c; }
+    &:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 3px; }
+  }
+
+  @include hover-ok {
+    .car:hover {
+      border-color: var(--pt-gold);
+    }
+
+    .car:hover .car__media :global(img) {
+      transform: scale(1.04);
+    }
+  }
+
+  .fleet__ranges {
+    display: grid;
+    gap: 1rem;
+    margin-block-start: var(--s-5);
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid transparent;
+    border-image: var(--gold-fade) 1;
+  }
+
+  .fleet__ranges ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .fleet__ranges-label {
+    color: var(--text-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fleet__photos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-block-start: var(--s-4);
+    padding: 1.1rem 1.5rem;
+    border: 1px solid var(--frame);
+    background: var(--pt-night);
+  }
+
+  .fleet__photos p {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    color: var(--pt-cream);
+  }
+
+  .fleet__photos-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+  }
+
+  .fleet__note {
+    margin-block-start: var(--s-3);
+    color: var(--pt-taupe);
+    font-size: 0.875rem;
+  }
+
+  /* ═══════════ DEMANDE + SERVICE SUIVANT ═══════════ */
+  .ends__grid { display: grid; gap: clamp(0.875rem, 1.6vw, 1.25rem); }
+  @include from($bp-lg) { .ends__grid { grid-template-columns: 1.25fr 1fr; } }
+
+  .endcard {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-block-size: clamp(22rem, 52vh, 32rem);
+    overflow: hidden;
+    border: 1px solid var(--frame);
+    background: var(--pt-navy);
+    color: var(--pt-cream);
+  }
+  .endcard :global(.endcard__media) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: var(--cover-pos, center 55%);
+    transition: transform 1200ms var(--ease-out);
+  }
+  .endcard__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(0deg, rgb(5 10 21 / 94%) 0%, rgb(5 10 21 / 70%) 42%, rgb(5 10 21 / 25%) 75%, rgb(5 10 21 / 10%) 100%);
+  }
+  .endcard__body { display: grid; justify-items: start; gap: 0.9rem; padding: clamp(1.5rem, 3vw, 2.5rem); }
+  .endcard h2 { font-size: clamp(2rem, 3.4vw, 3.1rem); line-height: 1.05; }
+  .endcard__text { max-inline-size: 30rem; color: var(--pt-ivory); }
+  .endcard__actions { margin-block-start: 0.5rem; }
+  .endcard__title { font-family: var(--serif); font-size: clamp(1.9rem, 3vw, 2.7rem); line-height: 1.05; }
+  .endcard__tag { max-inline-size: 26rem; color: var(--pt-sand); font-size: 0.9375rem; line-height: 1.55; }
+  .endcard__more {
+    margin-block-start: 0.4rem;
+    padding-block-end: 0.3rem;
+    border-block-end: 1px solid var(--pt-gold);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  @include hover-ok {
+    .endcard:hover :global(.endcard__media) { transform: scale(1.04); }
+    .endcard--next:hover { border-color: var(--pt-gold); }
+  }
+
+</style>

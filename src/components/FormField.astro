@@ -7,6 +7,8 @@ interface Props {
   scope: string;
 }
 
+import { useLang } from '../lib/i18n';
+const { t } = useLang(Astro.url);
 const { field, scope } = Astro.props;
 const id = `${scope}-${field.name}`;
 const describedBy = [field.help ? `${id}-help` : null, `${id}-error`].filter(Boolean).join(' ');
@@ -33,7 +35,7 @@ const common = {
   <label for={id}>
     {field.label}
     {field.required && <span class="field__req" aria-hidden="true">*</span>}
-    {field.required && <span class="visually-hidden">(obligatoire)</span>}
+    {field.required && <span class="visually-hidden">{t('(obligatoire)', '(required)')}</span>}
   </label>
 
   {
@@ -41,7 +43,7 @@ const common = {
       <textarea {...common} rows="4" />
     ) : field.type === 'select' ? (
       <select {...common}>
-        <option value="">Sélectionner…</option>
+        <option value="">{t('Sélectionner…', 'Select…')}</option>
         {field.options?.map((option) => <option value={option}>{option}</option>)}
       </select>
     ) : field.type === 'address' ? (
@@ -49,7 +51,7 @@ const common = {
          ordinaire, avec le même nom et la même validation. (règle 13) */
       <address-autocomplete class="ac">
         <input type="text" {...common} />
-        <ul class="ac__list" id={`${id}-list`} role="listbox" aria-label="Propositions d’adresses" hidden />
+        <ul class="ac__list" id={`${id}-list`} role="listbox" aria-label={t('Propositions d’adresses', 'Address suggestions')} hidden />
         <span class="visually-hidden" data-ac-status aria-live="polite" />
       </address-autocomplete>
     ) : field.type === 'number' ? (

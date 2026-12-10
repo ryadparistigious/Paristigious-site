@@ -1,0 +1,742 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import Faq from '../../components/Faq.astro';
+import { site, phoneDisplay, whatsappHref, requestPath } from '../../lib/site';
+import { responseProcess } from '../../lib/process';
+import { useLang } from '../../lib/i18n';
+import coverImage from '../../assets/sprinter-vip-jour.jpg';
+import PhotoBand from '../../components/PhotoBand.astro';
+import agencyImage from '../../assets/van-sprinter-nuit.jpg';
+import hotelImage from '../../assets/berline-prestige-jardin.jpg';
+import conciergeImage from '../../assets/berline-hotel-particulier-nuit.jpg';
+import companyImage from '../../assets/suv-avenue-haussmannienne.jpg';
+import eventImage from '../../assets/minibus-interieur-cuir.jpg';
+import weddingImage from '../../assets/maybach-mariage-chateau.jpg';
+import bandImage from '../../assets/van-porte-ouverte-arc-triomphe.jpg';
+import faqImage from '../../assets/van-portiere-ouverte-stade.jpg';
+
+/*
+ * Espace professionnels — textes issus des « Arguments B2B », du
+ * « Processus de réponse » et de la phrase de vente du brief.
+ * Ce qui y est marqué [à confirmer] reste affiché comme tel.
+ */
+
+const { lang, t } = useLang(Astro.url);
+/* Formulaires : Netlify Forms ; PUBLIC_QUOTE_ENDPOINT au build pour le script PHP (OVH). */
+const formEndpoint = (import.meta.env.PUBLIC_QUOTE_ENDPOINT as string | undefined) || undefined;
+const wa = whatsappHref(t('mettre en place une collaboration', 'set up a partnership'), lang);
+
+const profiles = [
+  {
+    sector: t('Agences réceptives', 'Inbound agencies'),
+    title: t('Agences & DMC', 'Agencies & DMCs'),
+    image: agencyImage,
+    body: t('Transferts, mises à disposition et groupes pour vos clients : nous trouvons les transporteurs adaptés, vous gardez la relation.', 'Transfers, chauffeur hire and groups for your clients: we find the right transport companies, you keep the relationship.'),
+  },
+  {
+    sector: t('Hôtellerie', 'Hospitality'),
+    title: t('Hôtels & palaces', 'Hotels & palaces'),
+    image: hotelImage,
+    body: t('Un relais pour les demandes de vos clients, avec le niveau de présentation et de discrétion attendu par votre établissement.', 'A partner for your guests’ requests, with the standard of presentation and discretion your establishment expects.'),
+  },
+  {
+    sector: t('Conciergeries', 'Concierge services'),
+    title: t('Conciergeries', 'Concierge services'),
+    image: conciergeImage,
+    body: t('Un seul interlocuteur pour toutes les gammes de véhicules, et pour les guides, visites et services complémentaires.', 'One point of contact for every vehicle range, as well as guides, tours and additional services.'),
+  },
+  {
+    sector: t('Entreprises', 'Companies'),
+    title: t('Entreprises', 'Companies'),
+    image: companyImage,
+    body: t('Dirigeants, roadshows, séminaires, invités : des déplacements coordonnés auprès de transporteurs sélectionnés.', 'Executives, roadshows, seminars, guests: journeys coordinated with selected transport companies.'),
+  },
+  {
+    sector: t('Événementiel', 'Events'),
+    title: t('Organisateurs d’événements', 'Event organisers'),
+    image: eventImage,
+    body: t('Rotations, accueils et navettes planifiés avec vous, du Sprinter VIP à l’autocar de luxe, selon disponibilité.', 'Shuttles, welcomes and transfers planned with you, from Sprinter VIP to luxury coach, subject to availability.'),
+  },
+  {
+    sector: t('Mariage', 'Weddings'),
+    title: 'Wedding planners',
+    image: weddingImage,
+    body: t('Véhicule des mariés et navettes des invités coordonnés avec votre planning, auprès de partenaires sélectionnés.', 'The couple’s car and guest shuttles coordinated with your schedule, through selected partners.'),
+  },
+];
+
+/** Arguments B2B du brief, dans l'ordre. */
+const benefits: Array<{ title: string; body: string; link?: string }> = [
+  { title: t('Un seul interlocuteur', 'One point of contact'), body: t('Une seule personne à contacter pour toutes les gammes, de la berline à l’autocar, et pour les services complémentaires.', 'A single person to contact for every range, from sedan to coach, and for additional services.') },
+  { title: t('Du temps gagné', 'Time saved'), body: t('Plus besoin de chercher, comparer et relancer plusieurs transporteurs pour chaque demande.', 'No more searching, comparing and chasing several transport companies for every request.') },
+  { title: t('Un réseau de partenaires sélectionnés', 'A network of selected partners'), body: t('Des transporteurs choisis selon la gamme, le niveau de service et les exigences de votre clientèle.', 'Transport companies chosen for their range, level of service and your clients’ expectations.') },
+  { title: t('Toutes les gammes', 'Every range'), body: t('Économique, berline, premium, prestige, van, Sprinter ultra-VIP et autocars de luxe, selon disponibilité.', 'Economy, sedan, premium, prestige, van, ultra-VIP Sprinter and luxury coaches, subject to availability.') },
+  { title: t('Contrôle qualité sur le terrain', 'On-site quality control'), body: t('Des collaborateurs mobilisables à Paris vérifient présentation, ponctualité, véhicules et respect des consignes.', 'Team members available in Paris check presentation, punctuality, vehicles and adherence to instructions.'), link: '/controle-qualite' },
+  { title: t('Discrétion', 'Discretion'), body: t('Vos clients et leurs informations sont traités avec confidentialité.', 'Your clients and their information are handled confidentially.') },
+  { title: t('Coordination', 'Coordination'), body: t('Transmission des consignes, gestion des changements, planning des rotations pour les groupes.', 'Instructions passed on, changes managed, shuttle schedules planned for groups.') },
+  { title: t('Marque blanche', 'White label'), body: t('Intervention au nom de votre agence, uniquement si elle est prévue au contrat.', 'We act in your agency’s name, only where the contract provides for it.') },
+  { title: t('Un coût clair', 'Clear pricing'), body: t('Une proposition détaillée, par écrit, avant tout engagement.', 'A detailed proposal, in writing, before any commitment.') },
+];
+
+const proFaq = t(
+  [
+    {
+      q: 'Qui réalise les prestations de transport ?',
+      a: 'Paristigious s’appuie sur l’un des plus grands réseaux de transporteurs partenaires, tous assurés et qualifiés. Nous sélectionnons le partenaire adapté, gérons l’organisation et les formalités, et coordonnons la prestation de bout en bout.',
+    },
+    {
+      q: 'Pouvez-vous intervenir au nom de notre agence ?',
+      a: 'Oui, en marque blanche, uniquement si c’est prévu au contrat.',
+    },
+    {
+      q: 'Comment êtes-vous rémunérés ?',
+      // Modèle de rémunération à confirmer par le client avant de le détailler ici.
+      a: 'Chaque proposition est détaillée par écrit. Les conditions de notre collaboration sont convenues avec vous avant la première demande.',
+    },
+    {
+      q: 'Comment la qualité des partenaires est-elle vérifiée ?',
+      a: 'Des collaborateurs mobilisables à Paris réalisent des contrôles sur le terrain : présentation, ponctualité, véhicules et respect des consignes. Voir <a href="/controle-qualite">notre page Contrôle qualité</a>.',
+    },
+    {
+      q: 'Sous quel délai obtient-on une réponse ?',
+      a: site.responseTime
+        ? `Délai de réponse : ${site.responseTime}.`
+        : 'Chaque demande est étudiée individuellement ; le délai vous est indiqué dès la prise de contact.',
+    },
+  ],
+  [
+    {
+      q: 'Who provides the transport services?',
+      a: 'Paristigious relies on one of the largest networks of partner transport companies, all insured and qualified. We select the right partner, handle the organisation and paperwork, and coordinate the service from start to finish.',
+    },
+    {
+      q: 'Can you act on behalf of our agency?',
+      a: 'Yes, on a white-label basis, only where the contract provides for it.',
+    },
+    {
+      q: 'How are you paid?',
+      a: 'Every proposal is set out in writing. The terms of our partnership are agreed with you before the first request.',
+    },
+    {
+      q: 'How is the quality of partners checked?',
+      a: 'Team members available in Paris carry out on-site checks: presentation, punctuality, vehicles and adherence to instructions. See <a href="/controle-qualite">our Quality control page</a>.',
+    },
+    {
+      q: 'How quickly will we get an answer?',
+      a: site.responseTime
+        ? `Response time: ${site.responseTime}.`
+        : 'Every request is reviewed individually; the timeframe is given to you as soon as you get in touch.',
+    },
+  ],
+);
+
+/* Paristigious Link : contenu repris de la plaquette du même nom. */
+const linkStages = t(['En route', 'Prise en charge', 'À bord', 'Terminé'], ['On the way', 'At pickup', 'On board', 'Completed']);
+const linkShown = t(
+  ['Date et heure', 'Prise en charge', 'Destination', 'Informations de vol', 'Point de rendez-vous', 'Chauffeur', 'Véhicule', 'Progression'],
+  ['Date and time', 'Pickup', 'Drop-off', 'Flight information', 'Meeting point', 'Chauffeur details', 'Vehicle details', 'Progress'],
+);
+const linkFields: Array<[string, string]> = [
+  [t('Passager', 'Passenger'), t('Nom du passager', 'Passenger name')],
+  [t('Date et heure', 'Date and time'), t('Date · Heure', 'Date · Time')],
+  [t('Vol', 'Flight'), t('Informations de vol', 'Flight information')],
+  [t('Point de rendez-vous', 'Meeting point'), t('Où retrouver le chauffeur', 'Where to meet the chauffeur')],
+  [t('Votre chauffeur', 'Your chauffeur'), t('Chauffeur et véhicule', 'Chauffeur and vehicle details')],
+];
+---
+
+<Base
+  title={t('Espace professionnels', 'For businesses')}
+  description={t('Agences, DMC, hôtels, conciergeries et entreprises : vous gardez la relation client, Paristigious trouve les transporteurs adaptés et coordonne vos déplacements à Paris.', 'Agencies, DMCs, hotels, concierge services and companies: you keep the client relationship, Paristigious finds the right transport companies and coordinates your journeys in Paris.')}
+  overHero
+>
+  <section class="hero phero on-dark" style="--cover-pos: center 72%">
+    <Picture
+      class="hero__media"
+      src={coverImage}
+      alt={t('Sprinter VIP noir stationné dans une rue de Paris, calandre et phares au premier plan', 'Black Sprinter VIP parked in a Paris street, grille and headlights in the foreground')}
+      widths={[640, 960, 1280, 1600]}
+      sizes="(min-width: 64rem) 58vw, 100vw"
+      formats={['avif', 'webp']}
+      loading="eager"
+      fetchpriority="high"
+      decoding="sync"
+    />
+    <div class="hero__scrim"></div>
+    <div class="container hero__content">
+      <p class="kicker fade-in">{t('Espace professionnels', 'For businesses')}</p>
+      <h1><span class="ln"><span>{t('Votre relais', 'Your transport')}</span></span> <span class="ln"><span>{t('transport ', 'partner ')}<em>{t('à Paris.', 'in Paris.')}</em></span></span></h1>
+      <p class="phero__lead fade-in d1">
+        {t('Agences, DMC et hôtels : nous trouvons et coordonnons les transporteurs adaptés à vos clients, vous gardez la relation.', 'Agencies, DMCs and hotels: we find and coordinate the right transport companies for your clients, you keep the relationship.')}
+      </p>
+      <div class="phero__actions hero__actions fade-in d2">
+        <Button href={requestPath} variant="brass" size="lg" arrow>{t('Faire une demande', 'Make a request')}</Button>
+        <Button href="#grille-tarifaire" variant="outline" size="lg">{t('Recevoir la grille tarifaire', 'Get our rate card')}</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section profiles surface-light">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">{t('Pour qui', 'Who it’s for')}</p>
+        <h2>{t('Moins de logistique,', 'Less logistics,')}<br /><em>{t('plus de clients.', 'more clients.')}</em></h2>
+        <p>{t('Votre clientèle reste la vôtre. Nous prenons en charge la recherche et la coordination des transporteurs.', 'Your clients remain yours. We take care of finding and coordinating the transport companies.')}</p>
+      </div>
+
+      <ul class="profiles__grid">
+        {
+          profiles.map((p, i) => (
+            <li data-reveal data-reveal-delay={i * 40} data-spotlight>
+              <Picture class="profiles__img" src={p.image} alt="" widths={[400, 640, 800]} sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" formats={['avif', 'webp']} />
+              <div class="profiles__body">
+                <span class="profiles__sector">{p.sector}</span>
+                <h3>{p.title}</h3>
+                <p class="muted">{p.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section benefits band-night">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">{t('Ce que vous y gagnez', 'What you gain')}</p>
+        <h2>{t('Un seul interlocuteur.', 'One point of contact.')}<br /><em>{t('Toutes les solutions.', 'Every solution.')}</em></h2>
+      </div>
+
+      <ol class="benefits__list">
+        {
+          benefits.map((b, i) => (
+            <li data-reveal data-reveal-delay={(i % 3) * 50} data-spotlight>
+              <h3>{b.title}</h3>
+              <p class="muted">{b.body}</p>
+              {b.link && <a class="benefits__link" href={b.link}>{t('Nos contrôles qualité', 'Our quality checks')} <span aria-hidden="true">→</span></a>}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <PhotoBand image={bandImage} alt={t('Van VIP, porte latérale ouverte sur des sièges en cuir, devant l’Arc de Triomphe illuminé', 'VIP van, side door open onto leather seats, in front of the illuminated Arc de Triomphe')} kicker={t('Espace professionnels', 'For businesses')} quote={t('Vous gardez la relation client. Nous gérons tout le reste.', 'You keep the client relationship. We handle everything else.')} reverse />
+
+  <section class="section process surface-light" id="processus">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">{t('Processus de réponse', 'How we respond')}</p>
+        <h2>{t('De la demande', 'From request')}<br />{t('au ', 'to ')}<em>{t('retour d’expérience.', 'feedback.')}</em></h2>
+      </div>
+
+      <ol class="process__list" data-timeline>
+        {
+          responseProcess(lang).map((s, i) => (
+            <li>
+              <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.title}</h3>
+              <p class="muted">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- PARISTIGIOUS LINK : page de suivi par réservation (plaquette « Paristigious Link ») -->
+  <section class="section link band-night" id="paristigious-link">
+    <div class="container link__grid">
+      <div data-reveal>
+        <div class="section-head">
+          <p class="kicker">{t('Pour les agences, DMC et partenaires', 'For travel agencies, DMCs and partners')}</p>
+          <h2>Paristigious <em>Link</em></h2>
+        </div>
+        <p class="link__lead">{t('Une page de suivi pour chaque réservation.', 'A tracking page for each booking.')}</p>
+        <p class="muted">{t('Votre équipe et vos clients suivent le trajet en temps réel, de « En route » et « Prise en charge » à « À bord » et « Terminé », avec les informations du chauffeur et du véhicule, le point de rendez-vous et les informations de vol.', 'Your team and your clients can follow the ride in real time, from “On the way” and “At pickup” to “On board” and “Completed”, with the chauffeur and vehicle details, the meeting point and the flight information.')}</p>
+        <h3 class="link__subtitle">{t('Affiché sur la page', 'Shown on the page')}</h3>
+        <ul class="link__shown">
+          {linkShown.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="link__quote">{t('Paristigious Link donne à votre agence une visibilité complète sur chaque prestation, sans avoir à relancer pour obtenir des nouvelles.', 'Paristigious Link gives your agency full visibility on every service, without having to chase updates.')}</p>
+      </div>
+
+      <figure class="link__mock" data-reveal data-reveal-delay="80" role="img" aria-label={t('Aperçu d’une page de suivi Paristigious Link', 'Preview of a Paristigious Link tracking page')}>
+        <div class="link__phone" aria-hidden="true">
+          <p class="link__brand">Paristigious <span>Link</span></p>
+          <p class="link__status"><span class="link__dot"></span>{t('Votre chauffeur est en route', 'Your chauffeur is on the way')}</p>
+          <ol class="link__stages">
+            {linkStages.map((stage, i) => <li class:list={[i === 0 && 'is-current']}><span></span>{stage}</li>)}
+          </ol>
+          <dl class="link__fields">
+            {linkFields.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </div>
+        <figcaption>{t('Les quatre étapes : ', 'The four stages: ')}{linkStages.join(' · ')}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {/* Grille tarifaire : formulaire Netlify « grille-tarifaire ». L'envoi
+      automatique du PDF est fait par netlify/functions/submission-created.mjs ;
+      sans configuration, la demande arrive simplement dans Netlify (et par
+      e-mail à Paristigious) pour un envoi à la main. */}
+  <section class="section rates surface-light" id="grille-tarifaire">
+    <div class="container rates__grid">
+      <div data-reveal>
+        <p class="kicker">{t('Grille tarifaire', 'Rate card')}</p>
+        <h2>{t('Recevez notre', 'Get our')}<br /><em>{t('grille tarifaire.', 'rate card.')}</em></h2>
+        <p class="muted rates__copy">
+          {t('Tarifs professionnels par véhicule et par type de prestation : transferts, mises à disposition, groupes. Indiquez votre adresse professionnelle, nous vous l’envoyons par e-mail.', 'Business rates by vehicle and by type of service: transfers, chauffeur hire, groups. Enter your business email address and we will send it to you.')}
+        </p>
+      </div>
+
+      <form class="rates__form" name="grille-tarifaire" method="POST" action={formEndpoint ?? '/merci'} data-endpoint={formEndpoint} data-netlify="true" netlify-honeypot="bot-field" data-rates-form data-reveal data-reveal-delay="60">
+        <input type="hidden" name="form-name" value="grille-tarifaire" />
+        <input type="hidden" name="lang" value={lang} />
+        <p class="rates__trap" aria-hidden="true"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+        <label class="rates__field">
+          <span>{t('E-mail professionnel', 'Business email')} <b aria-hidden="true">*</b></span>
+          <input type="email" name="email" required autocomplete="email" inputmode="email" placeholder={t('vous@societe.com', 'you@company.com')} />
+        </label>
+        <div class="rates__row">
+          <label class="rates__field">
+            <span>{t('Société', 'Company')} <b aria-hidden="true">*</b></span>
+            <input type="text" name="societe" required autocomplete="organization" />
+          </label>
+          <label class="rates__field">
+            <span>{t('Activité', 'Business type')}</span>
+            <select name="activite">
+              <option value="">{t('Choisir', 'Choose')}</option>
+              <option>{t('Agence / DMC', 'Agency / DMC')}</option>
+              <option>{t('Hôtel / palace', 'Hotel / palace')}</option>
+              <option>{t('Conciergerie', 'Concierge service')}</option>
+              <option>{t('Entreprise', 'Company')}</option>
+              <option>{t('Événementiel', 'Events')}</option>
+              <option>{t('Autre', 'Other')}</option>
+            </select>
+          </label>
+        </div>
+
+        <Button type="submit" variant="brass" size="lg" arrow class="rates__submit">{t('Recevoir la grille', 'Send me the rate card')}</Button>
+        <p class="rates__legal">{t('Votre adresse sert uniquement à vous envoyer la grille et à vous recontacter au sujet de votre demande.', 'Your address is only used to send you the rate card and to follow up on your request.')}</p>
+
+        <p class="rates__status" data-rates-status role="status" aria-live="polite" tabindex="-1" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="section faq-block surface-ivory">
+    <div class="container faq-block__grid">
+      <div class="section-head" data-reveal>
+        <p class="kicker">{t('Questions fréquentes', 'Frequently asked questions')}</p>
+        <h2>{t('Avant de travailler', 'Before working')}<br /><em>{t('ensemble.', 'together.')}</em></h2>
+        <figure class="framed-photo faq-photo">
+          <Picture src={faqImage} alt={t('Van noir, porte latérale ouverte, devant l’entrée d’un grand stade en fin de journée', 'Black van, side door open, in front of the entrance to a large stadium at the end of the day')} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} />
+        </figure>
+      </div>
+      <div data-reveal data-reveal-delay="60">
+        <Faq items={proFaq} name="faq-pro" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact on-dark" id="contact">
+    <div class="container contact__grid">
+      <div data-reveal>
+        <p class="kicker">{t('Espace professionnels', 'For businesses')}</p>
+        <h2>{t('Travaillons', 'Let’s work')}<br /><em>{t('ensemble.', 'together.')}</em></h2>
+        <p class="muted contact__copy">
+          {t('Vous gardez la relation client. Nous trouvons les transporteurs adaptés et coordonnons vos déplacements à Paris.', 'You keep the client relationship. We find the right transport companies and coordinate your journeys in Paris.')}
+        </p>
+        <div class="contact__actions">
+          <Button href={requestPath} variant="brass" size="lg" arrow>{t('Faire une demande', 'Make a request')}</Button>
+        </div>
+      </div>
+
+      <ul class="contact__channels" data-reveal data-reveal-delay="60">
+        <li>
+          <a href={`mailto:${site.emailPartners}`}>
+            <span>{t('E-mail professionnels', 'Business email')}</span>{site.emailPartners}
+          </a>
+        </li>
+        {
+          site.phone ? (
+            <li>
+              <a href={`tel:${site.phone}`}>
+                <span>{t('Téléphone', 'Phone')}</span>
+                {phoneDisplay(lang)}
+              </a>
+            </li>
+          ) : null
+        }
+        {
+          wa && (
+            <li>
+              <a href={wa} target="_blank" rel="noopener">
+                <span>WhatsApp</span>{t('Démarrer la conversation', 'Start a conversation')}
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  /* Grille tarifaire : envoi sans rechargement vers Netlify Forms ; sans JS,
+     le formulaire part normalement vers /merci. */
+  const form = document.querySelector<HTMLFormElement>('[data-rates-form]');
+  const status = form?.querySelector<HTMLElement>('[data-rates-status]');
+  if (form && status) {
+    const fr = document.documentElement.lang !== 'en';
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+      if (btn) btn.disabled = true;
+      const body = new URLSearchParams();
+      for (const [k, v] of new FormData(form).entries()) if (typeof v === 'string') body.append(k, v);
+      const email = body.get('email') ?? '';
+      try {
+        // Script PHP (OVH) d'abord ; s'il n'existe pas (404/405), Netlify Forms.
+        const endpoint = form.dataset.endpoint;
+        let res = endpoint
+          ? await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(body)), signal: AbortSignal.timeout(15000) })
+          : null;
+        if (!res || res.status === 404 || res.status === 405) {
+          res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: AbortSignal.timeout(15000) });
+        }
+        if (!res.ok) throw new Error(String(res.status));
+        form.classList.add('is-sent');
+        status.dataset.state = 'ok';
+        status.textContent = fr ? `Merci. La grille tarifaire est envoyée à ${email}. Pensez à vérifier vos courriers indésirables.` : `Thank you. The rate card is on its way to ${email}. Please check your spam folder too.`;
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = fr ? 'L’envoi n’a pas abouti. Écrivez-nous à contact@paristigious.com, nous vous répondons rapidement.' : 'Sending failed. Please email us at contact@paristigious.com and we will reply quickly.';
+        if (btn) btn.disabled = false;
+      }
+      status.hidden = false;
+      status.focus();
+    });
+  }
+</script>
+
+<style lang="scss">
+  /* ── Grille tarifaire ── */
+  .rates__grid {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    @include from($bp-lg) { grid-template-columns: 1fr 1.1fr; }
+  }
+  .rates__copy { max-width: 34rem; margin-top: 1.25rem; }
+  .rates__form {
+    display: grid;
+    gap: 1.1rem;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    color: #14161c;
+    background: #fffdf8;
+    border: 1px solid rgba(143, 111, 44, 0.32);
+    box-shadow: 0 1.5rem 3rem -2rem rgba(20, 22, 28, 0.35);
+  }
+  .rates__row { display: grid; gap: 1.1rem; @include from($bp-md) { grid-template-columns: 1fr 1fr; } }
+  .rates__field { display: grid; gap: 0.45rem; }
+  .rates__field span { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+  .rates__field b { color: #8f6f2c; font-weight: 600; }
+  .rates__field input::placeholder { color: rgba(20, 22, 28, 0.45); }
+  .rates__field input,
+  .rates__field select {
+    width: 100%;
+    min-height: 3.1rem;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid rgba(20, 22, 28, 0.22);
+    border-radius: 0;
+    &:focus-visible { outline: 2px solid var(--pt-gold); outline-offset: 1px; border-color: var(--pt-gold); }
+  }
+  .rates__field select option { color: #111; }
+  .rates__form :global(.rates__submit) { justify-self: start; margin-top: 0.4rem; }
+  .rates__form :global(.rates__submit:disabled) { opacity: 0.6; cursor: progress; }
+  .rates__legal { font-size: 0.8rem; opacity: 0.72; }
+  .rates__trap { position: absolute; left: -9999px; }
+  .rates__status { padding: 0.9rem 1rem; border-left: 3px solid var(--pt-gold); background: color-mix(in srgb, var(--pt-gold) 10%, transparent); }
+  .rates__status[data-state='error'] { border-left-color: #b4432f; }
+  .rates__form.is-sent :is(.rates__field, .rates__row, .rates__legal),
+  .rates__form.is-sent :global(.rates__submit) { display: none; }
+
+  .hero__content { position: relative; }
+
+  /* L'adresse e-mail en capitales espacées déborde sur téléphone. */
+  @media (max-width: 39.99rem) {
+    .hero__actions :global(.btn) {
+      inline-size: 100%;
+    }
+
+    .hero__actions :global(.btn[href^='mailto:']) {
+      padding-inline: 1rem;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      font-size: 0.875rem;
+    }
+  }
+
+  /* ─── Profils ─────────────────────────────────────────── */
+  .profiles__grid {
+    display: grid;
+    gap: clamp(0.8125rem, 1.5vw, 1.25rem);
+  }
+
+  @include from($bp-sm) {
+    .profiles__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @include from($bp-lg) {
+    .profiles__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .profiles__grid li {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--pt-night);
+    border: 1px solid var(--frame);
+    overflow: hidden;
+  }
+
+  .profiles__grid :global(.profiles__img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-block-end: 1px solid var(--frame);
+  }
+
+  .profiles__body {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+  }
+
+  .faq-photo {
+    margin-block-start: var(--s-4);
+  }
+
+  .profiles__sector {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+
+  .profiles__grid h3 {
+    font-size: var(--step-2);
+  }
+
+  .profiles__grid p {
+    font-size: 0.9375rem;
+  }
+
+  /* ─── Bénéfices ───────────────────────────────────────── */
+  .benefits__list {
+    display: grid;
+    gap: clamp(0.8125rem, 1.5vw, 1.25rem);
+  }
+
+  .benefits__list li {
+    padding: clamp(1.5rem, 3vw, 2rem);
+    background: var(--pt-navy);
+    border: 1px solid var(--rule);
+  }
+
+  @include from($bp-sm) {
+    .benefits__list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @include from($bp-lg) {
+    .benefits__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .benefits__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-accent);
+  }
+
+  .benefits__list h3 {
+    margin-block: 0.6rem 0.4rem;
+    font-size: var(--step-1);
+  }
+
+  .benefits__list p {
+    font-size: 0.9375rem;
+  }
+
+  /* ─── Process ─────────────────────────────────────────── */
+  .process__list {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @include from($bp-md) {
+    .process__list {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-4);
+    }
+  }
+
+  @include from($bp-xl) {
+    .process__list {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  .process__num {
+    display: block;
+    padding-block-end: 1rem;
+    margin-block-end: 1.1rem;
+    border-block-end: 1px solid var(--accent);
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-accent);
+  }
+
+  .process__list h3 {
+    margin-block-end: 0.5rem;
+    font-size: var(--step-1);
+  }
+
+  .process__list p {
+    font-size: 1rem;
+  }
+
+  /* ─── FAQ ─────────────────────────────────────────────── */
+  .faq-block__grid {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @include from($bp-lg) {
+    .faq-block__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: var(--s-6);
+      align-items: start;
+    }
+
+    .faq-block .section-head {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + 2.5rem);
+      margin-bottom: 0;
+    }
+  }
+
+  /* ─── Contact ─────────────────────────────────────────── */
+  .contact__grid {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @include from($bp-lg) {
+    .contact__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      gap: var(--s-6);
+      align-items: center;
+    }
+  }
+
+  .contact__copy {
+    max-width: 32rem;
+    margin-block-start: 1.25rem;
+  }
+
+  .contact__actions {
+    margin-block-start: var(--s-3);
+  }
+
+  .contact__channels {
+    display: grid;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .contact__channels a,
+  .contact__channels p {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.15rem 1.35rem;
+    background: var(--surface);
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+    transition: background-color var(--t-base) var(--ease);
+  }
+
+  .contact__channels span {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+
+  .contact__channels p {
+    color: var(--on-surface-muted);
+  }
+
+  @include hover-ok {
+    .contact__channels a:hover {
+      background: var(--navy-700);
+    }
+  }
+
+  /* ═════ Paristigious Link ═════ */
+  .link__grid { display: grid; gap: clamp(2.5rem, 5vw, 5rem); align-items: center; }
+  @media (min-width: 64rem) { .link__grid { grid-template-columns: 1.1fr 0.9fr; } }
+  .link__lead { margin-block: 0.5rem 1rem; font-family: var(--serif); font-size: var(--step-2); color: var(--pt-cream); }
+  .link__subtitle { margin-block: 2rem 0.75rem; font-family: var(--sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--kicker); }
+  .link__shown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
+  .link__shown li { padding-block: 0.6rem; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+  .link__quote { margin-top: 2rem; padding: 1.25rem 1.5rem; border: 1px solid var(--frame); font-family: var(--serif); font-style: italic; font-size: var(--step-1); color: var(--pt-cream); }
+  .link__mock { display: grid; justify-items: center; gap: 1rem; margin: 0; }
+  .link__mock figcaption { color: var(--pt-taupe); font-size: 0.8125rem; text-align: center; }
+  .link__phone { width: min(100%, 22rem); padding: 1.75rem 1.35rem 1.5rem; border: 1px solid var(--frame); border-radius: 2rem; background: #f8f4ea; color: #3d4250; box-shadow: 0 30px 80px -30px rgb(0 0 0 / 80%); }
+  .link__brand { font-family: var(--serif); font-size: 1.35rem; color: #121826; text-align: center; }
+  .link__brand span { font-style: italic; color: #8f6f2c; }
+  .link__status { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.9rem 0 1.4rem; padding: 0.5rem 0.75rem; border: 1px solid rgb(143 111 44 / 35%); border-radius: 999px; font-size: 0.8125rem; color: #121826; }
+  .link__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #8f6f2c; }
+  @include motion-ok { .link__dot { animation: link-pulse 1.8s ease-in-out infinite; } }
+  @keyframes link-pulse { 50% { opacity: 0.3; } }
+  .link__stages { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 1.4rem; text-align: center; font-size: 0.6875rem; line-height: 1.3; }
+  .link__stages::before { content: ''; position: absolute; top: 0.45rem; left: 12.5%; right: 12.5%; height: 1px; background: rgb(18 24 38 / 20%); }
+  .link__stages li { position: relative; display: grid; justify-items: center; gap: 0.45rem; }
+  .link__stages li span { width: 0.9rem; height: 0.9rem; border: 1px solid rgb(18 24 38 / 30%); border-radius: 50%; background: #f8f4ea; }
+  .link__stages li.is-current span { border-color: #8f6f2c; background: #8f6f2c; box-shadow: 0 0 0 4px rgb(143 111 44 / 20%); }
+  .link__stages li.is-current { color: #121826; font-weight: 600; }
+  .link__fields { display: grid; gap: 0.6rem; margin: 0; }
+  .link__fields div { padding: 0.65rem 0.85rem; border: 1px solid rgb(18 24 38 / 10%); border-radius: 0.6rem; background: #fff; }
+  .link__fields dt { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8f6f2c; }
+  .link__fields dd { margin: 0.15rem 0 0; font-size: 0.875rem; color: #121826; }
+</style>

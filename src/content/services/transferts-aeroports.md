@@ -7,9 +7,9 @@ headline: "Roissy, Orly, Le Bourget :"
 headlineEm: "attendu à l’arrivée."
 tagline: "Transferts depuis et vers les aéroports parisiens, auprès de transporteurs partenaires sélectionnés, avec un seul interlocuteur."
 description: "Transferts aéroport à Paris : Roissy-Charles de Gaulle, Orly, Le Bourget et Beauvais. Paristigious sélectionne le transporteur partenaire adapté, transmet votre vol et coordonne l’accueil."
-cover: "../../assets/van-porte-ouverte-arc-triomphe.jpg"
-coverAlt: "Van haut de gamme portière ouverte, banquettes en cuir prêtes à accueillir les passagers, devant l’Arc de Triomphe la nuit"
-coverPosition: "center 46%"
+cover: "../../assets/vans-jet-tarmac-nuit.jpg"
+coverAlt: "Van et berline noirs sur le tarmac éclairé, au pied d’un jet privé, la nuit"
+coverPosition: "center 60%"
 approachImage: "../../assets/berline-prestige-jardin.jpg"
 approachImageAlt: "Berline de prestige noire dans la cour pavée d’un hôtel, devant une fontaine et un jardin"
 ctaImage: "../../assets/berline-chemin-verdure.jpg"
@@ -62,7 +62,7 @@ faq:
   - q: "Pouvez-vous organiser l’arrivée de plusieurs passagers sur des vols différents ?"
     a: "Oui. Les prises en charge sont coordonnées avec un ou plusieurs partenaires, selon les horaires et la disponibilité."
   - q: "Qui réalise le transfert ?"
-    a: "Un transporteur partenaire, sélectionné pour votre demande. Paristigious n’exploite pas de véhicules : nous trouvons le partenaire adapté et coordonnons la prestation."
+    a: "Paristigious s’appuie sur l’un des plus grands réseaux de transporteurs partenaires, tous assurés et qualifiés. Nous sélectionnons le partenaire adapté, gérons l’organisation et les formalités, et coordonnons la prestation de bout en bout."
 ---
 
 Un transfert aéroport se joue en quelques minutes : celles où l’on sort du

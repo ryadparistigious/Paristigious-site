@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import { site, phoneDisplay, whatsappHref } from '../../lib/site';
+import { useLang } from '../../lib/i18n';
+
+/*
+ * Confirmation après un envoi SANS JavaScript : Netlify Forms enregistre la
+ * demande puis affiche cette page (action="/merci" du formulaire). Avec
+ * JavaScript, la confirmation s'affiche directement dans le formulaire.
+ * Hors index et hors sitemap : elle n'a de sens qu'après un envoi.
+ */
+const { lang, t } = useLang(Astro.url);
+const wa = whatsappHref(t('compléter ma demande sur-mesure', 'add to my tailor-made request'), lang);
+---
+
+<Base title={t('Demande transmise', 'Request sent')} description={t('Votre demande sur-mesure a bien été transmise à Paristigious.', 'Your tailor-made request has been sent to Paristigious.')} noindex>
+  <section class="thanks">
+    <div class="container container--narrow">
+      <p class="kicker">{t('Demande sur-mesure', 'Tailor-made request')}</p>
+      <h1><span class="ln"><span>{t('Votre demande', 'Your request')}</span></span> <span class="ln"><span><em>{t('a bien été transmise.', 'has been sent.')}</em></span></span></h1>
+      <p class="lead">{t('Nous revenons vers vous avec une proposition adaptée à votre demande.', 'We will get back to you with a proposal tailored to your request.')}</p>
+
+      <ol class="thanks__next">
+        <li><span>01</span>{t('Nous étudions votre demande et sélectionnons le partenaire adapté.', 'We review your request and select the right partner.')}</li>
+        <li><span>02</span>{t('Vous recevez une proposition détaillée : véhicule ou prestation, inclus, conditions applicables.', 'You receive a detailed proposal: vehicle or service, inclusions, applicable terms.')}</li>
+        <li><span>03</span>{t('Après votre accord, nous coordonnons la prestation avec le partenaire retenu.', 'Once you agree, we coordinate the service with the chosen partner.')}</li>
+      </ol>
+
+      <p class="thanks__contact">
+        {t('Un détail à ajouter ?', 'Something to add?')}
+        {site.phone && <> {t('Appelez-nous au', 'Call us on')} <a href={`tel:${site.phone}`}>{phoneDisplay(lang)}</a></>}
+        {wa && <>{site.phone ? t(' ou écrivez-nous sur ', ' or message us on ') : t(' Écrivez-nous sur ', ' Message us on ')}<a href={wa} target="_blank" rel="noopener">WhatsApp</a></>}.
+      </p>
+
+      <Button href="/" variant="outline">{t('Retour à l’accueil', 'Back to home')}</Button>
+    </div>
+  </section>
+</Base>
+
+<style lang="scss">
+  .thanks {
+    padding-block: calc(var(--header-h) + clamp(4rem, 12vw, 8rem)) var(--s-7);
+  }
+
+  h1 {
+    margin-block: 1.25rem 1.5rem;
+    font-size: var(--step-4);
+  }
+
+  .lead {
+    color: var(--on-surface-muted);
+  }
+
+  .thanks__next {
+    display: grid;
+    gap: 0.9rem;
+    margin-block: var(--s-4);
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .thanks__next li {
+    display: flex;
+    gap: 0.85rem;
+    color: var(--on-surface-muted);
+  }
+
+  .thanks__next span {
+    flex: none;
+    font-family: var(--sans);
+    font-weight: 500;
+    color: var(--text-accent);
+  }
+
+  .thanks__contact {
+    margin-block-end: var(--s-4);
+  }
+
+  .thanks__contact a {
+    color: var(--text-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

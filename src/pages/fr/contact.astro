@@ -1,0 +1,157 @@
+---
+import ContentPage from '../../layouts/ContentPage.astro';
+import introImage from '../../assets/berline-port-plaisance.jpg';
+import Button from '../../components/Button.astro';
+import { site, siteText, phoneDisplay, whatsappHref, requestPath } from '../../lib/site';
+import { useLang } from '../../lib/i18n';
+
+/*
+ * Coordonnées : uniquement ce que site.ts contient. Le délai de réponse
+ * n'apparaît qu'une fois renseigné — jamais de lien cassé ni de ligne vide.
+ */
+const { lang, t } = useLang(Astro.url);
+const text = siteText(lang);
+const wa = whatsappHref(undefined, lang);
+const channels = [
+  ...(site.phone ? [{ label: t('Téléphone', 'Phone'), value: phoneDisplay(lang), href: `tel:${site.phone}` }] : []),
+  ...(wa ? [{ label: 'WhatsApp', value: t('Démarrer la conversation', 'Start a conversation'), href: wa, external: true }] : []),
+  { label: t('E-mail', 'Email'), value: site.email, href: `mailto:${site.email}` },
+  // Une seule ligne tant que les deux adresses sont identiques.
+  ...(site.emailPartners !== site.email ? [{ label: t('E-mail professionnels', 'Business email'), value: site.emailPartners, href: `mailto:${site.emailPartners}` }] : []),
+];
+// L'adresse du siège reste dans les mentions légales : ce n'est pas un
+// lieu d'accueil, l'afficher ici laisserait croire qu'on peut s'y présenter.
+const details = [
+  ...(site.hours ? [{ label: t('Disponibilité', 'Availability'), value: `${text.availability}. ${text.availabilityNote}` }] : []),
+  ...(site.responseTime ? [{ label: t('Délai de réponse', 'Response time'), value: site.responseTime }] : []),
+];
+---
+
+<ContentPage
+  title="Contact"
+  kicker="Contact"
+  image={introImage}
+  imageAlt={t('Berline noire stationnée sur un quai, devant un grand yacht et un port de plaisance', 'Black sedan parked on a quay, in front of a large yacht and a marina')}
+  imagePosition="center 62%"
+  description={t('Contacter Paristigious, votre relais de confiance à Paris : téléphone, WhatsApp et e-mail, 7j/7, 24h/24, partout en France, à Monaco et à Marbella.', 'Contact Paristigious, your trusted partner in Paris: phone, WhatsApp and email, 24/7, anywhere in France, in Monaco and in Marbella.')}
+>
+  <h1 slot="intro"><span class="ln"><span>{t('Votre relais', 'Your partner')}</span></span> <span class="ln"><span><em>{t('à Paris.', 'in Paris.')}</em></span></span></h1>
+  <p class="lead" slot="intro">
+    {t(
+      'Une question sur un programme, un transport à coordonner, une collaboration professionnelle : écrivez-nous, chaque demande est étudiée individuellement.',
+      'A question about an itinerary, transport to coordinate, a business partnership: write to us, every request is reviewed individually.',
+    )}
+  </p>
+
+  <section class="section">
+    <div class="container contact-grid">
+      <div data-reveal>
+        <p class="kicker">{t('Nous joindre', 'Get in touch')}</p>
+        <ul class="contact-list">
+          {
+            channels.map((c) => (
+              <li>
+                <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined}>
+                  <span>{c.label}</span>
+                  {c.value}
+                </a>
+              </li>
+            ))
+          }
+          {
+            details.map((d) => (
+              <li>
+                <p>
+                  <span>{d.label}</span>
+                  {d.value}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="contact-request" data-reveal data-reveal-delay="60">
+        <p class="kicker">{t('Demande sur-mesure', 'Tailor-made request')}</p>
+        <h2>{t('Un transport, un groupe,', 'Transport, a group,')}<br /><em>{t('une visite ?', 'a tour?')}</em></h2>
+        <p>
+          {t(
+            'Le formulaire pose seulement les questions utiles à votre type de demande. Nous revenons vers vous avec une proposition détaillée.',
+            'The form only asks the questions that matter for your type of request. We come back to you with a detailed proposal.',
+          )}
+        </p>
+        <Button href={requestPath} variant="brass" size="lg" arrow>{t('Faire une demande', 'Make a request')}</Button>
+      </div>
+    </div>
+  </section>
+</ContentPage>
+
+<style lang="scss">
+  .contact-grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  @include from($bp-lg) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-6);
+      align-items: start;
+    }
+  }
+
+  .contact-list {
+    display: grid;
+    gap: 1px;
+    margin-block-start: var(--s-3);
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .contact-list a,
+  .contact-list p {
+    display: grid;
+    gap: 0.2rem;
+    min-block-size: 4.5rem;
+    align-content: center;
+    padding: 1rem 1.35rem;
+    background: var(--surface-raised);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+    transition: background-color var(--t-base) var(--ease);
+  }
+
+  .contact-list span {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+
+  @include hover-ok {
+    .contact-list a:hover {
+      background: var(--pt-night);
+    }
+  }
+
+  .contact-request {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    background: var(--pt-night);
+    border: 1px solid var(--frame);
+    border-radius: var(--radius-lg);
+  }
+
+  .contact-request h2 {
+    font-size: var(--step-3);
+  }
+
+  .contact-request p:not(.kicker) {
+    color: var(--on-surface-muted);
+  }
+</style>

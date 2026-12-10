@@ -40,6 +40,7 @@ export const needSlugs = ['transport', 'groupe', 'visite', 'guide', 'conciergeri
 export type NeedSlug = (typeof needSlugs)[number];
 
 export { legacyNeedAliases } from './quote-aliases';
+import { translator, type Lang } from './i18n';
 
 export interface NeedDefinition {
   slug: NeedSlug;
@@ -50,242 +51,273 @@ export interface NeedDefinition {
   fields: Field[];
 }
 
-const dateField = (label = 'Date', required = true, name = 'date', help?: string): Field => ({
-  name,
-  label,
-  type: 'date',
-  required,
-  requiredMessage: 'Choisissez une date.',
-  notPast: true,
-  autocomplete: 'off',
-  help,
-});
+/**
+ * Les libellés existent en deux langues : `needsFor(lang)` construit la
+ * liste dans la langue de la page. Les noms de champ et les slugs, eux, ne
+ * changent jamais : une demande reste la même quelle que soit la langue.
+ */
+export function needsFor(lang: Lang): NeedDefinition[] {
+  const t = translator(lang);
+  const optional = t('Facultatif', 'Optional');
 
-const passengers = (label = 'Nombre de passagers', max = 60): Field => ({
-  name: 'passengers',
-  label,
-  type: 'number',
-  required: true,
-  requiredMessage: 'Indiquez un nombre de personnes, même approximatif.',
-  min: 1,
-  max,
-  inputmode: 'numeric',
-});
+  const dateField = (label = t('Date', 'Date'), required = true, name = 'date', help?: string): Field => ({
+    name,
+    label,
+    type: 'date',
+    required,
+    requiredMessage: t('Choisissez une date.', 'Choose a date.'),
+    notPast: true,
+    autocomplete: 'off',
+    help,
+  });
 
-const luggage: Field = {
-  name: 'luggage',
-  label: 'Bagages',
-  type: 'number',
-  min: 0,
-  max: 400,
-  inputmode: 'numeric',
-  help: 'Facultatif — utile pour retenir la bonne gamme de véhicule.',
-};
+  const passengers = (label = t('Nombre de passagers', 'Number of passengers'), max = 60): Field => ({
+    name: 'passengers',
+    label,
+    type: 'number',
+    required: true,
+    requiredMessage: t('Indiquez un nombre de personnes, même approximatif.', 'Enter a number of people, even a rough one.'),
+    min: 1,
+    max,
+    inputmode: 'numeric',
+  });
 
-/** Gammes disponibles auprès des partenaires, selon disponibilité. */
-const range: Field = {
-  name: 'range',
-  label: 'Gamme souhaitée',
-  type: 'select',
-  options: ['Économique', 'Berline', 'Premium', 'Prestige', 'Van', 'Sprinter VIP', 'Autocar', 'Je ne sais pas encore'],
-  help: 'Facultatif — selon disponibilité de nos partenaires.',
-};
+  const luggage: Field = {
+    name: 'luggage',
+    label: t('Bagages', 'Luggage'),
+    type: 'number',
+    min: 0,
+    max: 400,
+    inputmode: 'numeric',
+    help: t('Facultatif — utile pour retenir la bonne gamme de véhicule.', 'Optional — helps us choose the right vehicle range.'),
+  };
 
-const budget: Field = {
-  name: 'budget',
-  label: 'Budget indicatif',
-  type: 'text',
-  placeholder: 'Un montant ou une fourchette, si vous en avez une',
-  help: 'Facultatif — il nous aide à proposer la solution adaptée.',
-};
+  /** Véhicules de la flotte : mêmes noms que les cartes de la page Transport
+   *  (transport.md), pour que « Réserver » (?vehicule=) les présélectionne. */
+  const range: Field = {
+    name: 'range',
+    label: t('Véhicule souhaité', 'Preferred vehicle'),
+    type: 'select',
+    options: t(
+      ['Berline', 'Berline exécutive', 'Berline de prestige', 'SUV premium', 'Van VIP', 'Sprinter de luxe', 'Sprinter VIP', 'Minicar et autocar', 'Je ne sais pas encore'],
+      ['Sedan', 'Executive sedan', 'Prestige sedan', 'Premium SUV', 'VIP van', 'Luxury Sprinter', 'Sprinter VIP', 'Minicoach and coach', 'Not sure yet'],
+    ),
+    help: t('Facultatif — selon disponibilité de nos partenaires.', 'Optional — subject to our partners’ availability.'),
+  };
 
-export const needs: NeedDefinition[] = [
-  {
-    slug: 'transport',
-    label: 'Transport',
-    hint: 'Transfert, mise à disposition, longue distance',
-    whatsapp: 'organiser un transport',
-    fields: [
-      {
-        name: 'kind',
-        label: 'Type de trajet',
-        type: 'select',
-        required: true,
-        requiredMessage: 'Choisissez le type de trajet.',
-        options: ['Transfert aéroport ou gare', 'Trajet d’adresse à adresse', 'Mise à disposition', 'Longue distance', 'Autre'],
-      },
-      {
-        name: 'pickup',
-        label: 'Lieu de prise en charge',
-        type: 'address',
-        required: true,
-        requiredMessage: 'Indiquez le lieu de prise en charge.',
-        placeholder: 'Ex. Roissy CDG, Terminal 2E',
-      },
-      {
-        name: 'dropoff',
-        label: 'Destination',
-        type: 'address',
-        placeholder: 'Ex. 31 avenue George V, Paris 8e',
-        help: 'Facultatif pour une mise à disposition.',
-      },
-      dateField(),
-      {
-        name: 'time',
-        label: 'Heure',
-        type: 'time',
-        required: true,
-        requiredMessage: 'Choisissez une heure.',
-      },
-      dateField('Date de fin', false, 'dateEnd', 'Facultatif — mise à disposition sur plusieurs jours ou séjour.'),
-      {
-        name: 'flight',
-        label: 'Numéro de vol ou de train',
-        type: 'text',
-        placeholder: 'Ex. AF1234',
-        help: 'Facultatif — transmis au partenaire pour suivre l’horaire réel.',
-      },
-      passengers(),
-      luggage,
-      range,
-      budget,
-    ],
-  },
-  {
-    slug: 'groupe',
-    label: 'Groupe ou événement',
-    hint: 'Séminaire, délégation, mariage, événement',
-    whatsapp: 'organiser les transports d’un groupe ou d’un événement',
-    fields: [
-      {
-        name: 'kind',
-        label: 'Nature de la demande',
-        type: 'select',
-        required: true,
-        requiredMessage: 'Choisissez la nature de la demande.',
-        options: ['Séminaire ou congrès', 'Délégation', 'Mariage', 'Événement ou gala', 'Groupe de voyageurs', 'Autre'],
-      },
-      {
-        name: 'venue',
-        label: 'Lieu principal',
-        type: 'address',
-        required: true,
-        requiredMessage: 'Indiquez le lieu principal, même approximatif.',
-        placeholder: 'Ex. hôtel, lieu de réception, aéroport d’arrivée',
-      },
-      dateField('Date de début'),
-      dateField('Date de fin', false, 'dateEnd', 'Facultatif'),
-      passengers('Nombre de personnes', 2000),
-      luggage,
-      range,
-      budget,
-      {
-        name: 'programme',
-        label: 'Déroulé et autres lieux',
-        type: 'textarea',
-        wide: true,
-        placeholder: 'Arrivées, rotations, lieux successifs, horaires connus…',
-        help: 'Facultatif — même incomplet, il structure la proposition.',
-      },
-    ],
-  },
-  {
-    slug: 'visite',
-    label: 'Guide ou visite',
-    hint: 'Visite guidée, accompagnement, découverte',
-    whatsapp: 'organiser une visite',
-    fields: [
-      {
-        name: 'places',
-        label: 'Visites ou lieux souhaités',
-        type: 'text',
-        required: true,
-        requiredMessage: 'Indiquez une visite, un lieu ou un thème, même approximatif.',
-        placeholder: 'Ex. Louvre, Versailles, Paris historique…',
-      },
-      dateField(),
-      dateField('Date de fin', false, 'dateEnd', 'Facultatif'),
-      passengers('Nombre de personnes', 200),
-      {
-        name: 'transport',
-        label: 'Transport associé',
-        type: 'select',
-        options: ['Oui', 'Non', 'À voir ensemble'],
-        help: 'Facultatif',
-      },
-      budget,
-    ],
-  },
-  {
-    // Mise en relation avec un guide, sans transport ni autre prestation.
-    slug: 'guide',
-    label: 'Guide uniquement',
-    hint: 'Mise en relation avec un guide, sans transport',
-    whatsapp: 'être mis en relation avec un guide',
-    fields: [
-      {
-        name: 'places',
-        label: 'Visite, lieu ou thème',
-        type: 'text',
-        required: true,
-        requiredMessage: 'Indiquez une visite, un lieu ou un thème, même approximatif.',
-        placeholder: 'Ex. Louvre, Montmartre, Paris médiéval…',
-      },
-      dateField(),
-      {
-        name: 'duration',
-        label: 'Durée souhaitée',
-        type: 'select',
-        options: ['Deux heures environ', 'Une demi-journée', 'Une journée', 'Plusieurs jours', 'À voir ensemble'],
-        help: 'Facultatif',
-      },
-      passengers('Nombre de personnes', 200),
-      {
-        name: 'language',
-        label: 'Langue de la visite',
-        type: 'text',
-        placeholder: 'Ex. français, anglais, espagnol…',
-        help: 'Facultatif',
-      },
-      budget,
-    ],
-  },
-  {
-    slug: 'conciergerie',
-    label: 'Conciergerie',
-    hint: 'Réservations, services privés, demandes particulières',
-    whatsapp: 'formuler une demande de conciergerie',
-    fields: [
-      {
-        name: 'request',
-        label: 'Votre demande',
-        type: 'textarea',
-        wide: true,
-        required: true,
-        requiredMessage: 'Décrivez votre demande en quelques mots.',
-        placeholder: 'Ce que vous souhaitez organiser, pour qui et quand.',
-      },
-      dateField('Date souhaitée', false),
-      {
-        name: 'place',
-        label: 'Lieu',
-        type: 'text',
-        placeholder: 'Quartier, hôtel, adresse…',
-        help: 'Facultatif',
-      },
-      {
-        name: 'passengers',
-        label: 'Nombre de personnes',
-        type: 'number',
-        min: 1,
-        max: 200,
-        inputmode: 'numeric',
-        help: 'Facultatif',
-      },
-      budget,
-    ],
-  },
-];
+  const budget: Field = {
+    name: 'budget',
+    label: t('Budget indicatif', 'Approximate budget'),
+    type: 'text',
+    placeholder: t('Un montant ou une fourchette, si vous en avez une', 'An amount or a range, if you have one'),
+    help: t('Facultatif — il nous aide à proposer la solution adaptée.', 'Optional — it helps us suggest the right solution.'),
+  };
+
+  return [
+    {
+      slug: 'transport',
+      label: 'Transport',
+      hint: t('Transfert, mise à disposition, longue distance', 'Transfer, chauffeur hire, long distance'),
+      whatsapp: t('organiser un transport', 'arrange transport'),
+      fields: [
+        {
+          name: 'kind',
+          label: t('Type de trajet', 'Type of journey'),
+          type: 'select',
+          required: true,
+          requiredMessage: t('Choisissez le type de trajet.', 'Choose the type of journey.'),
+          options: t(
+            ['Transfert aéroport ou gare', 'Trajet d’adresse à adresse', 'Mise à disposition', 'Longue distance', 'Autre'],
+            ['Airport or station transfer', 'Address-to-address journey', 'Chauffeur at your disposal', 'Long distance', 'Other'],
+          ),
+        },
+        {
+          name: 'pickup',
+          label: t('Lieu de prise en charge', 'Pick-up location'),
+          type: 'address',
+          required: true,
+          requiredMessage: t('Indiquez le lieu de prise en charge.', 'Enter the pick-up location.'),
+          placeholder: t('Ex. Roissy CDG, Terminal 2E', 'E.g. Roissy CDG, Terminal 2E'),
+        },
+        {
+          name: 'dropoff',
+          label: t('Destination', 'Destination'),
+          type: 'address',
+          placeholder: t('Ex. 31 avenue George V, Paris 8e', 'E.g. 31 avenue George V, Paris 8th'),
+          help: t('Facultatif pour une mise à disposition.', 'Optional when hiring a chauffeur at your disposal.'),
+        },
+        dateField(),
+        {
+          name: 'time',
+          label: t('Heure', 'Time'),
+          type: 'time',
+          required: true,
+          requiredMessage: t('Choisissez une heure.', 'Choose a time.'),
+        },
+        dateField(
+          t('Date de fin', 'End date'),
+          false,
+          'dateEnd',
+          t('Facultatif — mise à disposition sur plusieurs jours ou séjour.', 'Optional — chauffeur over several days, or a whole stay.'),
+        ),
+        {
+          name: 'flight',
+          label: t('Numéro de vol ou de train', 'Flight or train number'),
+          type: 'text',
+          placeholder: t('Ex. AF1234', 'E.g. AF1234'),
+          help: t('Facultatif — transmis au partenaire pour suivre l’horaire réel.', 'Optional — passed on to the partner so pick-up follows the actual arrival time.'),
+        },
+        passengers(),
+        luggage,
+        range,
+        budget,
+      ],
+    },
+    {
+      slug: 'groupe',
+      label: t('Groupe ou événement', 'Group or event'),
+      hint: t('Séminaire, délégation, mariage, événement', 'Seminar, delegation, wedding, event'),
+      whatsapp: t('organiser les transports d’un groupe ou d’un événement', 'arrange transport for a group or an event'),
+      fields: [
+        {
+          name: 'kind',
+          label: t('Nature de la demande', 'Type of request'),
+          type: 'select',
+          required: true,
+          requiredMessage: t('Choisissez la nature de la demande.', 'Choose the type of request.'),
+          options: t(
+            ['Séminaire ou congrès', 'Délégation', 'Mariage', 'Événement ou gala', 'Groupe de voyageurs', 'Autre'],
+            ['Seminar or conference', 'Delegation', 'Wedding', 'Event or gala', 'Group of travellers', 'Other'],
+          ),
+        },
+        {
+          name: 'venue',
+          label: t('Lieu principal', 'Main venue'),
+          type: 'address',
+          required: true,
+          requiredMessage: t('Indiquez le lieu principal, même approximatif.', 'Enter the main venue, even roughly.'),
+          placeholder: t('Ex. hôtel, lieu de réception, aéroport d’arrivée', 'E.g. hotel, reception venue, arrival airport'),
+        },
+        dateField(t('Date de début', 'Start date')),
+        dateField(t('Date de fin', 'End date'), false, 'dateEnd', optional),
+        passengers(t('Nombre de personnes', 'Number of people'), 2000),
+        luggage,
+        range,
+        budget,
+        {
+          name: 'programme',
+          label: t('Déroulé et autres lieux', 'Schedule and other venues'),
+          type: 'textarea',
+          wide: true,
+          placeholder: t('Arrivées, rotations, lieux successifs, horaires connus…', 'Arrivals, shuttles, successive venues, known times…'),
+          help: t('Facultatif — même incomplet, il structure la proposition.', 'Optional — even incomplete, it shapes the proposal.'),
+        },
+      ],
+    },
+    {
+      slug: 'visite',
+      label: t('Guide ou visite', 'Guide or tour'),
+      hint: t('Visite guidée, accompagnement, découverte', 'Guided tour, escort, discovery'),
+      whatsapp: t('organiser une visite', 'arrange a tour'),
+      fields: [
+        {
+          name: 'places',
+          label: t('Visites ou lieux souhaités', 'Tours or places you’d like to see'),
+          type: 'text',
+          required: true,
+          requiredMessage: t('Indiquez une visite, un lieu ou un thème, même approximatif.', 'Enter a tour, a place or a theme, even roughly.'),
+          placeholder: t('Ex. Louvre, Versailles, Paris historique…', 'E.g. the Louvre, Versailles, historic Paris…'),
+        },
+        dateField(),
+        dateField(t('Date de fin', 'End date'), false, 'dateEnd', optional),
+        passengers(t('Nombre de personnes', 'Number of people'), 200),
+        {
+          name: 'transport',
+          label: t('Transport associé', 'Transport included'),
+          type: 'select',
+          options: t(['Oui', 'Non', 'À voir ensemble'], ['Yes', 'No', 'To be discussed']),
+          help: optional,
+        },
+        budget,
+      ],
+    },
+    {
+      // Mise en relation avec un guide, sans transport ni autre prestation.
+      slug: 'guide',
+      label: t('Guide uniquement', 'Guide only'),
+      hint: t('Mise en relation avec un guide, sans transport', 'Introduction to a guide, without transport'),
+      whatsapp: t('être mis en relation avec un guide', 'be introduced to a guide'),
+      fields: [
+        {
+          name: 'places',
+          label: t('Visite, lieu ou thème', 'Tour, place or theme'),
+          type: 'text',
+          required: true,
+          requiredMessage: t('Indiquez une visite, un lieu ou un thème, même approximatif.', 'Enter a tour, a place or a theme, even roughly.'),
+          placeholder: t('Ex. Louvre, Montmartre, Paris médiéval…', 'E.g. the Louvre, Montmartre, medieval Paris…'),
+        },
+        dateField(),
+        {
+          name: 'duration',
+          label: t('Durée souhaitée', 'Preferred duration'),
+          type: 'select',
+          options: t(
+            ['Deux heures environ', 'Une demi-journée', 'Une journée', 'Plusieurs jours', 'À voir ensemble'],
+            ['About two hours', 'Half a day', 'A full day', 'Several days', 'To be discussed'],
+          ),
+          help: optional,
+        },
+        passengers(t('Nombre de personnes', 'Number of people'), 200),
+        {
+          name: 'language',
+          label: t('Langue de la visite', 'Language of the tour'),
+          type: 'text',
+          placeholder: t('Ex. français, anglais, espagnol…', 'E.g. English, French, Spanish…'),
+          help: optional,
+        },
+        budget,
+      ],
+    },
+    {
+      slug: 'conciergerie',
+      label: t('Conciergerie', 'Concierge'),
+      hint: t('Réservations, services privés, demandes particulières', 'Bookings, private services, special requests'),
+      whatsapp: t('formuler une demande de conciergerie', 'make a concierge request'),
+      fields: [
+        {
+          name: 'request',
+          label: t('Votre demande', 'Your request'),
+          type: 'textarea',
+          wide: true,
+          required: true,
+          requiredMessage: t('Décrivez votre demande en quelques mots.', 'Describe your request in a few words.'),
+          placeholder: t('Ce que vous souhaitez organiser, pour qui et quand.', 'What you would like to arrange, for whom and when.'),
+        },
+        dateField(t('Date souhaitée', 'Preferred date'), false),
+        {
+          name: 'place',
+          label: t('Lieu', 'Place'),
+          type: 'text',
+          placeholder: t('Quartier, hôtel, adresse…', 'Neighbourhood, hotel, address…'),
+          help: optional,
+        },
+        {
+          name: 'passengers',
+          label: t('Nombre de personnes', 'Number of people'),
+          type: 'number',
+          min: 1,
+          max: 200,
+          inputmode: 'numeric',
+          help: optional,
+        },
+        budget,
+      ],
+    },
+  ];
+}
+
+/** Liste en français, conservée pour les usages qui ne dépendent pas de la langue (slugs, noms de champ). */
+export const needs: NeedDefinition[] = needsFor('fr');
 
 export const needBySlug = new Map(needs.map((n) => [n.slug, n]));
 
@@ -302,18 +334,19 @@ function startOfToday(): Date {
 
 type AnySchema = z.ZodMiniType<unknown, unknown>;
 
-function fieldSchema(field: Field): AnySchema {
-  const missing = field.requiredMessage ?? `Renseignez « ${field.label} ».`;
+function fieldSchema(field: Field, lang: Lang): AnySchema {
+  const t = translator(lang);
+  const missing = field.requiredMessage ?? t(`Renseignez « ${field.label} ».`, `Please fill in “${field.label}”.`);
   const min = field.min ?? 0;
   const max = field.max ?? 9999;
 
   if (field.type === 'number') {
     const number = z.coerce
-      .number(`« ${field.label} » doit être un nombre.`)
+      .number(t(`« ${field.label} » doit être un nombre.`, `“${field.label}” must be a number.`))
       .check(
-        z.int(`« ${field.label} » doit être un nombre entier.`),
-        z.minimum(min, `${field.label} : le minimum est ${min}.`),
-        z.maximum(max, `${field.label} : le maximum est ${max}.`),
+        z.int(t(`« ${field.label} » doit être un nombre entier.`, `“${field.label}” must be a whole number.`)),
+        z.minimum(min, t(`${field.label} : le minimum est ${min}.`, `${field.label}: the minimum is ${min}.`)),
+        z.maximum(max, t(`${field.label} : le maximum est ${max}.`, `${field.label}: the maximum is ${max}.`)),
       );
     // Un champ facultatif laissé vide arrive sous forme de chaîne vide :
     // il ne doit pas être traité comme « pas un nombre ».
@@ -323,7 +356,7 @@ function fieldSchema(field: Field): AnySchema {
   if (field.type === 'date') {
     const notPast = z.refine<string>(
       (value) => !value || new Date(`${value}T00:00:00`) >= startOfToday(),
-      'Cette date est déjà passée. Choisissez une date à venir.',
+      t('Cette date est déjà passée. Choisissez une date à venir.', 'This date has already passed. Choose a future date.'),
     );
     const date = field.notPast
       ? z.string().check(z.minLength(1, missing), notPast)
@@ -336,50 +369,59 @@ function fieldSchema(field: Field): AnySchema {
 }
 
 /** Schéma des coordonnées — commun à toutes les prestations. */
-export const contactSchema = z.object({
-  name: z.string().check(z.trim(), z.minLength(2, 'Indiquez votre nom complet.')),
-  email: z
-    .string()
-    .check(
-      z.trim(),
-      z.minLength(1, 'Indiquez votre adresse e-mail.'),
-      z.regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, 'Cette adresse e-mail semble incomplète.'),
-    ),
-  phone: z.string().check(z.trim(), z.minLength(6, 'Indiquez un numéro où vous joindre.')),
-  message: z.optional(z.string()),
-  consent: z
-    .string()
-    .check(
-      z.refine(
-        (v: string) => v === 'on' || v === 'true',
-        'Merci d’accepter le traitement de vos données pour que nous puissions étudier votre demande.',
+export function contactSchema(lang: Lang) {
+  const t = translator(lang);
+  return z.object({
+    name: z.string().check(z.trim(), z.minLength(2, t('Indiquez votre nom complet.', 'Enter your full name.'))),
+    email: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(1, t('Indiquez votre adresse e-mail.', 'Enter your email address.')),
+        z.regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, t('Cette adresse e-mail semble incomplète.', 'This email address looks incomplete.')),
       ),
-    ),
-});
+    phone: z.string().check(z.trim(), z.minLength(6, t('Indiquez un numéro où vous joindre.', 'Enter a number where we can reach you.'))),
+    message: z.optional(z.string()),
+    consent: z
+      .string()
+      .check(
+        z.refine(
+          (v: string) => v === 'on' || v === 'true',
+          t(
+            'Merci d’accepter le traitement de vos données pour que nous puissions étudier votre demande.',
+            'Please accept the processing of your data so that we can review your request.',
+          ),
+        ),
+      ),
+  });
+}
+
+const chooseNeed = (lang: Lang) => translator(lang)('Choisissez le type de demande.', 'Choose the type of request.');
 
 /** Schéma complet pour une prestation donnée. */
-export function schemaForNeed(slug: NeedSlug) {
-  const need = needBySlug.get(slug);
+export function schemaForNeed(slug: NeedSlug, lang: Lang = 'fr') {
+  const need = needsFor(lang).find((n) => n.slug === slug);
   if (!need) throw new Error(`Prestation inconnue : ${slug}`);
 
   const shape: Record<string, AnySchema> = {
-    need: z.literal(slug, 'Choisissez le type de demande.'),
+    need: z.literal(slug, chooseNeed(lang)),
   };
-  for (const field of need.fields) shape[field.name] = fieldSchema(field);
+  for (const field of need.fields) shape[field.name] = fieldSchema(field, lang);
 
-  return z.extend(contactSchema, shape);
+  return z.extend(contactSchema(lang), shape);
 }
 
 /** Valide un FormData et renvoie les erreurs par nom de champ. */
 export function validateQuote(
   data: Record<string, string>,
+  lang: Lang = 'fr',
 ): { ok: true; value: Record<string, unknown> } | { ok: false; errors: Record<string, string> } {
   const slug = data.need as NeedSlug;
   if (!needBySlug.has(slug)) {
-    return { ok: false, errors: { need: 'Choisissez le type de demande.' } };
+    return { ok: false, errors: { need: chooseNeed(lang) } };
   }
 
-  const result = schemaForNeed(slug).safeParse(data);
+  const result = schemaForNeed(slug, lang).safeParse(data);
   if (result.success) return { ok: true, value: result.data };
 
   const errors: Record<string, string> = {};

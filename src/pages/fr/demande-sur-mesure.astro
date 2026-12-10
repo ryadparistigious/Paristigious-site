@@ -1,14 +1,16 @@
 ---
-import Base from '../layouts/Base.astro';
-import QuoteForm from '../components/QuoteForm.astro';
-import { site, phoneDisplay, whatsappHref } from '../lib/site';
+import Base from '../../layouts/Base.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import { site, phoneDisplay, whatsappHref } from '../../lib/site';
+import { useLang } from '../../lib/i18n';
 
-const wa = whatsappHref();
+const { lang, t } = useLang(Astro.url);
+const wa = whatsappHref(undefined, lang);
 ---
 
 <Base
-  title="Demande sur-mesure"
-  description="Transport, groupe, visite ou conciergerie à Paris : décrivez votre demande en trois étapes, nous sélectionnons le partenaire adapté et revenons vers vous avec une proposition détaillée."
+  title={t('Demande sur-mesure', 'Tailor-made request')}
+  description={t('Transport, groupe, visite ou conciergerie à Paris : décrivez votre demande en trois étapes, nous sélectionnons le partenaire adapté et revenons vers vous avec une proposition détaillée.', 'Transport, group, tour or concierge in Paris: describe your request in three steps, we select the right partner and come back to you with a detailed proposal.')}
 >
   <section class="page">
     {/* Trois blocs à plat dans la grille. Sur mobile ils s'empilent dans
@@ -18,11 +20,13 @@ const wa = whatsappHref();
         grille recompose la colonne de gauche. */}
     <div class="container page__grid">
       <header class="aside-head">
-        <p class="kicker">Demande sur-mesure</p>
-        <h1>Votre besoin.<br /><em>Le bon partenaire.</em></h1>
+        <p class="kicker">{t('Demande sur-mesure', 'Tailor-made request')}</p>
+        <h1><span class="ln"><span>{t('Votre besoin.', 'Your need.')}</span></span> <span class="ln"><span><em>{t('Le bon partenaire.', 'The right partner.')}</em></span></span></h1>
         <p class="lead">
-          Décrivez votre demande en trois étapes. Nous sélectionnons le partenaire adapté
-          et revenons vers vous avec une proposition détaillée.
+          {t(
+            'Décrivez votre demande en trois étapes. Nous sélectionnons le partenaire adapté et revenons vers vous avec une proposition détaillée.',
+            'Describe your request in three steps. We select the right partner and come back to you with a detailed proposal.',
+          )}
         </p>
       </header>
 
@@ -32,16 +36,16 @@ const wa = whatsappHref();
 
       <aside class="aside-rest">
         <ul class="aside__points">
-          <li>Chaque demande est étudiée individuellement, jamais tarifée automatiquement.</li>
-          <li>La proposition précise le partenaire retenu, ce qui est inclus et les conditions applicables, avant tout engagement.</li>
-          <li>Vos réponses sont conservées si vous quittez la page en cours de route.</li>
-          {site.responseTime && <li>Délai de réponse : {site.responseTime}.</li>}
+          <li>{t('Chaque demande est étudiée individuellement, jamais tarifée automatiquement.', 'Every request is reviewed individually, never priced automatically.')}</li>
+          <li>{t('La proposition précise le partenaire retenu, ce qui est inclus et les conditions applicables, avant tout engagement.', 'The proposal states the chosen partner, what is included and the applicable terms, before any commitment.')}</li>
+          <li>{t('Vos réponses sont conservées si vous quittez la page en cours de route.', 'Your answers are kept if you leave the page partway through.')}</li>
+          {site.responseTime && <li>{t('Délai de réponse : ', 'Response time: ')}{site.responseTime}.</li>}
         </ul>
 
         <div class="aside__contact">
-          <p class="aside__contact-title">{site.phone || wa ? 'Vous préférez nous joindre directement ?' : 'Vous préférez écrire ?'}</p>
+          <p class="aside__contact-title">{site.phone || wa ? t('Vous préférez nous joindre directement ?', 'Prefer to contact us directly?') : t('Vous préférez écrire ?', 'Prefer to write?')}</p>
           <a href={`mailto:${site.email}`}>{site.email}</a>
-          {site.phone && <a href={`tel:${site.phone}`}>{phoneDisplay()}</a>}
+          {site.phone && <a href={`tel:${site.phone}`}>{phoneDisplay(lang)}</a>}
           {wa && <a href={wa} target="_blank" rel="noopener">WhatsApp</a>}
         </div>
       </aside>

@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import { useLang } from '../../lib/i18n';
+
+const { t } = useLang(Astro.url);
+---
+
+<Base
+  title={t('Page introuvable', 'Page not found')}
+  description={t('Cette page n’existe pas ou plus.', 'This page does not exist, or no longer exists.')}
+  noindex
+>
+  <section class="nf">
+    <div class="container container--narrow">
+      <p class="kicker">{t('Erreur 404', 'Error 404')}</p>
+      <h1><span class="ln"><span>{t('Cette adresse ne mène', 'This address no longer')}</span></span> <span class="ln"><span>{t('plus ', 'leads ')}<em>{t('nulle part.', 'anywhere.')}</em></span></span></h1>
+      <p class="lead">{t('La page a peut-être été déplacée. Voici les accès les plus utiles.', 'The page may have moved. Here are the most useful links.')}</p>
+      <ul class="nf__links">
+        <li><a href="/">{t('Accueil', 'Home')}</a></li>
+        <li><a href="/#services">{t('Nos services', 'Our services')}</a></li>
+        <li><a href="/professionnels">{t('Espace professionnels', 'For businesses')}</a></li>
+        <li><a href="/demande-sur-mesure">{t('Demander un devis', 'Request a quote')}</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style lang="scss">
+  .nf {
+    padding-block: calc(var(--header-h) + clamp(4rem, 12vw, 8rem)) var(--s-7);
+  }
+
+  h1 {
+    margin-block: 1.25rem 1.5rem;
+    font-size: var(--step-4);
+  }
+
+  .lead {
+    color: var(--on-surface-muted);
+  }
+
+  .nf__links {
+    display: grid;
+    margin-block-start: var(--s-4);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .nf__links a {
+    display: block;
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--border);
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    font-weight: 300;
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  @include hover-ok {
+    .nf__links a:hover {
+      color: var(--text-accent);
+    }
+  }
+</style>

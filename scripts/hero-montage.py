@@ -1,12 +1,14 @@
 """
-Montage vidéo du hero de l'accueil, à partir des photos et vidéos du client.
+Montage vidéo du hero de l'accueil, uniquement à partir des vraies photos et
+vidéos du client (aucune image générée).
 
-Deux fichiers, parce que les sources sont des photos de téléphone en portrait :
-  - public/videos/accueil-paysage.mp4 (1280 × 720) : photos seules, recadrées
-    à la main sur le véhicule, lent zoom et fondus enchaînés. Les vidéos du
-    client (576 px de large) seraient floues étirées en plein écran paysage.
-  - public/videos/accueil-portrait.mp4 (720 × 1280) : photos et vidéos du
-    client, pour les écrans en portrait.
+  - public/videos/accueil-paysage.mp4 (1920 × 1080) : photos seules.
+  - public/videos/accueil-portrait.mp4 (1080 × 1920) : photos et vidéos client.
+
+Netteté : chaque plan est recadré sur la photo d'origine puis agrandi une seule
+fois (lanczos, légère accentuation) ; le zoom lent est calculé sur une image
+suréchantillonnée ×2 pour éviter le scintillement ; compression CRF 26.
+Aucun fond flou : chaque plan remplit le cadre avec la photo elle-même.
 
 Lancer : python scripts/hero-montage.py   (nécessite ffmpeg dans le PATH)
 Les sources vidéo brutes sont dans _medias-client/ (hors dépôt) : sans elles,
@@ -21,30 +23,35 @@ A = os.path.join(ROOT, 'src', 'assets')
 RAW = os.path.join(ROOT, '_medias-client', 'whatsapp')
 OUT = os.path.join(ROOT, 'public', 'videos')
 
-SEG = 3.6   # durée de chaque plan (s)
-FADE = 0.9  # durée du fondu enchaîné (s)
+SEG = 3.6    # durée de chaque plan (s)
+FADE = 0.9   # durée du fondu enchaîné (s)
 FPS = 25
-ZOOM = 0.07  # zoom total sur la durée d'un plan
+ZOOM = 0.06  # zoom total sur la durée d'un plan
+SS = 2       # suréchantillonnage du zoom
 
-# (fichier, centre vertical du cadrage de 0 à 1)
+# Plans photo : ('photo', fichier, cadrage)
+#   cadrage = (cx, cy) : centre du recadrage, de 0 à 1 ;
+#   ou (x0, y0, x1, y1) : zone qui doit rester entièrement visible (zoom serré dessus).
+CONVOI = (0.14, 0.40, 0.86, 0.56)  # les 4 vans alignés devant le bâtiment
+# Ordre fixé par le client (10/12/2026).
 PAYSAGE = [
-    ('berline-nuit-paris.jpg', 0.56),
-    ('berline-hotel-particulier-nuit.jpg', 0.64),
-    ('berline-prestige-interieur.jpg', 0.42),
-    ('berline-facade-palace.jpg', 0.76),
-    ('berline-port-plaisance.jpg', 0.62),
-    ('sprinter-vip-jour.jpg', 0.62),
-    ('minicar-interieur.jpg', 0.5),
+    ('photo', 'berline-prestige-interieur.jpg', (0.5, 0.42)),
+    ('photo', 'convoi-vans-esplanade.jpg', CONVOI),
+    ('photo', 'minicar-interieur.jpg', (0.5, 0.5)),
+    ('photo', 'sprinter-vip-jour.jpg', (0.5, 0.74)),
+    ('photo', 'berline-nuit-paris.jpg', (0.5, 0.56)),
+    ('photo', 'berline-facade-palace.jpg', (0.5, 0.76)),
+    ('photo', 'van_eiffel.jpg', (0.5, 0.57)),
 ]
-
-# Photos : (fichier, centre horizontal) ; vidéos : ('video', chemin, début, durée)
 PORTRAIT = [
-    ('photo', 'berline-nuit-paris.jpg', 0.55),
-    ('video', os.path.join(RAW, 'WhatsApp Video 2026-11-28 at 15.15.16.mp4'), 4.2, SEG + 0.4),
-    ('photo', 'van-tour-eiffel-nuit.jpg', 0.5),
-    ('video', os.path.join(RAW, 'WhatsApp Video 2026-11-28 at 15.15.16 (1).mp4'), 4.6, 3.0),
-    ('photo', 'berline-port-plaisance.jpg', 0.5),
-    ('photo', 'berline-prestige-jardin.jpg', 0.62),
+    ('photo', 'berline-prestige-interieur.jpg', (0.5, 0.5)),
+    # En portrait, 4 vans côte à côte seraient minuscules : travelling le long du convoi.
+    ('pan', 'convoi-vans-esplanade.jpg', (0.10, 0.90, 0.51)),
+    ('photo', 'minicar-interieur.jpg', (0.5, 0.5)),
+    ('photo', 'sprinter-vip-jour.jpg', (0.6, 0.5)),
+    ('photo', 'berline-nuit-paris.jpg', (0.55, 0.5)),
+    ('photo', 'berline-facade-palace.jpg', (0.5, 0.5)),
+    ('photo', 'van_eiffel.jpg', (0.58, 0.5)),
 ]
 
 
@@ -57,32 +64,59 @@ def dims(path):
     return int(w), int(h)
 
 
-def photo_chain(i, path, W, H, focus, vertical_focus):
-    """Recadre la photo au format W:H (centre réglable), puis lent zoom."""
+def crop_box(w, h, W, H, frame):
+    """Plus grand recadrage au format W:H centré sur (cx, cy), ou plus petit
+    recadrage W:H contenant entièrement la zone (x0, y0, x1, y1)."""
+    r = W / H
+    if len(frame) == 4:
+        x0, y0, x1, y1 = frame[0] * w, frame[1] * h, frame[2] * w, frame[3] * h
+        cw = max(x1 - x0, (y1 - y0) * r) * 1.08  # petite marge autour
+        cw = min(cw, w, h * r)
+        ch = cw / r
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    else:
+        cw, ch = (h * r, h) if w / h > r else (w, w / r)
+        cx, cy = frame[0] * w, frame[1] * h
+    x = max(0, min(w - cw, cx - cw / 2))
+    y = max(0, min(h - ch, cy - ch / 2))
+    return round(cw), round(ch), round(x), round(y)
+
+
+def photo_chain(i, path, W, H, frame):
     w, h = dims(path)
-    if w / h > W / H:  # photo plus large que le cadre : on coupe à gauche / droite
-        ch, cw = h, round(h * W / H)
-        x, y = round(max(0, min(w - cw, focus * w - cw / 2))), 0
-    else:  # photo plus haute : on coupe en haut / en bas
-        cw, ch = w, round(w * H / W)
-        x, y = 0, round(max(0, min(h - ch, vertical_focus * h - ch / 2)))
-    d = SEG
-    # Zoom lissé : agrandissement progressif puis recadrage au centre.
+    cw, ch, x, y = crop_box(w, h, W, H, frame)
+    n = round(SEG * FPS)
     return (
-        f'[{i}:v]crop={cw}:{ch}:{x}:{y},scale={W}:{H},setsar=1,fps={FPS},'
-        f"scale=w='trunc({W}*(1+{ZOOM}*t/{d})/2)*2':h=-2:eval=frame,"
-        f'crop={W}:{H},format=yuv420p,trim=duration={d},setpts=PTS-STARTPTS[s{i}]'
+        f'[{i}:v]crop={cw}:{ch}:{x}:{y},scale={W * SS}:{H * SS}:flags=lanczos,setsar=1,'
+        f"zoompan=z='1+{ZOOM}*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s={W}x{H}:fps={FPS},"
+        f'unsharp=5:5:0.45,format=yuv420p,trim=duration={SEG},setpts=PTS-STARTPTS[s{i}]'
+    )
+
+
+def pan_chain(i, path, W, H, frame):
+    """Travelling horizontal de x0 à x1 (fractions), centré verticalement sur cy :
+    la bande est mise à la hauteur du cadre puis parcourue de gauche à droite."""
+    w, h = dims(path)
+    x0, x1, cy = frame
+    bw = round((x1 - x0) * w)
+    bh = min(h, round(bw * 0.5 / W * H))  # le cadre couvre la moitié de la bande
+    y = round(max(0, min(h - bh, cy * h - bh / 2)))
+    sw = round(bw * H / bh / 2) * 2
+    return (
+        f'[{i}:v]crop={bw}:{bh}:{round(x0 * w)}:{y},scale={sw}:{H}:flags=lanczos,setsar=1,'
+        f"crop={W}:{H}:x='({sw}-{W})*t/{SEG}':y=0,"
+        f'unsharp=5:5:0.45,format=yuv420p,trim=duration={SEG},setpts=PTS-STARTPTS[s{i}]'
     )
 
 
 def video_chain(i, W, H, dur):
     return (
-        f'[{i}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS},'
-        f'format=yuv420p,trim=duration={dur},setpts=PTS-STARTPTS[s{i}]'
+        f'[{i}:v]scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},setsar=1,fps={FPS},'
+        f'unsharp=5:5:0.5,format=yuv420p,trim=duration={dur},setpts=PTS-STARTPTS[s{i}]'
     )
 
 
-def build(segments, W, H, out):
+def build(segments, W, H, out, crf=26):
     inputs, chains, durs = [], [], []
     for i, seg in enumerate(segments):
         if seg[0] == 'video':
@@ -91,31 +125,32 @@ def build(segments, W, H, out):
             chains.append(video_chain(i, W, H, dur))
             durs.append(dur)
         else:
-            _, name, focus = seg
+            kind, name, frame = seg
             path = os.path.join(A, name)
-            inputs += ['-loop', '1', '-framerate', str(FPS), '-t', str(SEG), '-i', path]
-            chains.append(photo_chain(i, path, W, H, focus, focus))
+            if kind == 'pan':
+                inputs += ['-loop', '1', '-framerate', str(FPS), '-t', str(SEG), '-i', path]
+            else:
+                inputs += ['-i', path]  # une seule image ; zoompan en tire tout le plan
+            chains.append((pan_chain if kind == 'pan' else photo_chain)(i, path, W, H, frame))
             durs.append(SEG)
-    # Fondus enchaînés successifs entre les plans.
-    n = len(segments)
     graph = chains[:]
     prev, offset = 's0', 0.0
-    for i in range(1, n):
+    for i in range(1, len(segments)):
         offset += durs[i - 1] - FADE
         graph.append(f'[{prev}][s{i}]xfade=transition=fade:duration={FADE}:offset={offset:.3f}[x{i}]')
         prev = f'x{i}'
     total = offset + durs[-1]
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', *inputs,
            '-filter_complex', ';'.join(graph), '-map', f'[{prev}]', '-an',
-           '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '30',
+           '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', str(crf),
            '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-t', f'{total:.3f}', out]
     subprocess.run(cmd, check=True)
     print(f'{os.path.relpath(out, ROOT)} : {total:.1f} s, {os.path.getsize(out) / 1e6:.1f} Mo')
 
 
 os.makedirs(OUT, exist_ok=True)
-build([('photo', name, focus) for name, focus in PAYSAGE], 1280, 720, os.path.join(OUT, 'accueil-paysage.mp4'))
+build(PAYSAGE, 1920, 1080, os.path.join(OUT, 'accueil-paysage.mp4'))
 if all(os.path.exists(s[1]) for s in PORTRAIT if s[0] == 'video'):
-    build(PORTRAIT, 720, 1280, os.path.join(OUT, 'accueil-portrait.mp4'))
+    build(PORTRAIT, 1080, 1920, os.path.join(OUT, 'accueil-portrait.mp4'), crf=29)  # plus léger pour les téléphones
 else:
     print('Sources vidéo brutes absentes : version portrait non régénérée.', file=sys.stderr)

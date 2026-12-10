@@ -1,0 +1,115 @@
+# Fichier généré par scripts/generate-assets.mjs : ne pas modifier à la main.
+# Hébergement OVH (Apache) : HTTPS, URL sans .html, redirections, en-têtes.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+
+RewriteEngine On
+# Toujours en HTTPS.
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Anciennes URL -> nouvelles pages (301, chaîne de requête conservée).
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+RewriteRule ^index\.html$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/paristigious-site\.html[\s?]
+RewriteRule ^paristigious-site\.html$ /fr [R=301,L]
+RewriteCond %{THE_REQUEST} \s/service-transferts-aeroport\.html[\s?]
+RewriteRule ^service-transferts-aeroport\.html$ /fr/transport [R=301,L]
+RewriteCond %{THE_REQUEST} \s/service-accueil-vip\.html[\s?]
+RewriteRule ^service-accueil-vip\.html$ /fr/transport [R=301,L]
+RewriteCond %{THE_REQUEST} \s/service-longue-duree\.html[\s?]
+RewriteRule ^service-longue-duree\.html$ /fr/transport [R=301,L]
+RewriteCond %{THE_REQUEST} \s/service-evenementiel-vip\.html[\s?]
+RewriteRule ^service-evenementiel-vip\.html$ /fr/groupes-evenements [R=301,L]
+RewriteCond %{THE_REQUEST} \s/service-mariage\.html[\s?]
+RewriteRule ^service-mariage\.html$ /fr/groupes-evenements [R=301,L]
+RewriteCond %{THE_REQUEST} \s/service-excursions-privees\.html[\s?]
+RewriteRule ^service-excursions-privees\.html$ /fr/guides-visites [R=301,L]
+RewriteCond %{THE_REQUEST} \s/service-ambassades\.html[\s?]
+RewriteRule ^service-ambassades\.html$ /fr/professionnels [R=301,L]
+RewriteCond %{THE_REQUEST} \s/partenaires\.html[\s?]
+RewriteRule ^partenaires\.html$ /fr/professionnels [R=301,L]
+RewriteCond %{THE_REQUEST} \s/mentions-legales\.html[\s?]
+RewriteRule ^mentions-legales\.html$ /fr/mentions-legales [R=301,L]
+RewriteCond %{THE_REQUEST} \s/confidentialite\.html[\s?]
+RewriteRule ^confidentialite\.html$ /fr/confidentialite [R=301,L]
+RewriteCond %{THE_REQUEST} \s/partenaires[\s?]
+RewriteRule ^partenaires$ /fr/professionnels [R=301,L]
+RewriteCond %{THE_REQUEST} \s/demande-de-devis[\s?]
+RewriteRule ^demande-de-devis$ /fr/demande-sur-mesure [R=301,L]
+RewriteCond %{THE_REQUEST} \s/services[\s?]
+RewriteRule ^services$ /fr [R=301,L]
+RewriteCond %{THE_REQUEST} \s/services/transferts[\s?]
+RewriteRule ^services/transferts$ /fr/transport [R=301,L]
+RewriteCond %{THE_REQUEST} \s/services/mise-a-disposition[\s?]
+RewriteRule ^services/mise-a-disposition$ /fr/transport [R=301,L]
+RewriteCond %{THE_REQUEST} \s/services/evenements[\s?]
+RewriteRule ^services/evenements$ /fr/groupes-evenements [R=301,L]
+RewriteCond %{THE_REQUEST} \s/services/mariage[\s?]
+RewriteRule ^services/mariage$ /fr/groupes-evenements [R=301,L]
+RewriteCond %{THE_REQUEST} \s/services/excursions[\s?]
+RewriteRule ^services/excursions$ /fr/guides-visites [R=301,L]
+RewriteCond %{THE_REQUEST} \s/services/business[\s?]
+RewriteRule ^services/business$ /fr/professionnels [R=301,L]
+RewriteCond %{THE_REQUEST} \s/groupes-evenements[\s?]
+RewriteRule ^groupes-evenements$ /fr/groupes-evenements [R=301,L]
+RewriteCond %{THE_REQUEST} \s/guides-visites[\s?]
+RewriteRule ^guides-visites$ /fr/guides-visites [R=301,L]
+RewriteCond %{THE_REQUEST} \s/conciergerie-privee[\s?]
+RewriteRule ^conciergerie-privee$ /fr/conciergerie-privee [R=301,L]
+RewriteCond %{THE_REQUEST} \s/transferts-aeroports[\s?]
+RewriteRule ^transferts-aeroports$ /fr/transferts-aeroports [R=301,L]
+RewriteCond %{THE_REQUEST} \s/seminaires-congres[\s?]
+RewriteRule ^seminaires-congres$ /fr/seminaires-congres [R=301,L]
+RewriteCond %{THE_REQUEST} \s/professionnels[\s?]
+RewriteRule ^professionnels$ /fr/professionnels [R=301,L]
+RewriteCond %{THE_REQUEST} \s/comment-ca-marche[\s?]
+RewriteRule ^comment-ca-marche$ /fr/comment-ca-marche [R=301,L]
+RewriteCond %{THE_REQUEST} \s/controle-qualite[\s?]
+RewriteRule ^controle-qualite$ /fr/controle-qualite [R=301,L]
+RewriteCond %{THE_REQUEST} \s/demande-sur-mesure[\s?]
+RewriteRule ^demande-sur-mesure$ /fr/demande-sur-mesure [R=301,L]
+RewriteCond %{THE_REQUEST} \s/merci[\s?]
+RewriteRule ^merci$ /fr/merci [R=301,L]
+RewriteCond %{THE_REQUEST} \s/mentions-legales[\s?]
+RewriteRule ^mentions-legales$ /fr/mentions-legales [R=301,L]
+RewriteCond %{THE_REQUEST} \s/conditions-generales[\s?]
+RewriteRule ^conditions-generales$ /fr/conditions-generales [R=301,L]
+RewriteCond %{THE_REQUEST} \s/confidentialite[\s?]
+RewriteRule ^confidentialite$ /fr/confidentialite [R=301,L]
+
+# Accueil français : dist/fr.html (et sa copie fr/index.html).
+RewriteRule ^fr/?$ /fr.html [L]
+# URL propres : /fr/transport sert fr/transport.html.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ /$1.html [L]
+# Page introuvable en français.
+<If "%{REQUEST_URI} =~ m#^/fr/#">
+  ErrorDocument 404 /fr/404.html
+</If>
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <If "%{REQUEST_URI} =~ m#^/(videos|og)/|^/(favicon\.(svg|ico)|apple-touch-icon\.png|og-default\.jpg)$#">
+    Header set Cache-Control "public, max-age=604800"
+  </If>
+  <If "%{REQUEST_URI} =~ m#^/docs/#">
+    Header set X-Robots-Tag "noindex, nofollow"
+  </If>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json
+</IfModule>

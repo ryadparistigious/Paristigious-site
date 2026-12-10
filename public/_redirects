@@ -1,23 +1,41 @@
 # Fichier généré par scripts/generate-assets.mjs depuis scripts/redirects.mjs : ne pas modifier à la main.
 # Anciennes URL -> nouvelles pages (301, chaîne de requête conservée, jamais de redirection en chaîne).
-/index.html                        /                                  301
-/paristigious-site.html            /                                  301
-/service-transferts-aeroport.html  /transport                         301
-/service-accueil-vip.html          /transport                         301
-/service-longue-duree.html         /transport                         301
-/service-evenementiel-vip.html     /groupes-evenements                301
-/service-mariage.html              /groupes-evenements                301
-/service-excursions-privees.html   /guides-visites                    301
-/service-ambassades.html           /professionnels                    301
-/partenaires.html                  /professionnels                    301
-/mentions-legales.html             /mentions-legales                  301
-/confidentialite.html              /confidentialite                   301
-/partenaires                       /professionnels                    301
-/demande-de-devis                  /demande-sur-mesure                301
-/services                          /                                  301
-/services/transferts               /transport                         301
-/services/mise-a-disposition       /transport                         301
-/services/evenements               /groupes-evenements                301
-/services/mariage                  /groupes-evenements                301
-/services/excursions               /guides-visites                    301
-/services/business                 /professionnels                    301
+/index.html                        /                                  301!
+/paristigious-site.html            /fr                                301!
+/service-transferts-aeroport.html  /fr/transport                      301!
+/service-accueil-vip.html          /fr/transport                      301!
+/service-longue-duree.html         /fr/transport                      301!
+/service-evenementiel-vip.html     /fr/groupes-evenements             301!
+/service-mariage.html              /fr/groupes-evenements             301!
+/service-excursions-privees.html   /fr/guides-visites                 301!
+/service-ambassades.html           /fr/professionnels                 301!
+/partenaires.html                  /fr/professionnels                 301!
+/mentions-legales.html             /fr/mentions-legales               301!
+/confidentialite.html              /fr/confidentialite                301!
+/partenaires                       /fr/professionnels                 301!
+/demande-de-devis                  /fr/demande-sur-mesure             301!
+/services                          /fr                                301!
+/services/transferts               /fr/transport                      301!
+/services/mise-a-disposition       /fr/transport                      301!
+/services/evenements               /fr/groupes-evenements             301!
+/services/mariage                  /fr/groupes-evenements             301!
+/services/excursions               /fr/guides-visites                 301!
+/services/business                 /fr/professionnels                 301!
+/groupes-evenements                /fr/groupes-evenements             301!
+/guides-visites                    /fr/guides-visites                 301!
+/conciergerie-privee               /fr/conciergerie-privee            301!
+/transferts-aeroports              /fr/transferts-aeroports           301!
+/seminaires-congres                /fr/seminaires-congres             301!
+/professionnels                    /fr/professionnels                 301!
+/comment-ca-marche                 /fr/comment-ca-marche              301!
+/controle-qualite                  /fr/controle-qualite               301!
+/demande-sur-mesure                /fr/demande-sur-mesure             301!
+/merci                             /fr/merci                          301!
+/mentions-legales                  /fr/mentions-legales               301!
+/conditions-generales              /fr/conditions-generales           301!
+/confidentialite                   /fr/confidentialite                301!
+
+# Accueil français : build.format « file » le range dans fr.html, à côté du dossier fr/.
+/fr                                /fr.html                           200
+# Page introuvable en français ; la racine utilise /404.html (anglais) par défaut.
+/fr/*                              /fr/404                            404

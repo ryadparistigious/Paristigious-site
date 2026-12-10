@@ -1,0 +1,230 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { useLang } from '../../lib/i18n';
+import { site, addressLine } from '../../lib/site';
+
+/*
+ * Conditions générales. Règles commerciales reprises de la grille tarifaire
+ * 2026 du client (paiement, annulation, inclusions, heures supplémentaires).
+ * Texte à faire relire par un avocat avant mise en ligne définitive ; seul le
+ * médiateur de la consommation reste à désigner par le client.
+ */
+const { t } = useLang(Astro.url);
+const c = site.company;
+const who = `${c.tradeName} (${c.legalNameLong}, SIRET ${c.siret}, ${addressLine()})`;
+
+type Section = { title: string; paras: string[]; list?: string[] };
+const sections: Section[] = t<Section[]>(
+  [
+    {
+      title: '1. Objet et rôle de Paristigious',
+      paras: [
+        `Les présentes conditions générales s’appliquent à toute demande et à toute prestation organisée par ${who}, ci-après « Paristigious ».`,
+        'Paristigious organise des prestations de transport avec chauffeur, de visites guidées et de conciergerie à Paris, en Île-de-France et au-delà. Pour chaque demande, Paristigious sélectionne au sein de son réseau un transporteur ou un prestataire partenaire, lui transmet les consignes du client et coordonne la prestation de la proposition jusqu’à la fin du trajet.',
+        'Toute réservation vaut acceptation sans réserve des présentes conditions générales.',
+      ],
+    },
+    {
+      title: '2. Demande et proposition',
+      paras: [
+        'Le client formule sa demande par le formulaire du site, par e-mail, par téléphone ou par WhatsApp, en précisant les dates, horaires, lieux, nombre de passagers et bagages.',
+        'Paristigious adresse en retour une proposition écrite précisant la prestation, le véhicule ou la gamme retenue et le prix. La réservation est ferme après acceptation écrite de la proposition par le client et réception de l’acompte prévu à l’article 5.',
+        'Les capacités indiquées pour chaque véhicule sont indicatives et dépendent du volume de bagages. Le modèle exact est confirmé à la réservation, selon disponibilité.',
+      ],
+    },
+    {
+      title: '3. Prestataires partenaires',
+      paras: [
+        'Les prestations de transport sont exécutées par des transporteurs partenaires sélectionnés par Paristigious, titulaires des autorisations et des assurances exigées pour leur activité. Les guides et autres prestataires sont sélectionnés selon les mêmes exigences.',
+        'Les chauffeurs sont tenus de respecter le code de la route et les règles de sécurité : ils peuvent refuser toute demande contraire à la loi ou mettant en danger les passagers.',
+      ],
+    },
+    {
+      title: '4. Prix et facturation',
+      paras: [
+        'Les prix sont indiqués en euros, toutes taxes comprises, dans la proposition remise au client.',
+        'Sauf mention contraire dans la proposition, les prix comprennent :',
+      ],
+      list: [
+        'le chauffeur professionnel et le carburant ;',
+        'les péages, les frais de stationnement et les repas du chauffeur ;',
+        'les services à bord : rafraîchissements, chargeur de téléphone et lingettes rafraîchissantes ; en Sprinter de luxe, en plus, minibar et champagne.',
+      ],
+    },
+    {
+      title: '',
+      paras: [
+        'Les forfaits de mise à disposition comprennent la durée et le kilométrage indiqués. Toute heure supplémentaire est facturée au tarif prévu par la proposition, avec un tarif de nuit entre 21 h et 7 h. Les demandes particulières (séjours, excursions, longues distances) font l’objet d’une proposition dédiée.',
+        'Pour les professionnels, des conditions dégressives peuvent s’appliquer selon le volume annuel de réservations.',
+      ],
+    },
+    {
+      title: '5. Paiement',
+      paras: [
+        'Le paiement s’effectue par virement bancaire, ou en espèces dans la limite fixée par la loi.',
+        'Un acompte de 50 % est versé à la réservation. Le solde de 50 % est réglé au plus tard 48 heures avant la prestation. Sans paiement du solde dans ce délai, Paristigious peut annuler la réservation, l’acompte restant alors acquis dans les conditions de l’article 6.',
+      ],
+    },
+    {
+      title: '6. Modification et annulation',
+      paras: [
+        'Toute modification (horaire, lieu, nombre de passagers) est demandée par écrit dès que possible. Paristigious fait ses meilleurs efforts pour l’accepter, sous réserve de disponibilité ; une modification peut entraîner un ajustement du prix, confirmé par écrit.',
+        'Toute annulation est notifiée par écrit (e-mail ou WhatsApp). Les frais d’annulation sont calculés par rapport à l’heure de début de la prestation :',
+      ],
+      list: [
+        'Transferts : annulation gratuite jusqu’à 24 heures avant ; 50 % du prix entre 24 et 12 heures avant ; 100 % à moins de 12 heures ou en cas d’absence du client (no-show).',
+        'Mises à disposition et excursions : annulation gratuite jusqu’à 48 heures avant ; 50 % du prix entre 48 et 24 heures avant ; 100 % à moins de 24 heures ou en cas d’absence du client (no-show).',
+      ],
+    },
+    {
+      title: '',
+      paras: [
+        'Les sommes déjà versées au-delà des frais dus sont remboursées dans un délai de 14 jours. En cas d’annulation du fait de Paristigious, sans solution de remplacement acceptée par le client, l’intégralité des sommes versées est remboursée.',
+        'Vols et trains sont suivis pour les transferts : un retard du vol ou du train ne constitue pas une absence du client.',
+      ],
+    },
+    {
+      title: '7. Réclamations',
+      paras: [
+        `Toute réclamation est adressée par écrit à ${site.email}, si possible dans les 7 jours suivant la prestation, avec la date et la description du problème. Paristigious s’engage à y répondre dans les meilleurs délais.`,
+      ],
+    },
+    {
+      title: '8. Responsabilités',
+      paras: [
+        'Paristigious est responsable de la bonne organisation de la prestation commandée. Les transporteurs et prestataires partenaires sont responsables de l’exécution de leur prestation, couverte par leurs propres assurances.',
+        'Ni Paristigious ni ses partenaires ne sont responsables d’un retard ou d’une inexécution dus à un cas de force majeure, à des conditions de circulation exceptionnelles, à une décision des autorités ou au fait du client (retard, informations inexactes).',
+        'Le client reste responsable des objets personnels laissés à bord et de tout dommage causé au véhicule par lui-même ou par ses passagers.',
+      ],
+    },
+    {
+      title: '9. Médiation de la consommation',
+      paras: [
+        'Conformément au Code de la consommation, le client consommateur peut recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable d’un litige, après avoir adressé une réclamation écrite à Paristigious restée sans réponse satisfaisante.',
+        'Médiateur : [nom et coordonnées du médiateur à compléter].',
+        'Les présentes conditions sont soumises au droit français.',
+      ],
+    },
+    {
+      title: '10. Données personnelles',
+      paras: [
+        'Les données transmises lors d’une demande servent uniquement à la traiter et à organiser la prestation ; elles sont communiquées au partenaire retenu dans la seule mesure nécessaire. Le détail figure dans la politique de confidentialité.',
+      ],
+    },
+  ],
+  [
+    {
+      title: '1. Purpose and role of Paristigious',
+      paras: [
+        `These terms and conditions apply to every request and every service arranged by ${who}, hereinafter “Paristigious”.`,
+        'Paristigious arranges chauffeur-driven transport, guided tours and concierge services in Paris, the Île-de-France region and beyond. For each request, Paristigious selects a partner transport company or service provider from its network, passes on the client’s instructions and coordinates the service from the proposal to the end of the journey.',
+        'Any booking implies full acceptance of these terms and conditions.',
+      ],
+    },
+    {
+      title: '2. Request and proposal',
+      paras: [
+        'The client submits a request through the website form, by email, by phone or on WhatsApp, specifying dates, times, places, number of passengers and luggage.',
+        'Paristigious replies with a written proposal stating the service, the vehicle or range selected and the price. The booking is confirmed once the client has accepted the proposal in writing and the deposit set out in article 5 has been received.',
+        'The capacities shown for each vehicle are indicative and depend on the amount of luggage. The exact model is confirmed at the time of booking, subject to availability.',
+      ],
+    },
+    {
+      title: '3. Partner service providers',
+      paras: [
+        'Transport services are performed by partner transport companies selected by Paristigious, holding the licences and insurance required for their activity. Guides and other providers are selected to the same standards.',
+        'Chauffeurs must comply with the highway code and safety rules: they may refuse any request that is unlawful or puts passengers at risk.',
+      ],
+    },
+    {
+      title: '4. Prices and invoicing',
+      paras: [
+        'Prices are stated in euros, including taxes, in the proposal sent to the client.',
+        'Unless the proposal states otherwise, prices include:',
+      ],
+      list: [
+        'the professional chauffeur and fuel;',
+        'tolls, parking fees and the chauffeur’s meals;',
+        'on-board amenities: refreshments, phone charger and refreshing face wipes; in the Luxury Sprinter, additionally, a minibar and champagne.',
+      ],
+    },
+    {
+      title: '',
+      paras: [
+        'Hourly hire packages include the duration and mileage stated. Each extra hour is charged at the rate set out in the proposal, with a night rate between 9 pm and 7 am. Special requests (stays, excursions, long distances) receive a dedicated proposal.',
+        'For businesses, tiered terms may apply depending on annual booking volume.',
+      ],
+    },
+    {
+      title: '5. Payment',
+      paras: [
+        'Payment is made by bank transfer, or in cash within the limits set by law.',
+        'A 50% deposit is paid at booking. The 50% balance is paid no later than 48 hours before the service. If the balance is not paid within this time, Paristigious may cancel the booking, the deposit then being retained under the conditions of article 6.',
+      ],
+    },
+    {
+      title: '6. Changes and cancellation',
+      paras: [
+        'Any change (time, place, number of passengers) must be requested in writing as early as possible. Paristigious will do its best to accommodate it, subject to availability; a change may lead to a price adjustment, confirmed in writing.',
+        'Any cancellation must be notified in writing (email or WhatsApp). Cancellation fees are calculated from the start time of the service:',
+      ],
+      list: [
+        'Transfers: free cancellation up to 24 hours before; 50% of the price between 24 and 12 hours before; 100% under 12 hours or if the client does not show up (no-show).',
+        'Hourly hire and excursions: free cancellation up to 48 hours before; 50% of the price between 48 and 24 hours before; 100% under 24 hours or if the client does not show up (no-show).',
+      ],
+    },
+    {
+      title: '',
+      paras: [
+        'Amounts already paid in excess of the fees due are refunded within 14 days. If Paristigious cancels and no alternative is accepted by the client, all amounts paid are refunded in full.',
+        'Flights and trains are tracked for transfers: a delayed flight or train is not a no-show.',
+      ],
+    },
+    {
+      title: '7. Complaints',
+      paras: [
+        `Any complaint must be sent in writing to ${site.email}, if possible within 7 days of the service, stating the date and describing the issue. Paristigious undertakes to reply as quickly as possible.`,
+      ],
+    },
+    {
+      title: '8. Liability',
+      paras: [
+        'Paristigious is responsible for the proper organisation of the service ordered. Partner transport companies and service providers are responsible for performing their service, which is covered by their own insurance.',
+        'Neither Paristigious nor its partners are liable for any delay or failure caused by force majeure, exceptional traffic conditions, a decision of the authorities or an act of the client (lateness, inaccurate information).',
+        'The client remains responsible for personal belongings left on board and for any damage to the vehicle caused by the client or their passengers.',
+      ],
+    },
+    {
+      title: '9. Consumer mediation',
+      paras: [
+        'In accordance with the French Consumer Code, a consumer client may use a consumer mediator free of charge to settle a dispute amicably, after sending Paristigious a written complaint that has not been resolved satisfactorily.',
+        'Mediator: [name and contact details of the mediator to be completed].',
+        'These terms and conditions are governed by French law.',
+      ],
+    },
+    {
+      title: '10. Personal data',
+      paras: [
+        'Data provided with a request is used only to handle it and arrange the service; it is shared with the selected partner only to the extent necessary. Details are given in the privacy policy.',
+      ],
+    },
+  ],
+);
+---
+
+<Legal
+  title={t('Conditions générales', 'Terms and conditions')}
+  kicker={t('Informations légales', 'Legal information')}
+  description={t('Conditions générales de Paristigious : proposition, prix, paiement, annulation et réclamations.', 'Paristigious terms and conditions: proposal, prices, payment, cancellation and complaints.')}
+>
+  <p><em>{t('En vigueur au 10 décembre 2026.', 'Effective 10 December 2026.')}</em></p>
+  {
+    sections.map((s) => (
+      <>
+        {s.title && <h2>{s.title}</h2>}
+        {s.paras.map((p) => <p>{p}</p>)}
+        {s.list && <ul>{s.list.map((li) => <li>{li}</li>)}</ul>}
+      </>
+    ))
+  }
+</Legal>

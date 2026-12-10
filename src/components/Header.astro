@@ -1,5 +1,8 @@
 ---
-import { mainNav, servicesNav, publicPath, requestPath } from '../lib/site';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-paristigious.png';
+import { mainNav as mainNavFor, servicesNav as servicesNavFor, requestPath } from '../lib/site';
+import { useLang, routeKey, alternate } from '../lib/i18n';
 import Button from './Button.astro';
 import MobileMenu from './MobileMenu.astro';
 
@@ -11,7 +14,16 @@ interface Props {
 }
 
 const { overHero = false, need } = Astro.props;
-const path = publicPath(Astro.url.pathname);
+const { lang, t } = useLang(Astro.url);
+const mainNav = mainNavFor(lang);
+const servicesNav = servicesNavFor(lang);
+// Clé française de la page en cours : les `href` de la navigation en sont aussi.
+const path = routeKey(Astro.url.pathname);
+// Sélecteur de langue : la même page dans l'autre langue.
+const languages = [
+  { code: 'en', label: 'EN', name: 'English', href: alternate(Astro.url.pathname, 'en') },
+  { code: 'fr', label: 'FR', name: 'Français', href: alternate(Astro.url.pathname, 'fr') },
+] as const;
 const onRequestPage = path === requestPath;
 const requestHref = need ? `${requestPath}?besoin=${need}` : requestPath;
 
@@ -28,11 +40,11 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
 
 <header class="header" id="site-header" data-over-hero={overHero ? '' : undefined}>
   <div class="header__inner container">
-    <a class="wordmark" href="/" aria-label="Paristigious, accueil">
-      <span class="wordmark__name">PARISTIGIOUS<span class="wordmark__dot">.</span></span>
+    <a class="wordmark" href="/" aria-label={t('Paristigious, accueil', 'Paristigious, home')}>
+      <Image class="wordmark__logo" src={logo} alt="Paristigious" width={132} densities={[1, 2]} format="webp" loading="eager" fetchpriority="high" />
     </a>
 
-    <nav class="nav" aria-label="Navigation principale">
+    <nav class="nav" aria-label={t('Navigation principale', 'Main navigation')}>
       <ul class="nav__list">
         {
           mainNav.map((item) =>
@@ -46,7 +58,7 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
                   type="button"
                   aria-expanded="false"
                   aria-controls="mega-services"
-                  aria-label="Afficher les services"
+                  aria-label={t('Afficher les services', 'Show services')}
                   data-dropdown-trigger
                 >
                   <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true">
@@ -80,12 +92,32 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
     </nav>
 
     <div class="header__actions">
+      {/* Liens réels (pas de JavaScript) : chacun mène à la même page dans
+          sa langue. `data-lang-link` : le middleware ne les réécrit pas. */}
+      <nav class="lang" aria-label={t('Langue', 'Language')}>
+        {languages.map((l) => (
+          <a
+            class="lang__link"
+            href={l.href}
+            hreflang={l.code}
+            lang={l.code}
+            aria-current={l.code === lang ? 'true' : undefined}
+            title={l.name}
+            data-lang-link
+          >
+            {l.label}
+          </a>
+        ))}
+      </nav>
       {/* Toujours visible, desktop et mobile — sauf sur la page de demande
           elle-même, où il renverrait vers la page en cours. */}
       {
         !onRequestPage && (
           <Button href={requestHref} variant="brass" size="sm" class="header__cta" arrow>
-            Faire une demande
+            {/* Libellé court sur téléphone : il doit tenir à côté du logo,
+                de la langue et du menu, sans descendre sous 13 px. */}
+            <span class="cta-long">{t('Faire une demande', 'Make a request')}</span>
+            <span class="cta-short">{t('Demande', 'Request')}</span>
           </Button>
         )
       }
@@ -97,7 +129,7 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
 {/* Sans JavaScript, le bouton burger ne peut rien ouvrir : on affiche à la
     place une barre de navigation défilable. Le site reste navigable. (règle 19) */}
 <noscript>
-  <nav class="nav-fallback" aria-label="Navigation (sans JavaScript)">
+  <nav class="nav-fallback" aria-label={t('Navigation (sans JavaScript)', 'Navigation (without JavaScript)')}>
     {mainNav.filter((item) => !item.submenu).map((item) => <a href={item.href}>{item.label}</a>)}
     {servicesNav.map((item) => <a href={item.href}>{item.label}</a>)}
   </nav>
@@ -174,8 +206,12 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
     flex: none;
   }
 
-  .wordmark__dot {
-    color: var(--brass-500);
+  /* Logo des brochures : or sur transparent, il suit la hauteur du header. */
+  .wordmark :global(.wordmark__logo) {
+    display: block;
+    block-size: clamp(2.6rem, 4.4vw, 3.6rem);
+    inline-size: auto;
+    transition: block-size var(--t-base) var(--ease);
   }
 
 
@@ -337,6 +373,41 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
     color: var(--ink-muted);
   }
 
+  /* ─── Sélecteur de langue ─────────────────────────────── */
+  .lang {
+    display: flex;
+    align-items: center;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  /* Deux cibles de 44 px de haut, séparées par un filet. */
+  .lang__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    min-inline-size: 2rem;
+    padding-inline: 0.2rem;
+    color: var(--on-surface-muted);
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .lang__link + .lang__link {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .lang__link[aria-current] {
+    color: var(--accent);
+  }
+
+  @include hover-ok {
+    .lang__link:hover {
+      color: var(--on-surface);
+    }
+  }
+
   /* ─── Actions ─────────────────────────────────────────── */
   .header__actions {
     display: flex;
@@ -399,6 +470,34 @@ const servicesCurrent = servicesNav.some((item) => isCurrent(item.href));
 
     .header__actions {
       gap: 0.25rem;
+    }
+  }
+
+  /* Téléphone : seule l'autre langue est proposée (la langue en cours se
+     lit déjà sur la page), et le bouton prend son libellé court. */
+  .cta-short {
+    display: none;
+  }
+
+  @media (max-width: 39.99rem) {
+    .lang__link[aria-current] {
+      display: none;
+    }
+
+    .lang__link + .lang__link {
+      border-inline-start: 0;
+    }
+
+    .lang__link {
+      min-inline-size: 2.75rem;
+    }
+
+    .cta-long {
+      display: none;
+    }
+
+    .cta-short {
+      display: inline;
     }
   }
 

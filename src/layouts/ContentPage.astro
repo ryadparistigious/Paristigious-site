@@ -20,33 +20,39 @@ interface Props {
   imageAlt?: string;
   /** Cadrage de la photo (object-position), selon le sujet. */
   imagePosition?: string;
+  /** Sans zoom d'animation : la photo reste au plus large possible. */
+  imageStill?: boolean;
 }
 
-const { title, description, kicker, need, image, imageAlt = '', imagePosition = 'center 60%' } = Astro.props;
+const { title, description, kicker, need, image, imageAlt = '', imagePosition = 'center 60%', imageStill = false } = Astro.props;
 ---
 
-<Base title={title} description={description} ctaNeed={need}>
+<Base title={title} description={description} ctaNeed={need} overHero={Boolean(image)}>
   <div class="content-page">
-    <section class="intro">
-      <div class:list={['container', image && 'intro__grid']}>
-        <div>
+    {image ? (
+      <section class:list={['intro phero on-dark', imageStill && 'phero--still']} style={`--cover-pos: ${imagePosition}`}>
+        <Picture class="phero__media" src={image} alt={imageAlt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 64rem) 58vw, 100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+        <div class="phero__scrim"></div>
+        <div class="container intro__text">
+          <p class="kicker fade-in">{kicker}</p>
+          <slot name="intro" />
+        </div>
+      </section>
+    ) : (
+      <section class="intro">
+        <div class="container">
           <p class="kicker">{kicker}</p>
           <slot name="intro" />
         </div>
-        {image && (
-          <figure class="framed-photo intro__photo" style={`--photo-pos: ${imagePosition}`}>
-            <Picture src={image} alt={imageAlt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 40vw, 100vw" formats={['avif', 'webp']} loading="eager" />
-          </figure>
-        )}
-      </div>
-    </section>
+      </section>
+    )}
     <slot />
   </div>
 </Base>
 
 <style lang="scss" is:global>
   .content-page {
-    .intro {
+    .intro:not(.phero) {
       padding-block: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)) clamp(2.5rem, 6vw, 4.5rem);
       background:
         var(--pt-night);
@@ -89,13 +95,26 @@ const { title, description, kicker, need, image, imageAlt = '', imagePosition = 
       margin-block-start: var(--s-4);
     }
 
-    .intro h1 {
+    /* Texte d'introduction du hero : mêmes fondus que l'accueil. */
+    .phero .lead {
+      max-width: 34rem;
+      font-family: var(--sans);
+      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      line-height: 1.6;
+      color: var(--pt-ivory);
+    }
+
+    @include motion-ok {
+      html.js & .phero .lead { opacity: 0; animation: fade-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards; }
+    }
+
+    .intro:not(.phero) h1 {
       margin-block: 1.25rem 1.5rem;
       max-width: 52rem;
       font-size: var(--step-4);
     }
 
-    .intro .lead {
+    .intro:not(.phero) .lead {
       max-width: 42rem;
       font-weight: 400;
       color: var(--pt-sand);
@@ -108,7 +127,7 @@ const { title, description, kicker, need, image, imageAlt = '', imagePosition = 
 
     .block-head h2 {
       margin-block-start: 1.1rem;
-      font-size: var(--step-3);
+      font-size: var(--step-4);
     }
 
     .block-head > p:not(.kicker) {

@@ -8,6 +8,8 @@ interface Props {
   description: string;
 }
 
+import { useLang } from '../lib/i18n';
+const { t } = useLang(Astro.url);
 const { title, kicker, description } = Astro.props;
 ---
 
@@ -15,12 +17,14 @@ const { title, kicker, description } = Astro.props;
   <article class="legal">
     <div class="container container--narrow">
       <p class="kicker">{kicker}</p>
-      <h1>{title}</h1>
+      <h1><span class="ln"><span>{title}</span></span></h1>
       <div class="prose">
+        {/* Seul le texte français fait foi : la version anglaise est informative. */}
+        {t(null, <p><em>This English version is provided for information only; the French version prevails.</em></p>)}
         <slot />
       </div>
       <div class="legal__back">
-        <Button href="/" variant="outline">Retour à l’accueil</Button>
+        <Button href="/" variant="outline">{t('Retour à l’accueil', 'Back to home')}</Button>
       </div>
     </div>
   </article>

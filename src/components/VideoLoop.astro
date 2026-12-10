@@ -23,6 +23,8 @@ interface Props {
 }
 
 const { src, poster, label, caption, class: className } = Astro.props;
+import { useLang } from '../lib/i18n';
+const { t } = useLang(Astro.url);
 const posterImg = await getImage({ src: poster, width: 720, format: 'webp' });
 ---
 
@@ -41,7 +43,7 @@ const posterImg = await getImage({ src: poster, width: 720, format: 'webp' });
     >
       <source src={src} type="video/mp4" />
     </video>
-    <button type="button" class="video-loop__toggle" data-video-toggle aria-label="Mettre la vidéo en pause" hidden>
+    <button type="button" class="video-loop__toggle" data-video-toggle aria-label={t('Mettre la vidéo en pause', 'Pause video')} data-label-pause={t('Mettre la vidéo en pause', 'Pause video')} data-label-play={t('Lire la vidéo', 'Play video')} hidden>
       <span class="video-loop__icon" aria-hidden="true"></span>
     </button>
   </div>
@@ -63,7 +65,7 @@ const posterImg = await getImage({ src: poster, width: 720, format: 'webp' });
     const sync = () => {
       const playing = !video.paused;
       root.classList.toggle('is-playing', playing);
-      toggle.setAttribute('aria-label', playing ? 'Mettre la vidéo en pause' : 'Lire la vidéo');
+      toggle.setAttribute('aria-label', (playing ? toggle.dataset.labelPause : toggle.dataset.labelPlay) ?? '');
     };
 
     const play = () => {

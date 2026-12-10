@@ -12,7 +12,7 @@ coverAlt: "Allée centrale d’un minicar haut de gamme, sièges en cuir matelas
 coverPosition: "center 60%"
 approachImage: "../../assets/van-portiere-ouverte-stade.jpg"
 approachImageAlt: "Van noir, porte latérale ouverte, devant l’entrée d’un grand stade en fin de journée"
-ctaImage: "../../assets/convoi-minibus-esplanade.jpg"
+ctaImage: "../../assets/flotte-autocar.jpg"
 need: "groupe"
 whatsappContext: "organiser les transports d’un séminaire ou d’un congrès"
 highlights:

@@ -1,4 +1,5 @@
 import type { FaqItem } from '../components/Faq.astro';
+import type { Lang } from './i18n';
 
 /**
  * FAQ générale. Les FAQ spécifiques vivent dans chaque page de service.
@@ -6,10 +7,10 @@ import type { FaqItem } from '../components/Faq.astro';
  * Paristigious n'exploite aucun véhicule : chaque réponse décrit son rôle de
  * sélection et de coordination, jamais celui d'un transporteur.
  */
-export const generalFaq: FaqItem[] = [
+const fr: FaqItem[] = [
   {
     q: 'Qui réalise la prestation de transport ?',
-    a: 'Un transporteur partenaire, sélectionné pour votre demande. Paristigious n’exploite pas de véhicules : nous trouvons le partenaire adapté, lui transmettons vos consignes et coordonnons la prestation de la proposition à la fin du trajet.',
+    a: 'Paristigious s’appuie sur l’un des plus grands réseaux de transporteurs partenaires, tous assurés et qualifiés. Nous sélectionnons le partenaire adapté, lui transmettons vos consignes, gérons l’organisation et les formalités, et coordonnons la prestation de la proposition à la fin du trajet.',
   },
   {
     q: 'Combien de temps à l’avance faut-il faire une demande ?',
@@ -49,3 +50,48 @@ export const generalFaq: FaqItem[] = [
     a: 'Les informations relatives aux clients, aux adresses et aux déplacements ne sont transmises qu’au partenaire chargé de la prestation, pour son exécution.',
   },
 ];
+
+const en: FaqItem[] = [
+  {
+    q: 'Who actually provides the transport?',
+    a: 'Paristigious relies on one of the largest networks of partner transport companies, all insured and qualified. We select the right partner, pass on your instructions, handle the organisation and paperwork, and coordinate the service from the proposal to the end of the journey.',
+  },
+  {
+    q: 'How far in advance should I make a request?',
+    a: 'As early as possible, especially for a chauffeur at your disposal, a group or an event. No service is confirmed until it has been confirmed in writing, subject to our partners’ availability.',
+  },
+  {
+    q: 'Can I make a same-day request?',
+    a: 'Yes. We then look for a solution based on the time, the place and our partners’ availability, without being able to promise it in advance.',
+  },
+  {
+    q: 'Which vehicle ranges can you offer?',
+    a: 'Economy, sedan, premium, prestige, van, Sprinter VIP or luxury coach: we look among our partners for the range that suits the number of passengers, the luggage and the budget, subject to availability.',
+  },
+  {
+    q: 'What happens if my flight is delayed?',
+    a: 'When you give us your flight number, it is passed on to the partner so that the pick-up follows the actual arrival time. Waiting terms are set out in the proposal.',
+  },
+  {
+    q: 'Do you coordinate groups, weddings and events?',
+    a: 'Yes. We find the right transport companies, from van to luxury coach, and coordinate shuttles, welcomes and instructions through a single point of contact.',
+  },
+  {
+    q: 'Do you work with agencies, DMCs, hotels and companies?',
+    a: 'Yes, they are our core clients. You keep the client relationship; we find the right transport companies and coordinate your clients’ journeys in Paris.',
+  },
+  {
+    q: 'Do you operate outside Paris?',
+    a: 'Yes. Beyond Paris and the Île-de-France region, we operate anywhere in France, on the Côte d’Azur (Cannes, Saint-Tropez), in Monaco and in Marbella.',
+  },
+  {
+    q: 'What are the payment and cancellation terms?',
+    a: 'They are set out in the written proposal sent before any confirmation: you know them before you commit.',
+  },
+  {
+    q: 'Do my journeys stay confidential?',
+    a: 'Information about clients, addresses and journeys is only passed on to the partner in charge of the service, for the purpose of carrying it out.',
+  },
+];
+
+export const generalFaq = (lang: Lang): FaqItem[] => (lang === 'fr' ? fr : en);

@@ -23,3 +23,9 @@ qa-*.png
 .visual-review/
 .dev.log
 _medias-client/
+
+# Fichiers de travail du client (hors site)
+/videos/
+/*.pdf
+/*.zip
+/Capture*.png

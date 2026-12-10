@@ -1,0 +1,48 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { site } from '../../lib/site';
+import { useLang } from '../../lib/i18n';
+
+/*
+ * Structure et titres : contenu à rédiger et valider par l'avocat. Seul le
+ * circuit technique du formulaire est décrit, tel qu'il fonctionne, et reste
+ * lui aussi soumis à validation.
+ */
+const { t } = useLang(Astro.url);
+const host = site.company.host;
+const sections: Array<{ title: string; body?: string }> = [
+  { title: t('Responsable du traitement', 'Data controller') },
+  { title: t('Données collectées', 'Data collected') },
+  { title: t('Finalités et bases légales', 'Purposes and legal bases') },
+  { title: t('Destinataires des données, dont les partenaires chargés des prestations', 'Recipients of the data, including the partners in charge of services') },
+  {
+    title: t('Formulaire de demande et hébergement', 'Request form and hosting'),
+    body: host
+      ? t(
+          `Les informations saisies dans les formulaires du site (demande sur-mesure, grille tarifaire) sont reçues par le serveur du site, hébergé par ${host.name} (${host.address}), puis transmises par e-mail à ${site.name}.`,
+          `Information entered in the website forms (tailor-made request, rate card) is received by the website server, hosted by ${host.name} (${host.address}), then sent by email to ${site.name}.`,
+        )
+      : undefined,
+  },
+  { title: t('Outils utilisés, dont la messagerie WhatsApp', 'Tools used, including WhatsApp messaging') },
+  { title: t('Durée de conservation', 'Retention period') },
+  { title: t('Vos droits', 'Your rights') },
+  { title: 'Contact' },
+];
+---
+
+<Legal
+  title={t('Politique de confidentialité', 'Privacy policy')}
+  kicker={t('Données personnelles', 'Personal data')}
+  description={t('Politique de confidentialité de Paristigious : données collectées, finalités, destinataires, conservation et droits.', 'Paristigious privacy policy: data collected, purposes, recipients, retention and rights.')}
+>
+  {
+    sections.map(({ title, body }) => (
+      <>
+        <h2>{title}</h2>
+        {body && <p>{body}</p>}
+        <p><strong>{t('[À VALIDER PAR L’AVOCAT]', '[PENDING LEGAL REVIEW]')}</strong></p>
+      </>
+    ))
+  }
+</Legal>

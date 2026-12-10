@@ -25,27 +25,28 @@ const VIEWPORTS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
 };
 
-const FAQ_PAGE = '/comment-ca-marche';
+// Les contrôles de ce script portent sur les textes français : pages sous /fr.
+const FAQ_PAGE = '/fr/comment-ca-marche';
 
 const PAGES = [
-  '/',
-  '/transport',
-  '/groupes-evenements',
-  '/guides-visites',
-  '/conciergerie-privee',
-  '/transferts-aeroports',
-  '/seminaires-congres',
-  '/professionnels',
-  '/comment-ca-marche',
-  '/controle-qualite',
-  '/demande-sur-mesure',
-  '/contact',
-  '/mentions-legales',
-  '/conditions-generales',
-  '/confidentialite',
-  '/cookies',
-  '/merci',
-  '/404',
+  '/fr',
+  '/fr/transport',
+  '/fr/groupes-evenements',
+  '/fr/guides-visites',
+  '/fr/conciergerie-privee',
+  '/fr/transferts-aeroports',
+  '/fr/seminaires-congres',
+  '/fr/professionnels',
+  '/fr/comment-ca-marche',
+  '/fr/controle-qualite',
+  '/fr/demande-sur-mesure',
+  '/fr/contact',
+  '/fr/mentions-legales',
+  '/fr/conditions-generales',
+  '/fr/confidentialite',
+  '/fr/cookies',
+  '/fr/merci',
+  '/fr/404',
 ];
 
 const browser = await puppeteer.launch({
@@ -135,7 +136,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
     }).observe({ type: 'layout-shift', buffered: true });
   });
 
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
   // Le moindre geste fige le LCP : on attend que tout soit peint AVANT de
   // toucher à quoi que ce soit, sinon on mesure une valeur artificiellement basse.
   await page.evaluate(() => {
@@ -200,7 +201,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 // contact du pied de page est passé à trois canaux : téléphone, WhatsApp, e-mail).
 {
   const page = await newPage(VIEWPORTS.mobile);
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   if (height > 7000) fail("Accueil mobile ≤ 7 000 px", `${height} px`);
   else pass("Accueil mobile ≤ 7 000 px", `${height} px`);
@@ -210,7 +211,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 /* ═══════════ 3. INP approximé : latence de réponse aux interactions ═══════════ */
 {
   const page = await newPage(VIEWPORTS.mobile);
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
 
   const measure = async (selector, label) => {
     const el = await page.$(selector);
@@ -235,7 +236,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 /* ═══════════ 4. Menu mobile : dialog, focus, Escape, scroll lock ═══════════ */
 {
   const page = await newPage(VIEWPORTS.mobile);
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
 
   await page.click('#menu-toggle');
   await new Promise((r) => setTimeout(r, 450));
@@ -279,7 +280,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 /* ═══════════ 5. Navigation clavier ═══════════ */
 {
   const page = await newPage(VIEWPORTS.desktop);
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
 
   // Premier Tab = lien d'évitement.
   await page.keyboard.press('Tab');
@@ -341,7 +342,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   const page = await newPage(VIEWPORTS.desktop);
   const errors = [];
   watchErrors(page, 'devis', errors);
-  await page.goto(BASE + '/demande-sur-mesure', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr/demande-sur-mesure', { waitUntil: 'networkidle2' });
 
   // 6a. Une seule étape visible au départ.
   const initial = await page.evaluate(() =>
@@ -477,7 +478,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 
   // 6h. Préremplissage via ?besoin= — y compris quand une saisie antérieure
   //      dort en session : l'intention du lien suivi doit primer.
-  await page.goto(BASE + '/demande-sur-mesure?besoin=mariage', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr/demande-sur-mesure?besoin=mariage', { waitUntil: 'networkidle2' });
   await new Promise((r) => setTimeout(r, 300));
   const prefill = await page.evaluate(() => ({
     need: document.querySelector('input[name="need"]:checked')?.value,
@@ -515,7 +516,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 
   // Remplit une demande de conciergerie complète puis l'envoie.
   const fillAndSubmit = async (p) => {
-    await p.goto(BASE + '/demande-sur-mesure?besoin=conciergerie', { waitUntil: 'networkidle2' });
+    await p.goto(BASE + '/fr/demande-sur-mesure?besoin=conciergerie', { waitUntil: 'networkidle2' });
     await p.evaluate(() => {
       const el = document.querySelector('#conciergerie-request');
       el.value = 'Réserver une table pour quatre personnes';
@@ -599,7 +600,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   const results = [];
   for (const [name, viewport] of [['mobile 360', { ...VIEWPORTS.mobile, width: 360 }], ['mobile', VIEWPORTS.mobile], ['desktop', VIEWPORTS.desktop]]) {
     const page = await newPage(viewport);
-    await page.goto(BASE + '/transport', { waitUntil: 'networkidle2' });
+    await page.goto(BASE + '/fr/transport', { waitUntil: 'networkidle2' });
     await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2));
     await new Promise((r) => setTimeout(r, 400));
     const state = await page.evaluate(() => {
@@ -622,11 +623,11 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   else pass('Bouton « Faire une demande » — visible dans le header en 360, 390 et 1440 px', results.map(([n, st]) => `${n} : ${st.height}px → ${st.href}`).join(' | '));
 
   const page = await newPage(VIEWPORTS.mobile);
-  await page.goto(BASE + '/demande-sur-mesure', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr/demande-sur-mesure', { waitUntil: 'networkidle2' });
   const selfLinks = await page.evaluate(() =>
     [...document.querySelectorAll('a[href]')]
       .map((a) => a.getAttribute('href'))
-      .filter((h) => h.split(/[?#]/)[0] === '/demande-sur-mesure'),
+      .filter((h) => h.split(/[?#]/)[0] === '/fr/demande-sur-mesure'),
   );
   if (selfLinks.length) fail('Page de demande — aucun lien vers elle-même', selfLinks.join(', '));
   else pass('Page de demande — aucun lien vers elle-même');
@@ -637,7 +638,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 {
   const page = await newPage(VIEWPORTS.desktop);
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
   await new Promise((r) => setTimeout(r, 300));
 
   const reduced = await page.evaluate(() => {
@@ -664,7 +665,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   const page = await newPage(VIEWPORTS.mobile, { javaScriptEnabled: false });
   const checks = [];
 
-  for (const path of ['/', '/transport', '/groupes-evenements', '/demande-sur-mesure', '/professionnels']) {
+  for (const path of ['/fr', '/fr/transport', '/fr/groupes-evenements', '/fr/demande-sur-mesure', '/fr/professionnels']) {
     await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
     const state = await page.evaluate(() => {
       const reveals = [...document.querySelectorAll('[data-reveal]')];
@@ -688,7 +689,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
   }
 
   // Le formulaire doit rester complet et envoyable sans JS.
-  await page.goto(BASE + '/demande-sur-mesure', { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE + '/fr/demande-sur-mesure', { waitUntil: 'domcontentloaded' });
   const nojsForm = await page.evaluate(() => {
     const steps = [...document.querySelectorAll('[data-step]')];
     const panels = [...document.querySelectorAll('[data-need-panel]')];
@@ -722,7 +723,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 /* ═══════════ 10. Carrousel : swipe, boutons, clavier ═══════════ */
 {
   const page = await newPage(VIEWPORTS.mobile);
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
   await page.evaluate(() => {
     const box = document.querySelector('[data-carousel]').getBoundingClientRect();
     window.scrollTo({ top: window.scrollY + box.top - 100, behavior: 'instant' });
@@ -762,7 +763,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 /* ═══════════ 11. Transitions de page + prefetch ═══════════ */
 {
   const page = await newPage(VIEWPORTS.desktop);
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
 
   const support = await page.evaluate(() => ({
     viewTransition: [...document.styleSheets].some((sheet) => {
@@ -848,7 +849,7 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 {
   const page = await newPage(VIEWPORTS.mobile);
   const small = [];
-  for (const path of ['/', '/transport', '/demande-sur-mesure', '/professionnels', '/comment-ca-marche']) {
+  for (const path of ['/fr', '/fr/transport', '/fr/demande-sur-mesure', '/fr/professionnels', '/fr/comment-ca-marche', '/', '/request']) {
     await page.goto(BASE + path, { waitUntil: 'networkidle2' });
     const tooSmall = await page.evaluate(() =>
       [...document.querySelectorAll('a, button, input:not([type=hidden]), select, textarea, summary')]

@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "qa": "node scripts/qa.mjs",
-    "postbuild": "node scripts/typo-fr.mjs"
+    "postbuild": "node scripts/typo-fr.mjs && node scripts/fr-home.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
