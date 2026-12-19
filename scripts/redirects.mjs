@@ -2,9 +2,9 @@
  * Table unique des redirections : ancienne URL → nouvelle URL.
  *
  * Elle alimente trois choses, pour qu'elles ne divergent jamais :
- *  1. `public/_redirects` (301 côté hébergeur, chaîne de requête conservée) ;
- *  2. les pages de secours HTML, pour les hébergeurs qui ignorent `_redirects`
- *     (et pour `astro preview`) : elles conservent `?besoin=…` via un script ;
+ *  1. `public/.htaccess` (301 côté hébergeur OVH, chaîne de requête conservée) ;
+ *  2. les pages de secours HTML, utilisées par `astro preview` (qui ignore le
+ *     .htaccess) : elles conservent `?besoin=…` via un script ;
  *  3. le test « Anciennes URL » de `scripts/qa.mjs`, qui vérifie la destination.
  *
  * Chaque entrée pointe directement vers la destination finale : jamais de

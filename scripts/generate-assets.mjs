@@ -1,13 +1,15 @@
 /**
  * Génère les fichiers statiques dérivés, avant chaque build :
  *  1. l'image Open Graph au bon ratio ;
- *  2. les pages de redirection des anciennes URL en .html.
+ *  2. les pages de redirection des anciennes URL en .html ;
+ *  3. le .htaccess de l'hébergement OVH (redirections, HTTPS, en-têtes) ;
+ *  4. les favicons.
  *
  * On ne génère PAS de stub pour les anciennes URL dont la cible ne diffère que
  * par l'extension (`/partenaires.html` → `/partenaires`) : selon la façon dont
  * l'hébergeur résout les extensions, le stub pourrait se retrouver servi à la
  * place de la vraie page et créer une boucle de redirection. Ces cas-là sont
- * couverts par `public/_redirects`.
+ * couverts par le .htaccess.
  */
 import sharp from 'sharp';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -42,7 +44,7 @@ for (const [slug, { src, focus }] of Object.entries(ogPages)) {
 console.log('Aperçus de lien générés : %d pages.', Object.keys(ogPages).length);
 
 /* ─── Redirections ────────────────────────────────────────
-   Source unique : scripts/redirects.mjs. On régénère `_redirects` et les
+   Source unique : scripts/redirects.mjs. On régénère le .htaccess et les
    pages de secours, après avoir supprimé celles d'une génération précédente
    (reconnues à leur balise `paristigious-redirect`). */
 async function removeStaleStubs(dir) {
@@ -79,27 +81,8 @@ for (const [from, target] of stubs) {
   await writeFile(file, html, 'utf8');
 }
 
-const width = Math.max(...redirects.map(([from]) => from.length)) + 2;
-await writeFile(
-  path.join(root, 'public/_redirects'),
-  [
-    '# Fichier généré par scripts/generate-assets.mjs depuis scripts/redirects.mjs : ne pas modifier à la main.',
-    '# Anciennes URL -> nouvelles pages (301, chaîne de requête conservée, jamais de redirection en chaîne).',
-    // « 301! » : la règle s'applique même si une page de secours existe au
-    // même chemin (sinon Netlify servirait la page au lieu de rediriger).
-    ...redirects.map(([from, to]) => `${from.padEnd(width)}${to.padEnd(width)}301!`),
-    '',
-    '# Accueil français : build.format « file » le range dans fr.html, à côté du dossier fr/.',
-    `${'/fr'.padEnd(width)}${'/fr.html'.padEnd(width)}200`,
-    '# Page introuvable en français ; la racine utilise /404.html (anglais) par défaut.',
-    `${'/fr/*'.padEnd(width)}${'/fr/404'.padEnd(width)}404`,
-    '',
-  ].join('\n'),
-  'utf8',
-);
-
-/* .htaccess : équivalent Apache (hébergement OVH) de _redirects et _headers.
-   Mêmes redirections, même source (scripts/redirects.mjs). */
+/* .htaccess de l'hébergement OVH (Apache) : copié tel quel dans dist/ au build.
+   Redirections tirées de scripts/redirects.mjs. */
 const rx = (p) => p.replace(/^\//, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 await writeFile(
   path.join(root, 'public/.htaccess'),
@@ -159,7 +142,7 @@ await writeFile(
   'utf8',
 );
 
-console.log('Assets générés : og-default.jpg, _redirects (%d règles), %d pages de secours.', redirects.length, stubs.length);
+console.log('Assets générés : og-default.jpg, .htaccess (%d redirections), %d pages de secours.', redirects.length, stubs.length);
 
 /* ─── Favicons ─────────────────────────────────────────────
    Le « P » à l'avion du logo des brochures, en or sur le bleu nuit. Le SVG

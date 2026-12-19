@@ -1,7 +1,7 @@
 ---
 import { needsFor } from '../lib/quote';
 import { useLang } from '../lib/i18n';
-import { site, phoneDisplay, whatsappHref } from '../lib/site';
+import { site, phoneDisplay, whatsappHref, formEndpoint } from '../lib/site';
 import FormField from './FormField.astro';
 import Button from './Button.astro';
 
@@ -14,15 +14,11 @@ import Button from './Button.astro';
  */
 
 /*
- * Envoi : PUBLIC_QUOTE_ENDPOINT s'il est défini (POST JSON), sinon Netlify
- * Forms. Netlify détecte le formulaire au déploiement grâce à
- * `data-netlify` : toutes les étapes et variantes étant déjà dans ce HTML,
- * tous les champs sont enregistrés, sans copie statique cachée.
- * Hébergement Netlify : Netlify Forms (POST vers « / » en JS ; sans JS, notre
- * page /merci, jamais la page de confirmation générique de Netlify).
- * PUBLIC_QUOTE_ENDPOINT=/api/demande.php au build : script PHP (hébergement OVH).
+ * Envoi : script PHP de l'hébergement OVH (public/api/demande.php), qui
+ * transmet la demande par e-mail. Avec JavaScript : envoi JSON et confirmation
+ * dans la page. Sans JavaScript : envoi classique, puis page /merci.
  */
-const endpoint = (import.meta.env.PUBLIC_QUOTE_ENDPOINT as string | undefined) || undefined;
+const endpoint = formEndpoint;
 const formName = 'demande-sur-mesure';
 const { lang, t } = useLang(Astro.url);
 const needs = needsFor(lang);
@@ -36,16 +32,14 @@ const wa = whatsappHref(t('envoyer une demande sur-mesure', 'send a tailor-made 
     data-quote-form
     method="post"
     name={formName}
-    action={endpoint ?? '/merci'}
-    data-netlify="true"
-    netlify-honeypot="bot-field"
+    action={endpoint}
     data-endpoint={endpoint}
     novalidate
   >
     <input type="hidden" name="form-name" value={formName} />
     <input type="hidden" name="lang" value={lang} />
-    {/* Piège à robots, masqué (méthode de la documentation Netlify). Netlify
-        écarte toute soumission où ce champ est rempli. */}
+    {/* Piège à robots, masqué : le script PHP ignore toute demande où ce
+        champ est rempli. */}
     <p hidden>
       <label>{t('Ne pas remplir ce champ', 'Do not fill in this field')} <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
     </p>

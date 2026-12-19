@@ -2,7 +2,7 @@
  * Accueil français : avec `build.format: 'file'`, Astro le range dans
  * dist/fr.html, à côté du dossier dist/fr/. Selon l'hébergeur, `/fr` peut
  * alors chercher fr/index.html et répondre 404. On en dépose une copie à
- * cet endroit : `/fr` et `/fr/` fonctionnent partout, `_redirects` ou pas.
+ * cet endroit : `/fr` et `/fr/` fonctionnent partout, avec ou sans .htaccess.
  * (Le canonical de la page reste https://paristigious.com/fr.)
  */
 import { copyFile } from 'node:fs/promises';

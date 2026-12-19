@@ -55,7 +55,7 @@ export function initQuoteForm(): void {
   const sendFallbackWa = form.querySelector<HTMLAnchorElement>('[data-send-fallback-wa]');
   const sendFallbackMail = form.querySelector<HTMLAnchorElement>('[data-send-fallback-mail]');
   const endpoint = form.dataset.endpoint;
-  /** Champs techniques Netlify : envoyés, mais ni validés, ni résumés, ni conservés. */
+  /** Champs techniques : envoyés, mais ni validés, ni résumés, ni conservés. */
   const TECHNICAL = new Set(['form-name', 'bot-field', 'lang']);
 
   if (!steps.length || !prevButton || !nextButton || !submitButton) return;
@@ -316,40 +316,21 @@ export function initQuoteForm(): void {
     }
   };
 
-  /**
-   * Requête d'envoi : point d'envoi dédié (JSON) s'il est configuré, sinon
-   * Netlify Forms (urlencoded vers « / », avec form-name et le piège à robots).
-   */
+  /** Requête d'envoi : JSON vers le script PHP de l'hébergement (public/api/demande.php). */
   const request = async (data: Record<string, string>): Promise<Response> => {
-    const signal = AbortSignal.timeout(TIMEOUT_MS);
     const all = new FormData(form);
     const field = (k: string) => (typeof all.get(k) === 'string' ? (all.get(k) as string) : '');
-    if (endpoint) {
-      // Hébergement OVH : script PHP. Absent (aperçu Netlify) : 404/405, repli ci-dessous.
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          ...data,
-          'form-name': field('form-name'),
-          'bot-field': field('bot-field'),
-          lang,
-          _summary: summaryText(data),
-        }),
-        signal,
-      });
-      if (response.status !== 404 && response.status !== 405) return response;
-    }
-    const body = new URLSearchParams();
-    for (const [key, value] of all.entries()) {
-      if (typeof value === 'string') body.append(key, value);
-    }
-    if (!body.has('consent')) body.append('consent', '');
-    return fetch('/', {
+    return fetch(endpoint ?? '/api/demande.php', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: body.toString(),
-      signal,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        ...data,
+        'form-name': field('form-name'),
+        'bot-field': field('bot-field'),
+        lang,
+        _summary: summaryText(data),
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   };
 

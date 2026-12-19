@@ -180,6 +180,12 @@ export function legalNav(lang: Lang): NavItem[] {
   ];
 }
 
+/**
+ * Script qui reçoit les formulaires (devis et grille tarifaire) et envoie les
+ * e-mails : public/api/demande.php, exécuté par l'hébergement OVH.
+ */
+export const formEndpoint = '/api/demande.php';
+
 /** Page du formulaire unique : ses liens sont retirés quand on s'y trouve déjà. */
 export const requestPath = '/demande-sur-mesure';
 

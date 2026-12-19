@@ -1,5 +1,7 @@
 # Paristigious — site v2
 
+> **Passation, mise en ligne et « où modifier quoi » : voir [`HANDOVER.md`](HANDOVER.md).**
+
 La refonte du front adopte une palette pétrole, ivoire et laiton, un accueil
 photographique, des prestations illustrées et un accès rapide au devis.
 Les cartes de service sont partagées entre l’accueil et le catalogue.
@@ -103,15 +105,15 @@ et le sitemap se mettent à jour seuls.
    page, et la deuxième action de la barre mobile. Aucun autre fichier à toucher.
 
 2. **Mentions légales et confidentialité** — les mentions `[À CONFIRMER]` dans
-   `src/pages/mentions-legales.astro` et `src/pages/confidentialite.astro`.
+   `src/pages/fr/mentions-legales.astro` et `src/pages/fr/confidentialite.astro` (données société : `src/lib/site.ts`).
 
 3. **Conditions commerciales** — dernière entrée de `src/lib/faq.ts`.
 
-4. **Envoi du formulaire** — Netlify Forms par défaut (formulaire
-   `demande-sur-mesure`, piège à robots, confirmation dans la page, `/merci`
-   sans JavaScript). Activer la détection des formulaires et la notification
-   e-mail dans le dashboard Netlify. `PUBLIC_QUOTE_ENDPOINT` (voir
-   `.env.example`) reste prioritaire s'il est défini.
+4. **Envoi du formulaire** — script PHP `public/api/demande.php`, exécuté par
+   l'hébergement OVH (devis par e-mail à `contact@paristigious.com`, grille
+   tarifaire PDF envoyée au demandeur). Point d'envoi : `formEndpoint` dans
+   `src/lib/site.ts`. Piège à robots, limite par IP, confirmation dans la page,
+   `/merci` sans JavaScript.
 
 5. **Autocomplétion d'adresses complète** (facultatif) — voir `.env.example`.
    Les lieux les plus tapés (CDG, Orly, gares, palaces, Côte d'Azur) fonctionnent
@@ -119,15 +121,19 @@ et le sitemap se mettent à jour seuls.
 
 ---
 
-## Redirections SEO
+## Hébergement et redirections SEO
 
-Hébergement : Netlify (`netlify.toml` : build, dossier `dist`, en-têtes de
-sécurité et de cache). Les anciennes URL en `.html` sont couvertes deux fois :
+Hébergement : OVH, mutualisé (Apache + PHP 8.3, voir `public/.ovhconfig`).
+On envoie le contenu de `dist/` dans `www/` par FTP (procédure dans `HANDOVER.md`).
 
-- `public/_redirects` — 301 sur Netlify, Cloudflare Pages et compatibles ;
-- pages de redirection HTML dans `public/` pour les hébergeurs qui l'ignorent.
+`public/.htaccess` est **généré** à chaque build par `scripts/generate-assets.mjs`
+depuis `scripts/redirects.mjs` (table unique des redirections) : HTTPS forcé,
+URL sans `.html`, 301 des anciennes URL, page 404 par langue, en-têtes de
+sécurité et de cache. Ne pas le modifier à la main.
 
-Les anciennes URL dont la cible ne diffère que par l'extension
-(`/partenaires.html` → `/partenaires`) n'ont **pas** de page de redirection : selon
-la façon dont l'hébergeur résout les extensions, elle risquerait d'être servie à
-la place de la vraie page et de créer une boucle. `_redirects` s'en charge.
+Des pages de redirection HTML sont aussi générées dans `public/` : elles servent
+à `astro preview` (qui ignore le `.htaccess`) et aux tests. Les anciennes URL
+dont la cible ne diffère que par l'extension (`/confidentialite.html` →
+`/confidentialite`) n'en ont **pas** : selon la façon dont l'hébergeur résout
+les extensions, elle risquerait d'être servie à la place de la vraie page et de
+créer une boucle. Le `.htaccess` s'en charge.

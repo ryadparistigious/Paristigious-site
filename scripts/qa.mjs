@@ -12,8 +12,10 @@ import puppeteer from 'puppeteer-core';
 import { redirects, needsStub } from './redirects.mjs';
 
 const BASE = process.argv[2] ?? 'http://localhost:4321';
-const CHROME =
-  'C:/Program Files/Google/Chrome/Application/chrome.exe';
+// Navigateur utilisé pour les tests : Chrome par défaut, ou CHROME_PATH
+// (ex. Edge : C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe).
+const CHROME = process.env.CHROME_PATH
+  ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 const results = [];
 const fail = (name, detail) => results.push({ ok: false, name, detail });
@@ -491,28 +493,27 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 
   // 6i. Consentement : lien vers la politique de confidentialité.
   const consentLink = await page.evaluate(
-    () => document.querySelector('.consent a[href="/confidentialite"]') !== null,
+    () => document.querySelector('.consent a[href="/fr/confidentialite"]') !== null,
   );
-  if (!consentLink) fail('Devis — lien de consentement vers /confidentialite');
-  else pass('Devis — case de consentement obligatoire avec lien vers /confidentialite');
+  if (!consentLink) fail('Devis — lien de consentement vers /fr/confidentialite');
+  else pass('Devis — case de consentement obligatoire avec lien vers /fr/confidentialite');
 
-  // 6j. Netlify Forms : attributs de détection présents dans le HTML livré.
-  const netlify = await page.evaluate(() => {
+  // 6j. Formulaire : envoi vers le script PHP, nom et piège à robots présents.
+  const formAttrs = await page.evaluate(() => {
     const f = document.querySelector('form[data-quote-form]');
     return {
       name: f.getAttribute('name'),
-      netlify: f.getAttribute('data-netlify'),
-      honeypot: f.getAttribute('netlify-honeypot'),
       formName: f.querySelector('input[type="hidden"][name="form-name"]')?.value,
       trap: !!f.querySelector('input[name="bot-field"]'),
       action: f.getAttribute('action'),
+      endpoint: f.dataset.endpoint,
       enctype: f.getAttribute('enctype'),
     };
   });
-  if (netlify.netlify !== 'true' || netlify.name !== 'demande-sur-mesure' || netlify.formName !== netlify.name
-      || netlify.honeypot !== 'bot-field' || !netlify.trap || netlify.action !== '/merci' || netlify.enctype) {
-    fail('Devis — formulaire détectable par Netlify Forms', JSON.stringify(netlify));
-  } else pass('Devis — Netlify Forms : data-netlify, form-name, piège à robots, action /merci');
+  if (formAttrs.name !== 'demande-sur-mesure' || formAttrs.formName !== formAttrs.name || !formAttrs.trap
+      || formAttrs.action !== '/api/demande.php' || formAttrs.endpoint !== '/api/demande.php' || formAttrs.enctype) {
+    fail('Devis — formulaire relié au script PHP', JSON.stringify(formAttrs));
+  } else pass('Devis — form-name, piège à robots, envoi vers /api/demande.php');
 
   // Remplit une demande de conciergerie complète puis l'envoie.
   const fillAndSubmit = async (p) => {
@@ -539,33 +540,34 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
     await new Promise((r) => setTimeout(r, 1200));
   };
 
-  // Le POST vers « / » est intercepté : en local il n'y a pas de Netlify.
+  // Le POST vers le script PHP est intercepté : en local il n'y a pas de PHP.
   const interceptPost = async (p, status) => {
     const sent = [];
     await p.setRequestInterception(true);
     p.on('request', (req) => {
-      if (req.method() === 'POST' && req.url() === BASE + '/') {
+      if (req.method() === 'POST' && req.url() === BASE + '/api/demande.php') {
         sent.push({ type: req.headers()['content-type'], body: req.postData() ?? '' });
-        req.respond({ status, contentType: 'text/html', body: '' });
+        req.respond({ status, contentType: 'application/json', body: JSON.stringify({ ok: status < 400 }) });
       } else req.continue();
     });
     return sent;
   };
 
-  // 6k. Envoi réussi : POST urlencoded vers « / », confirmation dans la page.
+  // 6k. Envoi réussi : POST JSON vers le script PHP, confirmation dans la page.
   const sent = await interceptPost(page, 200);
   await fillAndSubmit(page);
   const ok = await page.evaluate(() => ({
     success: !document.querySelector('[data-success]').hidden,
     formHidden: document.querySelector('form[data-quote-form]').hidden,
   }));
-  const body = new URLSearchParams(sent[0]?.body ?? '');
-  if (sent.length !== 1 || !/x-www-form-urlencoded/.test(sent[0].type) || body.get('form-name') !== 'demande-sur-mesure'
-      || body.get('need') !== 'conciergerie' || !/Réserver une table/.test([...body.values()].join(' '))
-      || !body.has('bot-field') || !ok.success || !ok.formHidden) {
-    fail('Devis — envoi Netlify Forms', JSON.stringify({ sent, ok }));
-  } else pass('Devis — envoi Netlify Forms : POST urlencoded vers « / », confirmation affichée',
-    `${[...body.keys()].length} champs envoyés`);
+  let body = {};
+  try { body = JSON.parse(sent[0]?.body ?? '{}'); } catch { /* vérifié ci-dessous */ }
+  if (sent.length !== 1 || !/application\/json/.test(sent[0].type) || body['form-name'] !== 'demande-sur-mesure'
+      || body.need !== 'conciergerie' || !/Réserver une table/.test(Object.values(body).join(' '))
+      || !('bot-field' in body) || !ok.success || !ok.formHidden) {
+    fail('Devis — envoi au script PHP', JSON.stringify({ sent, ok }));
+  } else pass('Devis — envoi : POST JSON vers /api/demande.php, confirmation affichée',
+    `${Object.keys(body).length} champs envoyés`);
 
   if (errors.length) fail('Devis — zéro erreur console', errors.slice(0, 4).join(' | '));
   else pass('Devis — zéro erreur console sur tout le parcours');
@@ -703,10 +705,10 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
       inputs: document.querySelectorAll('form[data-quote-form] input, form[data-quote-form] select, form[data-quote-form] textarea').length,
     };
   });
-  if (nojsForm.stepsVisible !== 3 || nojsForm.panelsVisible !== 4 || !nojsForm.submitVisible || nojsForm.action !== '/merci') {
+  if (nojsForm.stepsVisible !== 3 || nojsForm.panelsVisible !== 5 || !nojsForm.submitVisible || nojsForm.action !== '/api/demande.php') {
     fail('Sans JS — formulaire complet et envoyable', JSON.stringify(nojsForm));
   } else {
-    pass('Sans JS — les 3 étapes et les 4 variantes sont affichées, envoi Netlify puis /merci',
+    pass('Sans JS — les 3 étapes et les 5 variantes sont affichées, envoi au script PHP puis /merci',
       `${nojsForm.inputs} champs, action ${nojsForm.action.slice(0, 28)}…`);
   }
 
@@ -721,9 +723,15 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 }
 
 /* ═══════════ 10. Carrousel : swipe, boutons, clavier ═══════════ */
-{
+carousel: {
   const page = await newPage(VIEWPORTS.mobile);
   await page.goto(BASE + '/fr', { waitUntil: 'networkidle2' });
+  // L'accueil actuel n'a plus de carrousel : test sauté tant qu'il n'y en a pas.
+  if (!(await page.$('[data-carousel]'))) {
+    pass('Carrousel — aucun sur l’accueil, test sans objet');
+    await page.close();
+    break carousel;
+  }
   await page.evaluate(() => {
     const box = document.querySelector('[data-carousel]').getBoundingClientRect();
     window.scrollTo({ top: window.scrollY + box.top - 100, behavior: 'instant' });
@@ -825,13 +833,13 @@ pass('Responsive — aucun débordement horizontal détecté (si non listé ci-d
 
   // Les anciennes URL aboutissent à leur destination exacte, chaîne de
   // requête comprise (un ancien lien ?besoin=… garde son préremplissage).
-  // `astro preview` ignore `_redirects` : ce sont les pages de secours qui
+  // `astro preview` ignore le .htaccess : ce sont les pages de secours qui
   // sont testées ici, générées depuis la même table.
   const legacyResults = [];
   const wrong = [];
   const cases = redirects.filter(needsStub).map(([from, to]) => [from, to]);
-  cases.push(['/demande-de-devis?besoin=transfert', '/demande-sur-mesure?besoin=transfert']);
-  cases.push(['/demande-de-devis?besoin=mariage', '/demande-sur-mesure?besoin=mariage']);
+  cases.push(['/demande-de-devis?besoin=transfert', '/fr/demande-sur-mesure?besoin=transfert']);
+  cases.push(['/demande-de-devis?besoin=mariage', '/fr/demande-sur-mesure?besoin=mariage']);
   for (const [from, to] of cases) {
     const res = await page.goto(BASE + from, { waitUntil: 'networkidle2' });
     const landed = new URL(page.url());

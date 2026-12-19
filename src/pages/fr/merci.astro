@@ -5,8 +5,8 @@ import { site, phoneDisplay, whatsappHref } from '../../lib/site';
 import { useLang } from '../../lib/i18n';
 
 /*
- * Confirmation après un envoi SANS JavaScript : Netlify Forms enregistre la
- * demande puis affiche cette page (action="/merci" du formulaire). Avec
+ * Confirmation après un envoi SANS JavaScript : le script PHP
+ * (public/api/demande.php) envoie la demande puis redirige ici. Avec
  * JavaScript, la confirmation s'affiche directement dans le formulaire.
  * Hors index et hors sitemap : elle n'a de sens qu'après un envoi.
  */

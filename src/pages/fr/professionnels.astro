@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import Faq from '../../components/Faq.astro';
-import { site, phoneDisplay, whatsappHref, requestPath } from '../../lib/site';
+import { site, phoneDisplay, whatsappHref, requestPath, formEndpoint } from '../../lib/site';
 import { responseProcess } from '../../lib/process';
 import { useLang } from '../../lib/i18n';
 import coverImage from '../../assets/sprinter-vip-jour.jpg';
@@ -24,8 +24,6 @@ import faqImage from '../../assets/van-portiere-ouverte-stade.jpg';
  */
 
 const { lang, t } = useLang(Astro.url);
-/* Formulaires : Netlify Forms ; PUBLIC_QUOTE_ENDPOINT au build pour le script PHP (OVH). */
-const formEndpoint = (import.meta.env.PUBLIC_QUOTE_ENDPOINT as string | undefined) || undefined;
 const wa = whatsappHref(t('mettre en place une collaboration', 'set up a partnership'), lang);
 
 const profiles = [
@@ -280,10 +278,9 @@ const linkFields: Array<[string, string]> = [
     </div>
   </section>
 
-  {/* Grille tarifaire : formulaire Netlify « grille-tarifaire ». L'envoi
-      automatique du PDF est fait par netlify/functions/submission-created.mjs ;
-      sans configuration, la demande arrive simplement dans Netlify (et par
-      e-mail à Paristigious) pour un envoi à la main. */}
+  {/* Grille tarifaire : formulaire « grille-tarifaire ». Le script PHP
+      (public/api/demande.php) envoie le PDF de public/docs/ au demandeur et
+      une copie de la demande à Paristigious. */}
   <section class="section rates surface-light" id="grille-tarifaire">
     <div class="container rates__grid">
       <div data-reveal>
@@ -294,7 +291,7 @@ const linkFields: Array<[string, string]> = [
         </p>
       </div>
 
-      <form class="rates__form" name="grille-tarifaire" method="POST" action={formEndpoint ?? '/merci'} data-endpoint={formEndpoint} data-netlify="true" netlify-honeypot="bot-field" data-rates-form data-reveal data-reveal-delay="60">
+      <form class="rates__form" name="grille-tarifaire" method="POST" action={formEndpoint} data-endpoint={formEndpoint} data-rates-form data-reveal data-reveal-delay="60">
         <input type="hidden" name="form-name" value="grille-tarifaire" />
         <input type="hidden" name="lang" value={lang} />
         <p class="rates__trap" aria-hidden="true"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
@@ -389,8 +386,8 @@ const linkFields: Array<[string, string]> = [
 </Base>
 
 <script>
-  /* Grille tarifaire : envoi sans rechargement vers Netlify Forms ; sans JS,
-     le formulaire part normalement vers /merci. */
+  /* Grille tarifaire : envoi sans rechargement vers le script PHP ; sans JS,
+     le formulaire part normalement et le script renvoie vers /merci. */
   const form = document.querySelector<HTMLFormElement>('[data-rates-form]');
   const status = form?.querySelector<HTMLElement>('[data-rates-status]');
   if (form && status) {
@@ -404,14 +401,7 @@ const linkFields: Array<[string, string]> = [
       for (const [k, v] of new FormData(form).entries()) if (typeof v === 'string') body.append(k, v);
       const email = body.get('email') ?? '';
       try {
-        // Script PHP (OVH) d'abord ; s'il n'existe pas (404/405), Netlify Forms.
-        const endpoint = form.dataset.endpoint;
-        let res = endpoint
-          ? await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(body)), signal: AbortSignal.timeout(15000) })
-          : null;
-        if (!res || res.status === 404 || res.status === 405) {
-          res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: AbortSignal.timeout(15000) });
-        }
+        const res = await fetch(form.dataset.endpoint ?? '/api/demande.php', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(body)), signal: AbortSignal.timeout(15000) });
         if (!res.ok) throw new Error(String(res.status));
         form.classList.add('is-sent');
         status.dataset.state = 'ok';
