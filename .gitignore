@@ -29,3 +29,6 @@ _medias-client/
 /*.pdf
 /*.zip
 /Capture*.png
+
+# Dossier de livraison au client (zips lourds)
+/livraison/
