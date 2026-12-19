@@ -1,0 +1,48 @@
+# Déploiement sur l'hébergement web OVH à chaque push sur main.
+# Build Astro, puis envoi de dist/ dans www/ par FTP (seuls les fichiers
+# modifiés sont envoyés, grâce à l'état gardé sur le serveur).
+#
+# Secrets à créer dans GitHub (Settings > Secrets and variables > Actions) :
+#   OVH_FTP_SERVER    ex. ftp.cluster0XX.hosting.ovh.net
+#   OVH_FTP_USERNAME  identifiant FTP principal de l'hébergement
+#   OVH_FTP_PASSWORD  mot de passe FTP
+# On peut aussi lancer le déploiement à la main (onglet Actions > Run workflow).
+
+name: Déploiement OVH
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ovh
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Fichiers propres à Netlify : inutiles chez OVH.
+      - run: rm -f dist/_headers dist/_redirects
+
+      - name: Envoi FTP vers www/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.OVH_FTP_SERVER }}
+          username: ${{ secrets.OVH_FTP_USERNAME }}
+          password: ${{ secrets.OVH_FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ./www/
